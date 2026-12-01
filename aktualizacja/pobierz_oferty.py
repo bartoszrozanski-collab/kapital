@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Pobiera oferty wybranych banków z ich oficjalnych stron i odczytuje je darmowym modelem językowym.
+
+Użycie:
+  python3 pobierz_oferty.py STRONA.html WYNIK.json "PKO BP,Pekao,mBank"
+
+Model wywoływany jest przez interfejs zgodny z OpenAI (działa m.in. z Google Gemini, Groq, OpenRouter).
+Zmienne środowiskowe:
+  LLM_API_KEY   klucz API (w GitHub: sekret repozytorium)                          [wymagany]
+  LLM_BASE_URL  adres API, domyślnie Google Gemini (interfejs zgodny z OpenAI)
+  LLM_MODEL     nazwa modelu, domyślnie gemini-2.5-flash
+  LLM_PAUSE     przerwa między zapytaniami w sekundach (darmowe limity), domyślnie 6
+  LLM_MOCK=1    tryb testowy bez modelu: zwraca poprzednie dane (do sprawdzania kontroli liczb)
+
+Zabezpieczenie przed zmyślaniem: każda liczba zwrócona przez model musi dosłownie występować
+w tekście pobranej strony. Oferta bez potwierdzonego oprocentowania (lokaty) albo RRSO (kredyty)
+jest odrzucana; niepotwierdzone pola dodatkowe są zerowane (null).
+"""
+import html as htmlmod, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scal_oferty import robots_ok  # noqa: E402
+
+MARK = '<script id="dane-ofert" type="application/json">'
+KINDS = ['lokaty', 'hipoteczne', 'gotowkowe']
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
+BASE = os.environ.get('LLM_BASE_URL') or 'https://generativelanguage.googleapis.com/v1beta/openai/'
+MODEL = os.environ.get('LLM_MODEL') or 'gemini-2.5-flash'
+PAUSE = float(os.environ.get('LLM_PAUSE') or 6)
+MOCK = os.environ.get('LLM_MOCK') == '1'
+MAXCH = 60000
+
+POLA = {
+    'lokaty': ['bank', 'nazwa', 'proc', 'okres_mies', 'min', 'max', 'warunki', 'kapitalizacja', 'url'],
+    'hipoteczne': ['bank', 'nazwa', 'kwota', 'okres_mies', 'proc', 'rodzaj', 'marza', 'prowizja', 'rrso', 'do_zaplaty',
+                   'data_przykladu', 'warunki', 'url'],
+    'gotowkowe': ['bank', 'nazwa', 'kwota', 'okres_mies', 'proc', 'prowizja', 'rrso', 'do_zaplaty', 'warunki', 'url'],
+}
+WYMAGANE = {'lokaty': ['proc'], 'hipoteczne': ['rrso'], 'gotowkowe': ['rrso']}
+SPRAWDZANE = {'lokaty': ['proc', 'min', 'max'], 'hipoteczne': ['proc', 'rrso', 'marza', 'prowizja', 'kwota', 'do_zaplaty'],
+              'gotowkowe': ['proc', 'rrso', 'prowizja', 'kwota', 'do_zaplaty']}
+
+
+def wczytaj(page):
+    h = open(page, encoding='utf-8').read()
+    a = h.index(MARK) + len(MARK)
+    return json.loads(h[a:h.index('</script>', a)].replace('<\\/', '</'))
+
+
+def tekst_strony(url):
+    """Tekst strony (HTML bez znaczników, PDF przez pdftotext). None przy błędzie."""
+    fd, path = tempfile.mkstemp(suffix='.bin'); os.close(fd)
+    try:
+        r = subprocess.run(['curl', '-s', '-L', '-m', '40', '-A', UA, '-o', path, '-w', '%{http_code} %{content_type}', url],
+                           capture_output=True, text=True)
+        code, _, ctype = r.stdout.partition(' ')
+        if not code.startswith('2'):
+            return None
+        raw = open(path, 'rb').read()
+        if 'pdf' in ctype or raw[:4] == b'%PDF':
+            return subprocess.run(['pdftotext', '-layout', path, '-'], capture_output=True, text=True).stdout
+        t = raw.decode('utf-8', 'replace')
+        t = re.sub(r'(?is)<style.*?</style>', ' ', t)
+        t = re.sub(r'(?is)<(script)[^>]*>', ' ', t)  # treść skryptów zostaje: część banków trzyma tam dane ofert
+        t = re.sub(r'(?s)<[^>]+>', ' ', t)
+        t = htmlmod.unescape(t)
+        return re.sub(r'\s+', ' ', t)
+    finally:
+        os.unlink(path)
+
+
+def warianty(v):
+    """Zapisy liczby, jakie mogą wystąpić na stronie banku (6,2 / 6,20 / 6.20 / 20 000 / 20000)."""
+    out = set()
+    if v is None:
+        return out
+    f = float(v)
+    if abs(f - round(f)) < 1e-9:
+        n = int(round(f))
+        out |= {str(n), f'{n:,}'.replace(',', ' '), f'{n:,}'.replace(',', ' '), f'{n:,}'.replace(',', '.'),
+                f'{n:,}'.replace(',', ' ')}
+        out |= {f'{n},00', f'{n}.00'}
+    for d in (1, 2, 3):
+        s = f'{f:.{d}f}'
+        if float(s) == round(f, d) and abs(float(s) - f) < 1e-9:
+            out |= {s, s.replace('.', ',')}
+            ip, _, fp = s.partition('.')
+            if len(ip) > 3:
+                g = f'{int(ip):,}'
+                for sep in (' ', ' ', '.', ' '):
+                    out.add(g.replace(',', sep) + ',' + fp)
+    return out
+
+
+def jest_w_tekscie(v, tekst):
+    for w in warianty(v):
+        if re.search(r'(?<![\d,.])' + re.escape(w) + r'(?![\d])', tekst):
+            return True
+    return False
+
+
+def zapytaj_model(prompt):
+    if MOCK:
+        return None
+    key = os.environ.get('LLM_API_KEY')
+    if not key:
+        raise SystemExit('Brak LLM_API_KEY.')
+    body = json.dumps({'model': MODEL, 'temperature': 0, 'response_format': {'type': 'json_object'},
+                       'messages': [{'role': 'system', 'content': 'Jesteś dokładnym ekstraktorem danych. Odpowiadasz wyłącznie poprawnym JSON.'},
+                                    {'role': 'user', 'content': prompt}]}).encode()
+    for proba in range(5):
+        req = urllib.request.Request(BASE.rstrip('/') + '/chat/completions', data=body,
+                                     headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                odp = json.load(r)
+            tresc = odp['choices'][0]['message']['content']
+            m = re.search(r'\{.*\}', tresc, re.S)
+            return json.loads(m.group(0)) if m else None
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503):  # limit darmowego planu albo chwilowy błąd: odczekaj
+                time.sleep(20 * (proba + 1)); continue
+            print('  błąd API', e.code, e.read()[:300]); return None
+        except Exception as e:  # noqa: BLE001
+            print('  błąd zapytania:', e); time.sleep(10)
+    return None
+
+
+def prompt_dla(bank, url, tekst, poprzednie):
+    return f"""Poniżej jest tekst oficjalnej strony banku {bank} ({url}), pobranej dziś.
+Odczytaj z niego aktualne oferty dla klientów indywidualnych w PLN i zwróć JSON:
+{{"lokaty":[{{"nazwa","proc","okres_mies","min","max","warunki","kapitalizacja"}}],
+ "hipoteczne":[{{"nazwa","kwota","okres_mies","proc","rodzaj","marza","prowizja","rrso","do_zaplaty","data_przykladu","warunki"}}],
+ "gotowkowe":[{{"nazwa","kwota","okres_mies","proc","prowizja","rrso","do_zaplaty","warunki"}}]}}
+Zasady:
+- Tylko to, co jest na tej stronie. Nie zgaduj i nie uzupełniaj z pamięci. Brak wartości = null.
+- Liczby jako liczby: proc, rrso, marza, prowizja w procentach (np. 6.2), kwoty w złotych, okres w miesiącach.
+- Przy kredytach podawaj przykład reprezentatywny ze strony.
+- Pomijaj lokaty połączone z funduszem inwestycyjnym i lokaty walutowe.
+- "warunki": krótko po polsku dla klienta, z datą końca promocji w formie „do DD.MM.RRRR”, jeśli jest.
+- Jeśli oferta jest taka sama jak poprzednio, użyj tej samej nazwy. Poprzednie dane z tej strony (dla porównania):
+{json.dumps(poprzednie, ensure_ascii=False)[:6000]}
+
+TEKST STRONY:
+{tekst[:MAXCH]}"""
+
+
+def kontrola(kind, o, tekst, odrzucone, bank, url):
+    o = {k: o.get(k) for k in POLA[kind]}
+    o['bank'] = bank; o['url'] = url
+    for f in SPRAWDZANE[kind]:
+        v = o.get(f)
+        if v is None:
+            continue
+        try:
+            float(v)
+        except (TypeError, ValueError):
+            o[f] = None; continue
+        if not jest_w_tekscie(v, tekst):
+            if f in WYMAGANE[kind]:
+                odrzucone.append(f'{bank}: „{o.get("nazwa")}” odrzucona, {f}={v} nie występuje na stronie')
+                return None
+            o[f] = None
+    if any(o.get(f) is None for f in WYMAGANE[kind]):
+        odrzucone.append(f'{bank}: „{o.get("nazwa")}” odrzucona, brak {", ".join(WYMAGANE[kind])}')
+        return None
+    return o
+
+
+def main():
+    page, out, banki = sys.argv[1], sys.argv[2], [b.strip() for b in sys.argv[3].split(',') if b.strip()]
+    d = wczytaj(page)
+    wynik = {k: [] for k in KINDS}; wynik['zrodla'] = {}; wynik['uwagi'] = []
+    for bank in banki:
+        urls = sorted({o['url'] for k in KINDS for o in d['oferty'].get(k, []) if o.get('bank') == bank and o.get('url')}
+                      | {u for u in (d.get('zrodla') or {}).get(bank, []) if isinstance(u, str) and u.startswith('http')})
+        print(f'== {bank}: {len(urls)} stron')
+        znalezione, odrzucone = 0, []
+        for url in urls:
+            if not robots_ok(url):
+                print('  pominięto (robots.txt):', url); continue
+            tekst = tekst_strony(url)
+            if not tekst:
+                wynik['uwagi'].append(f'{bank}: nie udało się pobrać {url}'); print('  brak odpowiedzi:', url); continue
+            poprz = {k: [o for o in d['oferty'].get(k, []) if o.get('bank') == bank and o.get('url') == url] for k in KINDS}
+            if MOCK:
+                odp = {k: [{f: o.get(f) for f in POLA[k] if f not in ('bank', 'url')} for o in poprz[k]] for k in KINDS}
+            else:
+                odp = zapytaj_model(prompt_dla(bank, url, tekst, poprz)); time.sleep(PAUSE)
+            if not isinstance(odp, dict):
+                wynik['uwagi'].append(f'{bank}: model nie zwrócił danych dla {url}'); continue
+            for k in KINDS:
+                for o in odp.get(k) or []:
+                    if isinstance(o, dict):
+                        ok = kontrola(k, o, tekst, odrzucone, bank, url)
+                        if ok:
+                            wynik[k].append(ok); znalezione += 1
+            wynik['zrodla'].setdefault(bank, []).append(url)
+        wynik['uwagi'] += odrzucone
+        print(f'  ofert przyjętych: {znalezione}, odrzuconych: {len(odrzucone)}')
+    # usuń duplikaty (ta sama oferta z kilku stron)
+    for k in KINDS:
+        seen, uniq = set(), []
+        for o in wynik[k]:
+            key = (o['bank'], o.get('nazwa'), o.get('okres_mies'), o.get('proc'), o.get('rrso'))
+            if key not in seen:
+                seen.add(key); uniq.append(o)
+        wynik[k] = uniq
+    json.dump(wynik, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('zapisano', out, {k: len(wynik[k]) for k in KINDS})
+
+
+if __name__ == '__main__':
+    main()

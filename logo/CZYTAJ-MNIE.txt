@@ -1,0 +1,37 @@
+KAPITAŁ – pliki logo (wersja z 01.12.2026)
+
+LOGO POZIOME (znak K + napis KAPITAŁ)
+  kapital-logo-na-ciemne-tlo     – białe litery, przezroczyste tło (na granat i ciemne zdjęcia)
+  kapital-logo-na-granacie       – to samo z granatowym tłem
+  kapital-logo-na-jasne-tlo      – granatowe litery, przezroczyste tło (na biel i jasne tła)
+  kapital-logo-jednokolorowe-*   – jeden kolor (druk, pieczątka, grawer, tło zdjęciowe)
+  Formaty: .svg (do druku i powiększania bez utraty jakości), .png 600 px i 1800 px szerokości.
+
+SAM ZNAK K
+  kapital-znak-na-ciemne-tlo / -na-jasne-tlo  – .svg i .png 512 px
+
+IKONY
+  kapital-ikona .svg / 180 / 192 / 512 px – ikona aplikacji i skrótu na telefonie
+  favicon .svg / 16 / 32 / 48 px          – ikonka w karcie przeglądarki (uproszczone, gładkie ramiona)
+
+UDOSTĘPNIANIE
+  kapital-udostepnianie-1200x630.png – obrazek pokazywany przy udostępnieniu linku (Facebook, LinkedIn, komunikatory)
+
+KOLORY
+  Granat      #12235a   RGB 18 35 90     – tło, napis na jasnym tle
+  Mięta       #3ee0b0   RGB 62 224 176   – górne ramię K (na ciemnym tle)
+  Złoto       #f2b705   RGB 242 183 5    – dolne ramię K (na ciemnym tle)
+  Zieleń      #0f9d6b   RGB 15 157 107   – górne ramię K (na jasnym tle)
+  Ciemne złoto #c99400  RGB 201 148 0    – dolne ramię K (na jasnym tle)
+  Biel        #ffffff
+
+KROJE PISMA (Google Fonts, bezpłatne)
+  Napis w logo: Unbounded Bold (700), wielkie litery. W plikach napis jest zamieniony na krzywe.
+  Tekst na stronie: Manrope. Liczby: JetBrains Mono.
+
+ZASADY
+  Wolne pole: wokół logo zostaw co najmniej tyle miejsca, ile wynosi szerokość pionowej kreski K
+  (pliki mają już taki margines).
+  Najmniejszy rozmiar: logo poziome od 120 px szerokości na ekranie lub 25 mm w druku;
+  poniżej używaj samego znaku K.
+  Nie rozciągaj logo, nie zmieniaj kolorów ramion, nie obracaj go i nie dodawaj cieni ani obrysów.

@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Cotygodniowa aktualizacja ofert: sprawdzenie zmian -> pobranie (darmowy model) -> scalenie -> podsumowanie.
+
+Użycie:  python3 aktualizacja/aktualizuj.py index.html
+Zmienne: PELNA=true  wymusza pobranie wszystkich banków (domyślnie: tylko w pierwszy wtorek miesiąca)
+         BANKI="PKO BP,Pekao"  pobiera tylko wskazane banki
+Wynik:   zaktualizowany index.html i plik podsumowanie.md (treść propozycji zmian na GitHubie).
+"""
+import datetime, json, os, subprocess, sys, zoneinfo
+
+TU = os.path.dirname(os.path.abspath(__file__))
+MARK = '<script id="dane-ofert" type="application/json">'
+KINDS = ['lokaty', 'hipoteczne', 'gotowkowe']
+
+
+def dane(page):
+    h = open(page, encoding='utf-8').read()
+    a = h.index(MARK) + len(MARK)
+    return json.loads(h[a:h.index('</script>', a)].replace('<\\/', '</'))
+
+
+def py(*args):
+    r = subprocess.run([sys.executable, *args], capture_output=True, text=True)
+    print(r.stdout[-4000:], r.stderr[-2000:], sep='')
+    if r.returncode:
+        raise SystemExit(f'Błąd: {args[0]}')
+    return r.stdout
+
+
+def najlepsze(d):
+    dz = datetime.date.today().isoformat()
+    akt = lambda o: not (o.get('koniec') and o['koniec'] < dz)
+    lok = [o for o in d['oferty']['lokaty'] if akt(o) and 'fundusz' not in (o.get('nazwa') or '').lower()]
+    out = []
+    if lok:
+        o = max(lok, key=lambda o: o['proc']); out.append(f"- Najwyższa lokata: **{o['bank']}**, {o['nazwa']}: {o['proc']} % (warunki: {o.get('warunki') or '—'})")
+    for k, n in (('hipoteczne', 'hipoteka'), ('gotowkowe', 'kredyt gotówkowy')):
+        L = [o for o in d['oferty'][k] if akt(o) and o.get('rrso') is not None]
+        if L:
+            o = min(L, key=lambda o: o['rrso']); out.append(f"- Najniższe RRSO ({n}): **{o['bank']}**, {o['nazwa']}: {o['rrso']} %")
+    return out
+
+
+def main():
+    page = sys.argv[1]
+    teraz = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Warsaw')).date()
+    data = teraz.strftime('%d.%m.%Y')
+    pelna = os.environ.get('PELNA', '').lower() == 'true' or (teraz.weekday() == 1 and teraz.day <= 7)
+    przed = dane(page)
+
+    r = subprocess.run([sys.executable, os.path.join(TU, 'sprawdz_zmiany.py'), page], capture_output=True, text=True)
+    if r.returncode:
+        print(r.stderr); raise SystemExit('Błąd: sprawdz_zmiany.py')
+    spr = json.loads(r.stdout)
+    wszystkie = sorted({o['bank'] for k in KINDS for o in przed['oferty'].get(k, [])})
+    banki = wszystkie if (pelna or spr.get('pierwszy_raz')) else spr['zmienione']
+    if os.environ.get('BANKI'):  # ręczny wybór banków, np. BANKI="PKO BP,Pekao"
+        banki = [b.strip() for b in os.environ['BANKI'].split(',') if b.strip()]
+    print('Pełna aktualizacja' if pelna else 'Aktualizacja zmian', '| banki do pobrania:', banki)
+
+    uwagi = []
+    if banki:
+        wynik = os.path.join(os.path.dirname(os.path.abspath(page)), 'pobrane.json')
+        py(os.path.join(TU, 'pobierz_oferty.py'), page, wynik, ','.join(banki))
+        pobrane = json.load(open(wynik, encoding='utf-8'))
+        uwagi = pobrane.get('uwagi', [])
+        nowe_banki = {o['bank'] for k in KINDS for o in pobrane[k]}
+        if nowe_banki:
+            py(os.path.join(TU, 'scal_oferty.py'), page, data, wynik)
+        os.remove(wynik)
+    py(os.path.join(TU, 'sprawdz_zmiany.py'), page, '--zapisz', data)
+
+    po = dane(page)
+    zmiany = []
+    stare = {(o['bank'], o.get('nazwa'), o.get('okres_mies')): o for k in KINDS for o in przed['oferty'].get(k, [])}
+    for k in KINDS:
+        for o in po['oferty'].get(k, []):
+            if o.get('zmiana'):
+                pole = 'oprocentowanie' if k == 'lokaty' else 'RRSO'
+                zmiany.append(f"- {o['bank']}, {o.get('nazwa')}: {pole} {'+' if o['zmiana'] > 0 else ''}{o['zmiana']} pp")
+            elif o.get('nowa'):
+                zmiany.append(f"- nowa: {o['bank']}, {o.get('nazwa')} ({o.get('proc') if k == 'lokaty' else o.get('rrso')} %)")
+    znikniete = [f"- zniknęła: {b}, {n}" for (b, n, _) in stare if b in banki and
+                 (b, n, _) not in {(o['bank'], o.get('nazwa'), o.get('okres_mies')) for k in KINDS for o in po['oferty'].get(k, [])}]
+    md = [f'## Aktualizacja ofert z {data}', '',
+          f"**Tryb:** {'ręczny wybór banków' if os.environ.get('BANKI') else 'pełna (wszystkie banki)' if pelna else 'tylko banki ze zmianami'}",
+          f"**Sprawdzono strony:** {len(spr['zmienione']) + len(spr['bez_zmian'])} banków. **Pobrano na nowo:** {', '.join(banki) or 'żaden'}.",
+          f"**Strony niedostępne:** {', '.join(spr['bledy']) or 'brak'}.", '', '### Najlepsze oferty', *najlepsze(po), '',
+          '### Zmiany', *(zmiany[:60] or ['- brak zmian stawek']), *znikniete[:40], '']
+    if uwagi:
+        md += ['### Uwagi z pobierania (m.in. odrzucone liczby)', *[f'- {u}' for u in uwagi[:60]], '']
+    md += ['Sprawdź zmiany i zatwierdź (Merge), żeby trafiły na stronę.']
+    open('podsumowanie.md', 'w', encoding='utf-8').write('\n'.join(md))
+    print('\n'.join(md))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,1 +1,67 @@
+name: Aktualizacja ofert banków
 
+on:
+  schedule:
+    - cron: '41 8 * * 2'   # wtorek 9:41 czasu zimowego / 10:41 letniego (czas polski)
+  workflow_dispatch:
+    inputs:
+      pelna:
+        description: 'Pobrać wszystkie banki (pełna aktualizacja)?'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: aktualizacja-ofert
+  cancel-in-progress: false
+
+jobs:
+  aktualizacja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Narzędzia do PDF
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Sprawdzenie zmian, pobranie i scalenie ofert
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          PELNA: ${{ inputs.pelna }}
+        run: python3 aktualizacja/aktualizuj.py index.html
+
+      - name: Kontrola składni strony
+        run: |
+          node -e 'const h=require("fs").readFileSync("index.html","utf8");
+            new Function(h.split("<script>\n")[1].split("</script>")[0]);
+            JSON.parse(h.split("id=\"dane-ofert\" type=\"application/json\">")[1].split("</script>")[0].replace(/<\\\//g,"</"));
+            console.log("strona OK")'
+
+      - name: Propozycja zmian albo bezpośrednia publikacja
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTOPUBLIKACJA: ${{ vars.AUTOPUBLIKACJA }}
+        run: |
+          if git diff --quiet; then echo "Brak zmian."; exit 0; fi
+          DATA=$(TZ=Europe/Warsaw date +%d.%m.%Y)
+          git config user.name "kapital-aktualizacje"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$AUTOPUBLIKACJA" = "tak" ]; then
+            git commit -am "Aktualizacja ofert $DATA" && git push
+          else
+            B="aktualizacja-$(TZ=Europe/Warsaw date +%Y-%m-%d)-${{ github.run_number }}"
+            git checkout -b "$B"
+            git commit -am "Aktualizacja ofert $DATA"
+            git push -u origin "$B"
+            gh pr create --title "Aktualizacja ofert $DATA" --body-file podsumowanie.md --base "${{ github.ref_name }}" --head "$B"
+          fi

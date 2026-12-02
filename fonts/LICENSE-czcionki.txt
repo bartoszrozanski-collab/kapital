@@ -1,0 +1,4 @@
+Czcionki Manrope, JetBrains Mono i Unbounded są udostępnione na licencji SIL Open Font License 1.1
+(https://openfontlicense.org). Pliki pochodzą z Google Fonts i są hostowane lokalnie,
+żeby strona nie wysyłała adresów IP odwiedzających do zewnętrznych serwerów.
+Licencja projektu (LICENSE w katalogu głównym) nie obejmuje tych czcionek.

@@ -6,10 +6,13 @@
 <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="logo/favicon-32px.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="logo/kapital-ikona-180px.png">
-<meta property="og:image" content="logo/kapital-udostepnianie-1200x630.png">
+<meta property="og:image" content="https://bartoszrozanski-collab.github.io/kapital/logo/kapital-udostepnianie-1200x630.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Kapitał</title>
+<title>kapitał – kalkulator kredytów i lokat, oferty 17 banków</title>
+<link rel="canonical" href="https://bartoszrozanski-collab.github.io/kapital/">
+<meta property="og:url" content="https://bartoszrozanski-collab.github.io/kapital/">
+<meta name="theme-color" content="#12235a">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Bezpłatny kalkulator kredytów i lokat: rata, RRSO, harmonogram, nadpłaty, refinansowanie, stała czy zmienna stopa, raty 0%, inflacja oraz aktualne oferty lokat i kredytów ze stron 17 banków.">
 <meta property="og:title" content="kapitał – kalkulator kredytów i lokat">
@@ -17,8 +20,9 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"kapitał – kalkulator kredytów i lokat","applicationCategory":"FinanceApplication","operatingSystem":"Dowolny (przeglądarka)","inLanguage":"pl","isAccessibleForFree":true,"description":"Kalkulator raty, RRSO, harmonogramu, nadpłat, refinansowania i lokat oraz porównanie ofert banków w Polsce.","offers":{"@type":"Offer","price":"0","priceCurrency":"PLN"}}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@700&display=swap">
+<script>try{var t=localStorage.getItem('kapital-motyw');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preload" href="fonts/Manrope-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Układ: granatowe menu boczne jak w bankowości internetowej (na telefonie pasek u góry); po prawej formularz, wyniki, wykresy i tabele */
 :root{
@@ -40,7 +44,7 @@
   --hero:#0a1430; --hero-fg:#ffffff; --hero-2:#3ee0b0; --side-muted:#aeb9d8; --gold:#ffd23f;
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s0:#3f4c72; --shadow:0 6px 20px rgba(0,0,0,.5); color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding:0}
-.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100%}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100%}
 .side{background:var(--hero);color:var(--hero-fg);padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:env(safe-area-inset-top,0px);height:calc(100vh - env(safe-area-inset-top,0px));box-sizing:border-box}
 .brand{display:flex;align-items:center;gap:10px;color:var(--hero-fg);font-family:var(--f-display);font-weight:800;font-size:26px;letter-spacing:-.03em}
 .brand svg{flex:none}
@@ -92,7 +96,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--accent);
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .check{display:flex;gap:8px;align-items:center;font-size:14px}.check input{width:auto}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
-.seg label{border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center;cursor:pointer;font-size:13.5px}
+.seg label{border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center;cursor:pointer;font-size:13.5px;display:flex;align-items:center;justify-content:center}
 .seg input{position:absolute;opacity:0;width:1px}
 .seg label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 .seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
@@ -273,6 +277,53 @@ table.sched{table-layout:fixed;font-size:13px}
   .tblwrap{max-height:none!important;overflow:visible!important}
 }
 footer{font-size:12.5px;color:var(--muted)}
+/* --- menu: ikony, przewijanie, stopka panelu, motyw --- */
+.side{gap:18px}
+.menu{flex:1 1 auto;margin-inline:-4px;padding-inline:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.mitem{display:flex;align-items:center;gap:10px;padding:7px 10px}
+.mic{flex:none;width:18px;height:18px;opacity:.75}
+.mitem[aria-current="page"] .mic{opacity:1}
+.mitem .ext{margin-left:auto;opacity:.5;font-size:12px}
+.sidefoot{display:flex;flex-direction:column;gap:8px;flex:none}
+.sidenote{margin-top:0;padding:10px 12px;font-size:12.5px}
+.sidenote .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hero-2);margin-right:7px;vertical-align:1px;box-shadow:0 0 0 3px rgba(62,224,176,.18)}
+.sidenote #side-stan{display:block;margin-top:2px;opacity:.8}
+.themebtn{display:flex;align-items:center;gap:8px;font:inherit;font-size:12.5px;font-weight:600;color:var(--side-muted);background:transparent;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:36px}
+.themebtn:hover{color:var(--hero-fg);border-color:rgba(255,255,255,.3)}
+.themebtn:focus-visible{outline:2px solid var(--hero-2);outline-offset:2px}
+.pagehead .viewtools{margin-top:4px}
+/* --- stopka strony --- */
+.sitefoot{border-top:1px solid var(--line);margin-top:12px;padding-top:24px;display:flex;flex-direction:column;gap:18px;font-size:13.5px;color:var(--muted)}
+.fcols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px}
+.fcols b{display:block;color:var(--fg);font-weight:700;margin-bottom:6px}
+.fbrand b{font-family:'Unbounded',var(--f-display);text-transform:uppercase;letter-spacing:.02em;font-size:14px}
+.fcols nav{display:flex;flex-direction:column;gap:5px}
+.fcols a{color:var(--muted);text-decoration:none}
+.fcols a:hover{color:var(--accent);text-decoration:underline}
+.fnote{font-size:12px;line-height:1.55;max-width:90ch}
+@media (max-width:760px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
+/* --- filtry ofert na telefonie --- */
+@media (max-width:600px){
+  #of-kind{flex-basis:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #of-kind label{font-size:12.5px;padding:8px 4px;display:flex;align-items:center;justify-content:center}
+  .ofbar .field{flex:1 1 140px;min-width:0}
+}
+/* --- menu na telefonie: wysuwany panel --- */
+@media (max-width:900px){
+  .side{position:sticky;top:0;z-index:40;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+  .sidefoot{display:none}
+  .side.open .menu{position:fixed;left:0;right:0;bottom:0;top:var(--menutop,68px);background:var(--hero);overflow-y:auto;
+    padding:14px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));margin:0;
+    border-top:1px solid rgba(255,255,255,.08);animation:menuin .18s ease-out}
+  .side.open .sidefoot{display:flex;position:fixed;z-index:41;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--hero);border-top:1px solid rgba(255,255,255,.08);flex-direction:row;align-items:center}
+  .side.open .sidefoot .sidenote{display:none}
+  .side.open .menu{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .mitem{padding:11px 12px;font-size:15.5px}
+  body.menu-open{overflow:hidden}
+}
+@keyframes menuin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.side.open .menu{animation:none}}
+@media print{.sitefoot{display:none}}
 </style>
 
 </head>
@@ -282,15 +333,17 @@ footer{font-size:12.5px;color:var(--muted)}
   <div class="brand"><span class="wm" role="img" aria-label="kapitał"><svg class="kmark" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-2 0)"><rect x="20" y="12" width="14" height="76" rx="2" fill="var(--hero-fg)"/><path d="M37 39 V30 H46 V21 H55 V12 H84 L37 59 Z" fill="var(--hero-2)"/><path d="M37 59 L46 50 L84 88 H55 V79 H46 V70 H37 Z" fill="var(--gold)"/></g></svg><span class="kapitaliki" aria-hidden="true">kapitał</span></span></div>
   <button class="menubtn" type="button" id="menubtn" aria-expanded="false" aria-controls="menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span id="menubtn-l">Menu</span></button>
   <nav class="menu" id="menu" aria-label="Menu"></nav>
-  <p class="sidenote">Oferty z 17 banków, pobierane z ich stron i sprawdzane co tydzień.</p>
-  <p class="sidenote">Rankingi miesiąca: <a href="najlepsze-lokaty/" style="color:inherit">lokaty</a> · <a href="kredyty-gotowkowe/" style="color:inherit">kredyty gotówkowe</a> · <a href="kredyty-hipoteczne/" style="color:inherit">hipoteki</a></p>
+  <div class="sidefoot">
+    <p class="sidenote"><span class="dot" aria-hidden="true"></span>Oferty 17 banków prosto z ich stron, sprawdzane co tydzień<span id="side-stan"></span></p>
+    <button class="themebtn" type="button" id="themebtn" aria-label="Zmień motyw kolorów"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg><span id="themebtn-l">Motyw: automatyczny</span></button>
+  </div>
 </aside>
 <div class="wrap">
   <header class="pagehead">
     <span class="crumb" id="view-group"></span>
     <h1 id="view-title">Kalkulator kredytów i lokat</h1>
-    <div class="viewtools" id="viewtools" hidden><button class="btn ghost" type="button" id="dl-html">Pobierz raport do druku</button><button class="btn ghost" type="button" id="dl-csv" hidden>Pobierz harmonogram (CSV)</button></div>
     <p class="lead" id="view-lead">Policz zysk z lokaty przy różnej kapitalizacji odsetek albo ratę, całkowity koszt i RRSO kredytu. Wykresy pokazują, ile już spłaciłeś, ile zostało i jak rosną odsetki. Pola mają przykładowe dane, wpisz własne, a wszystko przeliczy się od razu.</p>
+    <div class="viewtools" id="viewtools" hidden><button class="btn ghost" type="button" id="dl-html">Pobierz raport do druku</button><button class="btn ghost" type="button" id="dl-csv" hidden>Pobierz harmonogram (CSV)</button></div>
   </header>
 
   <!-- ===================== KREDYT ===================== -->
@@ -767,7 +820,16 @@ footer{font-size:12.5px;color:var(--muted)}
     </div>
   </details>
   <details class="panel guide" id="guide" open><summary id="guide-t">Poradnik</summary><div class="explain" id="guide-b"></div></details>
-  <footer>Kwoty zaokrąglane do grosza przy każdym naliczeniu, tak jak w banku. Najedź na wykres (albo przeciągnij po nim palcem), żeby zobaczyć dokładne wartości.</footer>
+  <p class="hint">Kwoty zaokrąglane do grosza przy każdym naliczeniu, tak jak w banku. Najedź na wykres (albo przeciągnij po nim palcem), żeby zobaczyć dokładne wartości.</p>
+  <footer class="sitefoot">
+    <div class="fcols">
+      <div class="fbrand"><b>kapitał</b><p>Bezpłatne kalkulatory kredytów i lokat oraz aktualne oferty 17 banków, pobierane bezpośrednio z ich stron.</p></div>
+      <nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="#kredyt">Rata, koszt i RRSO</a><a href="#lokata">Lokata</a><a href="#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="#nadplata-czy-lokata">Nadpłacić czy oszczędzać?</a></nav>
+      <nav aria-label="Rankingi"><b>Rankingi miesiąca</b><a href="najlepsze-lokaty/">Najlepsze lokaty</a><a href="kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="kredyty-hipoteczne/">Kredyty hipoteczne</a></nav>
+      <nav aria-label="Informacje"><b>Informacje</b><a href="o-serwisie/">O serwisie i metodologia</a><a href="o-serwisie/#prywatnosc">Prywatność</a><a href="o-serwisie/#zastrzezenia">Zastrzeżenia</a></nav>
+    </div>
+    <p class="fnote">Wyliczenia mają charakter poglądowy i nie są doradztwem finansowym ani ofertą w rozumieniu przepisów. Przed podpisaniem umowy sprawdź aktualne warunki na stronie banku. © 2026 kapitał. Wszelkie prawa zastrzeżone.</p>
+  </footer>
 </div>
 </div>
 
@@ -1439,7 +1501,29 @@ const VIEWS=[
 ];
 const MENU_LABEL={max:'Ile mogę pożyczyć',rvm:'Raty równe czy malejące',stopy:'Stała czy zmienna stopa',ref:'Refinansowanie',wak:'Przerwa w spłacie',r0:'Raty 0% w sklepie',cel:'Cel oszczędnościowy',inf:'Inflacja'};
 const VIEW={};VIEWS.forEach(g=>g.items.forEach(v=>{v.g=g.g;if(v.tool){const head=document.querySelector('#tool-'+v.tool+' .toolhead');v.sec='p-nar';v.t=v.t||MENU_LABEL[v.tool];v.title=head.querySelector('h2').textContent;v.d=head.querySelector('p').textContent;}if(v.nvl)v.sec='p-nvl';VIEW[v.h]=v;}));
-$('menu').innerHTML=VIEWS.map(g=>`<div class="mgroup">${g.g?`<span class="mlabel">${g.g}</span>`:''}${g.items.map(v=>`<a class="mitem" href="#${v.h}" data-view="${v.h}">${v.t}</a>`).join('')}</div>`).join('');
+const IC={bank:'M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z',
+kredyt:'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 7h7M8.5 11.5h1M14.5 11.5h1M8.5 15.5h1M14.5 15.5h1',
+max:'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7l11-3v3M16 13.5h1.5',
+rvm:'M4 20V8M9 20V8M14 20v-8M19 20v-4',
+stopy:'M3 17l6-6 4 4 8-8M15 7h6v6',
+ref:'M4 8h14l-3-3M20 16H6l3 3',
+wak:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 9v6M14 9v6',
+r0:'M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0M9.5 16.5l5-5M10 12h.01M14 16h.01',
+lokata:'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM7 19v2M17 19v2',
+cel:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 11.5v1',
+inf:'M3 7l6 6 4-4 8 8M21 11v6h-6',
+nvl:'M12 4v16M7 20h10M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z',
+kl:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+klc:'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5',
+rank:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4v3h-4z',
+info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01'};
+const ico=k=>IC[k]?`<svg class="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`:'';
+const VIEW_IC={oferty:'bank',kredyt:'kredyt','ile-moge-pozyczyc':'max','raty-rowne-czy-malejace':'rvm','stala-czy-zmienna':'stopy',refinansowanie:'ref','przerwa-w-splacie':'wak','raty-zero':'r0',lokata:'lokata',cel:'cel',inflacja:'inf','nadplata-czy-lokata':'nvl','kupic-teraz-czy-pozniej':'kl','kredyt-na-lokate':'klc'};
+const MENU_LINKS=[{g:'Rankingi miesiąca',items:[{href:'najlepsze-lokaty/',t:'Najlepsze lokaty',ic:'rank'},{href:'kredyty-gotowkowe/',t:'Kredyty gotówkowe',ic:'rank'},{href:'kredyty-hipoteczne/',t:'Kredyty hipoteczne',ic:'rank'}]},
+  {g:'Informacje',items:[{href:'o-serwisie/',t:'O serwisie i metodologia',ic:'info'}]}];
+$('menu').innerHTML=VIEWS.map(g=>`<div class="mgroup">${g.g?`<span class="mlabel">${g.g}</span>`:''}${g.items.map(v=>`<a class="mitem" href="#${v.h}" data-view="${v.h}">${ico(VIEW_IC[v.h])}<span>${v.t}</span></a>`).join('')}</div>`).join('')
+  +MENU_LINKS.map(g=>`<div class="mgroup"><span class="mlabel">${g.g}</span>${g.items.map(v=>`<a class="mitem" href="${v.href}">${ico(v.ic)}<span>${v.t}</span></a>`).join('')}</div>`).join('');
+function zamknijMenu(){const side=document.querySelector('.side');side.classList.remove('open');document.body.classList.remove('menu-open');$('menubtn').setAttribute('aria-expanded','false');}
 function showView(h,push){const v=VIEW[h]||VIEW.oferty;
   document.querySelectorAll('.view').forEach(sec=>sec.hidden=sec.id!==v.sec);
   if(v.tool)showTool(v.tool);
@@ -1448,7 +1532,8 @@ function showView(h,push){const v=VIEW[h]||VIEW.oferty;
   document.querySelectorAll('.mitem').forEach(a=>{if(a.dataset.view===v.h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   CUR=v;renderGuide(v.h);syncTools();
   $('view-group').textContent=v.g||'';$('view-group').hidden=!v.g;$('view-title').textContent=v.title||v.t;$('view-lead').textContent=v.d;
-  $('menubtn-l').textContent=v.t;$('menubtn').setAttribute('aria-expanded','false');document.querySelector('.side').classList.remove('open');
+  $('menubtn-l').textContent=v.t;zamknijMenu();
+  document.title=(v.h==='oferty'?'Oferty banków: lokaty i kredyty':(v.title||v.t))+' – kapitał';
   if(push&&location.hash!=='#'+v.h){try{history.pushState(null,'','#'+v.h);}catch(e){location.hash=v.h;}}
 }
 function showTab(id){showView({'t-lok':'lokata','t-kre':'kredyt','t-of':'oferty'}[id]||'oferty',true);}
@@ -1548,7 +1633,15 @@ document.querySelectorAll('input[name=ofk]').forEach(r=>r.addEventListener('chan
 /* ---------- UI ---------- */
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-goto]');if(!a)return;e.preventDefault();showView(a.dataset.goto,true);window.scrollTo({top:0});});
 $('menu').addEventListener('click',e=>{const a=e.target.closest('a[data-view]');if(!a)return;e.preventDefault();showView(a.dataset.view,true);window.scrollTo({top:0});});
-$('menubtn').addEventListener('click',()=>{const o=document.querySelector('.side').classList.toggle('open');$('menubtn').setAttribute('aria-expanded',o);});
+$('menubtn').addEventListener('click',()=>{const side=document.querySelector('.side');const o=!side.classList.contains('open');
+  if(o){side.style.setProperty('--menutop',side.getBoundingClientRect().bottom+'px');}
+  side.classList.toggle('open',o);document.body.classList.toggle('menu-open',o);$('menubtn').setAttribute('aria-expanded',o);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.side.open')){zamknijMenu();$('menubtn').focus();}});
+/* motyw: automatyczny / jasny / ciemny */
+{const T=['auto','light','dark'],L={auto:'Motyw: automatyczny',light:'Motyw: jasny',dark:'Motyw: ciemny'};
+ let t='auto';try{t=localStorage.getItem('kapital-motyw')||'auto';}catch(e){}
+ const set=x=>{t=T.includes(x)?x:'auto';if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);$('themebtn-l').textContent=L[t];try{localStorage.setItem('kapital-motyw',t);}catch(e){}};
+ set(t);$('themebtn').addEventListener('click',()=>set(T[(T.indexOf(t)+1)%3]));}
 $('dl-html').addEventListener('click',()=>zapisz(`kapital-${CUR.h}-${DZIS}.html`,raportHTML()));
 $('dl-csv').addEventListener('click',()=>{const c=harmonogramCSV();if(c)zapisz(`kapital-${CUR.sec==='p-kre'?'harmonogram-kredytu':'przebieg-lokaty'}-${DZIS}.csv`,c);});
 window.addEventListener('hashchange',()=>showView(location.hash.slice(1)));
@@ -1571,6 +1664,7 @@ $('kl-bestk').addEventListener('click',()=>{const g=najtanszyGotowkowy();if(g){$
 $('kl-bestl').addEventListener('click',()=>{const b=najlepszaLokata();if(b){$('kl-rl').value=b.proc;calcKL();}});
 $('n-best').addEventListener('click',()=>{const b=najlepszaLokata();if(b){$('n-r').value=b.proc;calcNvL();}});
 $('l-y').addEventListener('input',dlugo);
+$('side-stan').textContent=STAN?'Ostatnia aktualizacja: '+STAN:'';
 calcKre();calcLok();renderOferty();renderNBP();renderBrak();Object.values(TOOLS).forEach(f=>f());
 showView(location.hash.slice(1));
 $('f-lok').addEventListener('input',renderOferty);

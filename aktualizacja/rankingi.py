@@ -112,6 +112,7 @@ a{color:var(--accent)}
 .kmark{width:1.46em;height:1.46em;margin-right:.18em;overflow:visible}
 .wm b{font-family:Unbounded,Manrope,sans-serif;font-weight:700;text-transform:uppercase;font-size:.76em;letter-spacing:.02em}
 .top nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+@media (max-width:700px){.top nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;padding-bottom:2px}.top nav::-webkit-scrollbar{display:none}}
 .top nav a{color:#c7d0ea;text-decoration:none}.top nav a:hover,.top nav a[aria-current]{color:#fff;text-decoration:underline}
 main{max-width:980px;margin:0 auto;padding:22px 16px 48px}
 .crumb{font-size:14px;color:var(--muted)}.crumb a{color:var(--muted)}
@@ -139,17 +140,73 @@ grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
 details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
 summary{font-weight:700;cursor:pointer}
 .note{font-size:14px;color:var(--muted)}
-footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:14px;color:var(--muted)}
-footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:22px;font-size:14px;color:var(--muted)}
+.fcols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px;margin-bottom:16px}
+.fcols b{display:block;color:var(--fg);margin-bottom:6px}
+.fcols nav{display:flex;flex-direction:column;gap:5px}
+.fcols a{color:var(--muted);text-decoration:none}.fcols a:hover{color:var(--accent);text-decoration:underline}
+.fbrand b{font-family:Unbounded,Manrope,sans-serif;text-transform:uppercase;letter-spacing:.02em;font-size:14px}
+.fnote{font-size:13px;margin:0}
+@media (max-width:760px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
+.prose{max-width:72ch}.prose p,.prose li{margin:0 0 10px}.prose h2{scroll-margin-top:16px}
+.cta{display:inline-block;background:var(--hero);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px;margin-top:8px}
 """
 
 STRONY = [('najlepsze-lokaty', 'Lokaty'), ('kredyty-gotowkowe', 'Kredyty gotówkowe'), ('kredyty-hipoteczne', 'Kredyty hipoteczne')]
+NAZWY_RANK = {'najlepsze-lokaty': 'Najlepsze lokaty', 'kredyty-gotowkowe': 'Kredyty gotówkowe', 'kredyty-hipoteczne': 'Kredyty hipoteczne'}
+REPO = 'https://github.com/bartoszrozanski-collab/kapital'
+
+
+def stopka(b, brak=''):
+    """Wspólna stopka; b to prefiks ścieżek do katalogu głównego strony (np. '../')."""
+    rank = ''.join(f'<a href="{b}{s}/">{e(NAZWY_RANK[s])}</a>' for s, _ in STRONY)
+    return f"""<footer>
+<div class="fcols">
+<div class="fbrand"><b>kapitał</b><p class="fnote">Bezpłatne kalkulatory kredytów i lokat oraz aktualne oferty 17 banków, pobierane bezpośrednio z ich stron.</p></div>
+<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}#lokata">Lokata</a><a href="{b}#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="{b}#oferty">Oferty banków</a></nav>
+<nav aria-label="Rankingi"><b>Rankingi miesiąca</b>{rank}</nav>
+<nav aria-label="Informacje"><b>Informacje</b><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}o-serwisie/#prywatnosc">Prywatność</a><a href="{b}o-serwisie/#zastrzezenia">Zastrzeżenia</a></nav>
+</div>
+<p class="fnote">Dane pochodzą z oficjalnych stron banków i są sprawdzane automatycznie co tydzień. Rankingi i wyliczenia nie są poradą ani rekomendacją:
+przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci.{brak} © {datetime.date.today().year} kapitał. Wszelkie prawa zastrzeżone.</p>
+</footer>"""
+
+
+def naglowek(b, slug=''):
+    cur = ' aria-current="page"'
+    nav = ''.join(f'<a href="{b}{s}/"{cur if s == slug else ""}>{n}</a>' for s, n in STRONY)
+    return (f'<header class="top"><div class="in">\n<a class="wm" href="{b}" aria-label="kapitał – strona główna">{ZNAK}<b>kapitał</b></a>\n'
+            f'<nav aria-label="Menu"><a href="{b}">Kalkulatory</a><a href="{b}#oferty">Oferty banków</a>{nav}'
+            f'<a href="{b}o-serwisie/"{cur if slug == "o-serwisie" else ""}>O serwisie</a></nav>\n</div></header>')
+
+
+def glowa(title, desc, url, b, typ='article', extra=''):
+    return f"""<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+{f'<link rel="canonical" href="{e(url)}">' if url else '<meta name="robots" content="noindex">'}
+<meta property="og:type" content="{typ}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+{f'<meta property="og:url" content="{e(url)}">' if url else ''}
+<meta property="og:image" content="{e(SITE)}logo/kapital-udostepnianie-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12235a">
+<link rel="icon" href="{b}logo/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{b}logo/kapital-ikona-180px.png">
+<link rel="preload" href="{b}fonts/Manrope-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{b}fonts/fonts.css">
+<script>try{{var t=localStorage.getItem('kapital-motyw');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
+<style>{CSS}</style>
+{extra}</head>"""
 
 
 def szablon(slug, title, desc, h1, lead, stan, tresc, faq, d):
     url = SITE + slug + '/'
-    cur = ' aria-current="page"'
-    nav = ''.join(f'<a href="../{s}/"{cur if s == slug else ""}>{n}</a>' for s, n in STRONY)
     ld = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Kapitał', 'item': SITE},
         {'@type': 'ListItem', 'position': 2, 'name': h1, 'item': url}]}]
@@ -159,32 +216,10 @@ def szablon(slug, title, desc, h1, lead, stan, tresc, faq, d):
             for q, a in faq]})
     faq_html = ''.join(f'<details><summary>{e(q)}</summary><p>{a}</p></details>' for q, a in faq)
     brak = ', '.join(b['bank'] for b in d.get('brak_danych') or [])
-    return f"""<!doctype html>
-<html lang="pl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title>
-<meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{e(url)}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{e(url)}">
-<meta property="og:image" content="{e(SITE)}logo/kapital-udostepnianie-1200x630.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../logo/kapital-ikona-180px.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@700&family=Unbounded:wght@700&display=swap">
-<style>{CSS}</style>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-</head>
+    ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+    return f"""{glowa(title, desc, url, '../', extra=ldj)}
 <body>
-<header class="top"><div class="in">
-<a class="wm" href="../" aria-label="kapitał – strona główna">{ZNAK}<b>kapitał</b></a>
-<nav aria-label="Rankingi"><a href="../">Kalkulatory</a>{nav}</nav>
-</div></header>
+{naglowek('../', slug)}
 <main>
 <div class="crumb"><a href="../">Kapitał</a> › {e(h1)}</div>
 <h1>{e(h1)}</h1>
@@ -193,11 +228,8 @@ def szablon(slug, title, desc, h1, lead, stan, tresc, faq, d):
 {tresc}
 <h2>Najczęstsze pytania</h2>
 {faq_html}
-<footer>
-<nav><a href="../">Kalkulatory kredytów i lokat</a>{nav}</nav>
-<p>Dane pochodzą z oficjalnych stron 17 banków i są sprawdzane automatycznie co tydzień. Ranking nie jest poradą ani rekomendacją:
-przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci.{(' Bez danych: ' + e(brak) + '.') if brak else ''}</p>
-</footer>
+<p><a class="cta" href="../#oferty">Porównaj wszystkie oferty i przelicz w kalkulatorze</a></p>
+{stopka('../', (' Bez danych: ' + e(brak) + '.') if brak else '')}
 </main>
 </body>
 </html>
@@ -244,6 +276,94 @@ def karta(i, o, wartosc, podpis, meta, kalk):
 
 def lista(oferty, f):
     return '<ol class="list">' + ''.join(f(i, o) for i, o in enumerate(oferty, 1)) + '</ol>'
+
+
+def strona_o_serwisie(d, stan):
+    banki = sorted({o['bank'] for k in ('lokaty', 'hipoteczne', 'gotowkowe') for o in d['oferty'].get(k, [])}, key=str.lower)
+    brak = d.get('brak_danych') or []
+    url = SITE + 'o-serwisie/'
+    title = 'O serwisie i metodologia | kapitał'
+    desc = ('Skąd pochodzą dane o lokatach i kredytach w serwisie kapitał, jak je sprawdzamy, jak liczymy ratę, RRSO i zysk z lokaty '
+            'oraz jak dbamy o prywatność.')
+    brak_html = ('<p>Nie porównujemy:</p><ul>' + ''.join(f'<li><b>{e(b["bank"])}</b>: {e(b.get("powod") or "")}.</li>' for b in brak)
+                 + '</ul><p>Zabezpieczeń stron przed automatami nie obchodzimy.</p>') if brak else ''
+    tresc = f"""<div class="prose">
+<p class="lead">kapitał to bezpłatne kalkulatory kredytów i lokat oraz porównanie aktualnych ofert polskich banków. Bez rejestracji, bez reklam i bez śledzenia.</p>
+<h2 id="dane">Skąd pochodzą dane</h2>
+<p>Oferty pobieramy wyłącznie z oficjalnych stron banków (obecnie {len(banki)}: {e(", ".join(banki))}). Nie korzystamy z porównywarek ani pośredników.</p>
+<p>Raz w tygodniu automat odwiedza strony z ofertami, a model językowy odczytuje z nich oprocentowanie, RRSO, prowizję, okres i warunki.
+Każda odczytana liczba jest następnie sprawdzana: musi dosłownie występować w treści strony banku. Jeśli jej tam nie ma, oferta nie trafia do serwisu.
+Jeśli strona banku chwilowo nie działa, zostawiamy poprzednie dane i oznaczamy ich datę.</p>
+{brak_html}
+<p>Ostatnia aktualizacja: <b>{e(stan)}</b>. Mimo kontroli mogą zdarzyć się błędy, dlatego przy każdej ofercie jest link do strony banku.</p>
+<h2 id="metodologia">Jak liczymy</h2>
+<ul>
+<li><b>Rata kredytu</b>: wzór na raty równe (annuitetowe) albo malejące, odsetki naliczane co miesiąc od pozostałego długu, kwoty zaokrąglane do grosza jak w banku.</li>
+<li><b>RRSO</b>: stopa, przy której wartość bieżąca wszystkich rat i opłat równa się wypłaconej kwocie, tak jak wymaga ustawa o kredycie konsumenckim.</li>
+<li><b>Zysk z lokaty</b>: odsetki z uwzględnieniem kapitalizacji podanej przez bank, pomniejszone o podatek Belki 19% (25% przy lokatach, dla których bank podaje podatek austriacki).</li>
+<li><b>Rankingi</b>: lokaty według oprocentowania, kredyty według RRSO. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci.
+Zakończone promocje pomijamy.</li>
+</ul>
+<h2 id="prywatnosc">Prywatność</h2>
+<ul>
+<li>Nie używamy plików cookie, narzędzi analitycznych ani reklam.</li>
+<li>Wszystkie obliczenia wykonuje Twoja przeglądarka. Wpisane kwoty nigdzie nie są wysyłane.</li>
+<li>Jedyne, co zapamiętujemy, to wybrany motyw kolorów, i to wyłącznie w pamięci Twojej przeglądarki.</li>
+<li>Czcionki są przechowywane na tym samym serwerze co strona, więc nie łączysz się z zewnętrznymi usługami.</li>
+<li>Stronę udostępnia GitHub Pages. GitHub może zapisywać techniczne dane połączenia (np. adres IP) w celach bezpieczeństwa:
+<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">oświadczenie o prywatności GitHub</a>.</li>
+</ul>
+<h2 id="zastrzezenia">Zastrzeżenia</h2>
+<p>Wyliczenia mają charakter poglądowy. Serwis nie jest doradcą finansowym ani pośrednikiem kredytowym i nie przedstawia ofert w rozumieniu prawa.
+Ostateczne warunki zależą od banku i Twojej sytuacji: przed podpisaniem umowy sprawdź je u źródła. Nazwy i znaki banków należą do ich właścicieli.</p>
+<h2 id="kontakt">Błąd w danych?</h2>
+<p>Jeśli zauważysz nieaktualną albo błędną ofertę, zgłoś ją w <a href="{REPO}/issues" rel="noopener">zgłoszeniach projektu na GitHubie</a>.
+Kod i treści są chronione prawem autorskim, szczegóły w <a href="{REPO}/blob/main/LICENSE" rel="noopener">licencji</a>.</p>
+<p><a class="cta" href="../">Przejdź do kalkulatorów</a></p>
+</div>"""
+    ld = {'@context': 'https://schema.org', '@type': 'AboutPage', 'name': 'O serwisie kapitał', 'url': url, 'inLanguage': 'pl'}
+    ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
+    return f"""{glowa(title, desc, url, '../', 'website', ldj)}
+<body>
+{naglowek('../', 'o-serwisie')}
+<main>
+<div class="crumb"><a href="../">Kapitał</a> › O serwisie</div>
+<h1>O serwisie i metodologia</h1>
+{tresc}
+{stopka('../')}
+</main>
+</body>
+</html>
+"""
+
+
+def strona_404():
+    b = SITE  # 404 może się wyświetlić pod dowolnym adresem, więc linki są bezwzględne
+    return f"""{glowa('Nie ma takiej strony | kapitał', 'Ta strona nie istnieje.', '', b, 'website')}
+<body>
+{naglowek(b)}
+<main>
+<h1>Nie ma takiej strony</h1>
+<p class="lead">Adres mógł się zmienić albo zawiera literówkę. Spróbuj jednej z tych stron:</p>
+<ul>
+<li><a href="{b}">Kalkulatory kredytów i lokat</a></li>
+<li><a href="{b}#oferty">Oferty banków</a></li>
+{''.join(f'<li><a href="{b}{s}/">{e(NAZWY_RANK[s])}</a></li>' for s, _ in STRONY)}
+</ul>
+{stopka(b)}
+</main>
+</body>
+</html>
+"""
+
+
+def adres_w_index(h):
+    """Ustawia adres strony (domenę) w meta tagach index.html: canonical, og:url, og:image."""
+    h = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + SITE + m.group(2), h, count=1)
+    h = re.sub(r'(<meta property="og:url" content=")[^"]*(")', lambda m: m.group(1) + SITE + m.group(2), h, count=1)
+    h = re.sub(r'(<meta property="og:image" content=")[^"]*?(logo/kapital-udostepnianie-1200x630\.png")',
+               lambda m: m.group(1) + SITE + m.group(2), h, count=1)
+    return h
 
 
 def main():
@@ -337,15 +457,20 @@ def main():
                                f'Ranking {len(L)} aktualnych ofert z {nb} banków, od najniższego RRSO. Przy każdej ofercie: oprocentowanie, '
                                f'prowizja, przykład z banku i całkowita kwota do zapłaty.', stan, '\n'.join(t), faq, d)
 
+    strony['o-serwisie'] = strona_o_serwisie(d, stan)
     for slug, tresc in strony.items():
         os.makedirs(os.path.join(root, slug), exist_ok=True)
         open(os.path.join(root, slug, 'index.html'), 'w', encoding='utf-8').write(tresc)
+    open(os.path.join(root, '404.html'), 'w', encoding='utf-8').write(strona_404())
+    h2 = adres_w_index(h)
+    if h2 != h:
+        open(page, 'w', encoding='utf-8').write(h2)
     lastmod = ds.isoformat()
     sm = ''.join(f'<url><loc>{SITE}{s + "/" if s else ""}</loc><lastmod>{lastmod}</lastmod></url>' for s in [''] + list(strony))
     open(os.path.join(root, 'sitemap.xml'), 'w', encoding='utf-8').write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     open(os.path.join(root, 'robots.txt'), 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n')
-    print('rankingi:', ', '.join(f'{s}/' for s in strony), '+ sitemap.xml, robots.txt')
+    print('rankingi:', ', '.join(f'{s}/' for s in strony), '+ 404.html, sitemap.xml, robots.txt')
 
 
 if __name__ == '__main__':

@@ -56,6 +56,12 @@ def main():
     banki = wszystkie if (pelna or spr.get('pierwszy_raz')) else spr['zmienione']
     if os.environ.get('BANKI'):  # ręczny wybór banków, np. BANKI="PKO BP,Pekao"
         banki = [b.strip() for b in os.environ['BANKI'].split(',') if b.strip()]
+    # najpierw banki z najstarszymi danymi: gdy zabraknie czasu, pominięte zostaną te świeższe
+    def wiek(b):
+        dd = [datetime.datetime.strptime(o['pobrano'], '%d.%m.%Y').date() for k in KINDS for o in przed['oferty'].get(k, [])
+              if o['bank'] == b and o.get('pobrano')]
+        return min(dd) if dd else datetime.date.min
+    banki = sorted(banki, key=lambda b: (wiek(b), b))
     print('Pełna aktualizacja' if pelna else 'Aktualizacja zmian', '| banki do pobrania:', banki, flush=True)
 
     uwagi = []
@@ -97,6 +103,9 @@ def main():
         md += ['### Uwagi z pobierania (m.in. odrzucone liczby)', *[f'- {u}' for u in uwagi[:60]], '']
     md += ['Sprawdź zmiany i zatwierdź (Merge), żeby trafiły na stronę.']
     py(os.path.join(TU, 'rankingi.py'), page)  # podstrony z rankingami + sitemap.xml
+    if os.environ.get('GITHUB_OUTPUT'):  # dla GitHub Actions: czy zmieniły się oferty (inaczej zapis bez propozycji zmian)
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+            f.write(f"oferty_zmienione={'tak' if (zmiany or znikniete) else 'nie'}\n")
     open('podsumowanie.md', 'w', encoding='utf-8').write('\n'.join(md))
     print('\n'.join(md))
 

@@ -31,7 +31,7 @@ MODEL = os.environ.get('LLM_MODEL') or 'gemini-3.8-flash'
 PAUSE = float(os.environ.get('LLM_PAUSE') or 6)
 MOCK = os.environ.get('LLM_MOCK') == '1'
 MAXCH = 60000
-BUDZET = float(os.environ.get('LLM_BUDZET_MIN') or 28) * 60  # po tylu minutach kończy i zapisuje to, co ma
+BUDZET = float(os.environ.get('LLM_BUDZET_MIN') or 45) * 60  # po tylu minutach kończy i zapisuje to, co ma
 START = time.time()
 
 POLA = {
@@ -181,12 +181,39 @@ def rdzen_nazwy(n):
     """Nazwa bez okresu w nawiasie, waluty i znaków przestankowych, do wykrywania duplikatów."""
     n = re.sub(r'\([^)]*\)', ' ', (n or '').lower())
     n = re.sub(r'\b(pln|zł|zl)\b', ' ', n)
+    n = re.sub(r'\b\d+\s*(mies\w*|m-c|mc|dni|dzie\w*|lat\w*|rok\w*|tyg\w*)\.?', ' ', n)  # okres poza nawiasem
     return re.sub(r'[\W_]+', ' ', n).strip()
+
+
+LICZBOWE = {'proc', 'rrso', 'marza', 'prowizja', 'kwota', 'do_zaplaty', 'min', 'max', 'okres_mies'}
+
+
+def liczba(v):
+    """Zamienia odpowiedź modelu na liczbę: 6.2, "6,20%", "20 000 zł", "12 mies." -> float; inaczej None."""
+    if v is None or isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = re.sub(r'[\s\u00a0\u202f]', '', str(v)).replace('%', '').replace('zł', '').replace('PLN', '')
+    if re.match(r'^\d{1,3}(?:\.\d{3})+,\d+$|^\d{1,3}(?:\.\d{3}){2,}$', t):  # 20.000,50 / 1.000.000
+        t = t.replace('.', '')
+    m = re.match(r'^-?\d+(?:[.,]\d+)?', t)
+    return float(m.group(0).replace(',', '.')) if m else None
 
 
 def kontrola(kind, o, tekst, odrzucone, bank, url):
     o = {k: o.get(k) for k in POLA[kind]}
     o['bank'] = bank; o['url'] = url
+    for f in LICZBOWE & set(POLA[kind]):
+        o[f] = liczba(o.get(f))
+    if o.get('okres_mies') is not None:
+        m = round(o['okres_mies'], 1)  # lokaty na dni mają ułamkowe miesiące (np. 80 dni = 2,6)
+        o['okres_mies'] = int(m) if m == int(m) else m
+    for f in set(POLA[kind]) - LICZBOWE - {'bank', 'url'}:
+        if o.get(f) is not None and not isinstance(o[f], str):
+            o[f] = str(o[f])
+    if not (o.get('nazwa') or '').strip():
+        odrzucone.append(f'{bank}: oferta bez nazwy odrzucona'); return None
     if kind == 'lokaty':
         try:
             if o.get('proc') is not None and float(o['proc']) < 0.1:

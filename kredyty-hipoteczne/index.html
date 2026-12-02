@@ -12,10 +12,12 @@
 <meta property="og:url" content="https://bartoszrozanski-collab.github.io/kapital/kredyty-hipoteczne/">
 <meta property="og:image" content="https://bartoszrozanski-collab.github.io/kapital/logo/kapital-udostepnianie-1200x630.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12235a">
 <link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../logo/kapital-ikona-180px.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@700&family=Unbounded:wght@700&display=swap">
+<link rel="preload" href="../fonts/Manrope-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script>try{var t=localStorage.getItem('kapital-motyw');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <style>
 :root{--bg:#eef2f8;--surface:#fff;--fg:#0f1b3d;--muted:#4a5675;--line:#d9e0ec;--accent:#12235a;--soft:#e3e9f5;
 --hero:#12235a;--mint:#3ee0b0;--gold:#f2b705;--good:#0f9d6b;--warn:#b45309;color-scheme:light}
@@ -32,6 +34,7 @@ a{color:var(--accent)}
 .kmark{width:1.46em;height:1.46em;margin-right:.18em;overflow:visible}
 .wm b{font-family:Unbounded,Manrope,sans-serif;font-weight:700;text-transform:uppercase;font-size:.76em;letter-spacing:.02em}
 .top nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+@media (max-width:700px){.top nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;padding-bottom:2px}.top nav::-webkit-scrollbar{display:none}}
 .top nav a{color:#c7d0ea;text-decoration:none}.top nav a:hover,.top nav a[aria-current]{color:#fff;text-decoration:underline}
 main{max-width:980px;margin:0 auto;padding:22px 16px 48px}
 .crumb{font-size:14px;color:var(--muted)}.crumb a{color:var(--muted)}
@@ -59,15 +62,23 @@ grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
 details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
 summary{font-weight:700;cursor:pointer}
 .note{font-size:14px;color:var(--muted)}
-footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:14px;color:var(--muted)}
-footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:22px;font-size:14px;color:var(--muted)}
+.fcols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px;margin-bottom:16px}
+.fcols b{display:block;color:var(--fg);margin-bottom:6px}
+.fcols nav{display:flex;flex-direction:column;gap:5px}
+.fcols a{color:var(--muted);text-decoration:none}.fcols a:hover{color:var(--accent);text-decoration:underline}
+.fbrand b{font-family:Unbounded,Manrope,sans-serif;text-transform:uppercase;letter-spacing:.02em;font-size:14px}
+.fnote{font-size:13px;margin:0}
+@media (max-width:760px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
+.prose{max-width:72ch}.prose p,.prose li{margin:0 0 10px}.prose h2{scroll-margin-top:16px}
+.cta{display:inline-block;background:var(--hero);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px;margin-top:8px}
 </style>
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Kapitał", "item": "https://bartoszrozanski-collab.github.io/kapital/"}, {"@type": "ListItem", "position": 2, "name": "Najtańsze kredyty hipoteczne – grudzień 2026", "item": "https://bartoszrozanski-collab.github.io/kapital/kredyty-hipoteczne/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Który kredyt hipoteczny ma najniższe RRSO w grudniu 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Według danych ze stron banków z 02.12.2026 najniższe RRSO ma Kredyt mieszkaniowy, oprocentowanie zmienne w Pekao: 5,84% (przykład: 393 729 zł na 275 mies.)."}}, {"@type": "Question", "name": "Stałe czy zmienne oprocentowanie?", "acceptedAnswer": {"@type": "Answer", "text": "Stałe chroni ratę przed wzrostem stóp przez kilka lat, zmienne zależy od wskaźnika (np. WIBOR, POLSTR) i stopy referencyjnej NBP, która od 05.03.2026 wynosi 3,75%. Oba warianty możesz porównać w kalkulatorze „Stała czy zmienna”."}}, {"@type": "Question", "name": "Co to jest RRSO?", "acceptedAnswer": {"@type": "Answer", "text": "Rzeczywista roczna stopa oprocentowania: całkowity koszt kredytu (odsetki, prowizje, ubezpieczenia, opłaty) wyrażony jako procent w skali roku. Banki muszą ją podawać, więc pozwala porównać oferty lepiej niż samo oprocentowanie."}}, {"@type": "Question", "name": "Skąd pochodzą dane?", "acceptedAnswer": {"@type": "Answer", "text": "Z oficjalnych stron 11 banków, z przykładów reprezentatywnych. Automat sprawdza je co tydzień; ostatnio 02.12.2026."}}]}]</script>
 </head>
 <body>
 <header class="top"><div class="in">
 <a class="wm" href="../" aria-label="kapitał – strona główna"><svg class="kmark" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-2 0)"><rect x="20" y="12" width="14" height="76" rx="2" fill="currentColor"/><path d="M37 39 V30 H46 V21 H55 V12 H84 L37 59 Z" fill="var(--mint)"/><path d="M37 59 L46 50 L84 88 H55 V79 H46 V70 H37 Z" fill="var(--gold)"/></g></svg><b>kapitał</b></a>
-<nav aria-label="Rankingi"><a href="../">Kalkulatory</a><a href="../najlepsze-lokaty/">Lokaty</a><a href="../kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="../kredyty-hipoteczne/" aria-current="page">Kredyty hipoteczne</a></nav>
+<nav aria-label="Menu"><a href="../">Kalkulatory</a><a href="../#oferty">Oferty banków</a><a href="../najlepsze-lokaty/">Lokaty</a><a href="../kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="../kredyty-hipoteczne/" aria-current="page">Kredyty hipoteczne</a><a href="../o-serwisie/">O serwisie</a></nav>
 </div></header>
 <main>
 <div class="crumb"><a href="../">Kapitał</a> › Najtańsze kredyty hipoteczne – grudzień 2026</div>
@@ -179,10 +190,16 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}
 <p class="note">RRSO (rzeczywista roczna stopa oprocentowania) obejmuje odsetki, prowizję, ubezpieczenia i inne opłaty, dlatego najlepiej nadaje się do porównań. Banki podają jednak przykłady dla różnych kwot i okresów, więc traktuj ranking orientacyjnie i przelicz swój wariant w kalkulatorze. Przy hipotekach RRSO mocno zależy od ubezpieczeń, wkładu własnego i daty przykładu.</p>
 <h2>Najczęstsze pytania</h2>
 <details><summary>Który kredyt hipoteczny ma najniższe RRSO w grudniu 2026?</summary><p>Według danych ze stron banków z 02.12.2026 najniższe RRSO ma Kredyt mieszkaniowy, oprocentowanie zmienne w Pekao: 5,84% (przykład: 393 729 zł na 275 mies.).</p></details><details><summary>Stałe czy zmienne oprocentowanie?</summary><p>Stałe chroni ratę przed wzrostem stóp przez kilka lat, zmienne zależy od wskaźnika (np. WIBOR, POLSTR) i stopy referencyjnej NBP, która od 05.03.2026 wynosi 3,75%. Oba warianty możesz porównać w kalkulatorze „Stała czy zmienna”.</p></details><details><summary>Co to jest RRSO?</summary><p>Rzeczywista roczna stopa oprocentowania: całkowity koszt kredytu (odsetki, prowizje, ubezpieczenia, opłaty) wyrażony jako procent w skali roku. Banki muszą ją podawać, więc pozwala porównać oferty lepiej niż samo oprocentowanie.</p></details><details><summary>Skąd pochodzą dane?</summary><p>Z oficjalnych stron 11 banków, z przykładów reprezentatywnych. Automat sprawdza je co tydzień; ostatnio 02.12.2026.</p></details>
+<p><a class="cta" href="../#oferty">Porównaj wszystkie oferty i przelicz w kalkulatorze</a></p>
 <footer>
-<nav><a href="../">Kalkulatory kredytów i lokat</a><a href="../najlepsze-lokaty/">Lokaty</a><a href="../kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="../kredyty-hipoteczne/" aria-current="page">Kredyty hipoteczne</a></nav>
-<p>Dane pochodzą z oficjalnych stron 17 banków i są sprawdzane automatycznie co tydzień. Ranking nie jest poradą ani rekomendacją:
-przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci. Bez danych: ING Bank Śląski, BOŚ Bank, Banki spółdzielcze (SGB, BPS lokalnie).</p>
+<div class="fcols">
+<div class="fbrand"><b>kapitał</b><p class="fnote">Bezpłatne kalkulatory kredytów i lokat oraz aktualne oferty 17 banków, pobierane bezpośrednio z ich stron.</p></div>
+<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="../#kredyt">Rata, koszt i RRSO</a><a href="../#lokata">Lokata</a><a href="../#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="../#oferty">Oferty banków</a></nav>
+<nav aria-label="Rankingi"><b>Rankingi miesiąca</b><a href="../najlepsze-lokaty/">Najlepsze lokaty</a><a href="../kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="../kredyty-hipoteczne/">Kredyty hipoteczne</a></nav>
+<nav aria-label="Informacje"><b>Informacje</b><a href="../o-serwisie/">O serwisie i metodologia</a><a href="../o-serwisie/#prywatnosc">Prywatność</a><a href="../o-serwisie/#zastrzezenia">Zastrzeżenia</a></nav>
+</div>
+<p class="fnote">Dane pochodzą z oficjalnych stron banków i są sprawdzane automatycznie co tydzień. Rankingi i wyliczenia nie są poradą ani rekomendacją:
+przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci. Bez danych: ING Bank Śląski, BOŚ Bank, Banki spółdzielcze (SGB, BPS lokalnie). © 2026 kapitał. Wszelkie prawa zastrzeżone.</p>
 </footer>
 </main>
 </body>

@@ -156,8 +156,10 @@ Zasady:
 - Przy kredytach podawaj przykład reprezentatywny ze strony.
 - Pomijaj lokaty połączone z funduszem inwestycyjnym i lokaty walutowe.
 - "warunki": krótko po polsku dla klienta, z datą końca promocji w formie „do DD.MM.RRRR”, jeśli jest.
-- Każdy okres lokaty (np. 1, 3, 6, 12 mies.) i każdy próg kwoty to OSOBNA pozycja z własnym "okres_mies" i "proc".
-  Nie łącz tabeli stawek w jedną pozycję.
+- Każdy okres lokaty (np. 1, 3, 6, 12 mies.) to OSOBNA pozycja z własnym "okres_mies" i "proc", a okres dopisz w nazwie,
+  np. "Lokata Internetowa (3 mies.)". Nie łącz tabeli stawek w jedną pozycję.
+- Jeśli stawka zależy od kwoty, podaj jedną pozycję na okres: najwyższą stawkę, a próg kwoty wpisz w "min" i w "warunki".
+- Pomijaj lokaty z symbolicznym oprocentowaniem (poniżej 0,1%) i produkty wycofane ze sprzedaży.
 - Nazwy przepisuj dokładnie, poprawną polszczyzną (bez literówek i obcych znaków).
 - Jeśli oferta jest taka sama jak poprzednio, użyj DOKŁADNIE tej samej nazwy co w poprzednich danych. Poprzednie dane z tej strony (dla porównania):
 {json.dumps(poprzednie, ensure_ascii=False)[:6000]}
@@ -166,9 +168,25 @@ TEKST STRONY:
 {tekst[:MAXCH]}"""
 
 
+def nazwa_z_okresem(nazwa, m):
+    """Dopisuje okres do nazwy lokaty, żeby pozycje z jednej tabeli dało się rozróżnić."""
+    nazwa = (nazwa or 'Lokata').strip()
+    if not m or re.search(r'\d+\s*(mies|m-c|mc|dni|dzie|rok|lat|tyg)', nazwa, re.I):
+        return nazwa
+    m = round(float(m))
+    return f'{nazwa} ({m // 12 if m % 12 == 0 and m >= 12 else m} {("rok" if m == 12 else "lata" if m in (24, 36, 48) else "lat") if m % 12 == 0 and m >= 12 else "mies."})'
+
+
 def kontrola(kind, o, tekst, odrzucone, bank, url):
     o = {k: o.get(k) for k in POLA[kind]}
     o['bank'] = bank; o['url'] = url
+    if kind == 'lokaty':
+        try:
+            if o.get('proc') is not None and float(o['proc']) < 0.1:
+                return None  # symboliczne oprocentowanie: nie pokazujemy
+        except (TypeError, ValueError):
+            pass
+        o['nazwa'] = nazwa_z_okresem(o.get('nazwa'), o.get('okres_mies'))
     for f in SPRAWDZANE[kind]:
         v = o.get(f)
         if v is None:
@@ -246,7 +264,7 @@ def main():
     for k in KINDS:
         seen, uniq = set(), []
         for o in wynik[k]:
-            key = (o['bank'], (o.get('nazwa') or '').strip().lower(), o.get('okres_mies'), o.get('proc'), o.get('rrso'))
+            key = (o['bank'], re.sub(r'\s+', ' ', (o.get('nazwa') or '').strip().lower()), o.get('okres_mies'), o.get('proc'), o.get('rrso'))
             if key not in seen:
                 seen.add(key); uniq.append(o)
         wynik[k] = uniq

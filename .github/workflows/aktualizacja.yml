@@ -59,7 +59,7 @@ jobs:
           if [ "$AUTOPUBLIKACJA" = "tak" ]; then
             git commit -am "Aktualizacja ofert $DATA" && git push
           else
-            B="aktualizacja-$(TZ=Europe/Warsaw date +%Y-%m-%d)-${{ github.run_number }}"
+            B="aktualizacja-$(TZ=Europe/Warsaw date +%Y-%m-%d)-${{ github.run_number }}-${{ github.run_attempt }}"
             git checkout -b "$B"
             git commit -am "Aktualizacja ofert $DATA"
             git push -u origin "$B"

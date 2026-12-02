@@ -21,11 +21,11 @@ concurrency:
 jobs:
   aktualizacja:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -33,10 +33,13 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
       - name: Sprawdzenie zmian, pobranie i scalenie ofert
+        id: aktualizacja
         env:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          LLM_BUDZET_MIN: '45'
           PELNA: ${{ inputs.pelna }}
         run: python3 aktualizacja/aktualizuj.py index.html
 
@@ -51,17 +54,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           AUTOPUBLIKACJA: ${{ vars.AUTOPUBLIKACJA }}
+          OFERTY_ZMIENIONE: ${{ steps.aktualizacja.outputs.oferty_zmienione }}
         run: |
-          if git diff --quiet; then echo "Brak zmian."; exit 0; fi
+          git add -A
+          if git diff --cached --quiet; then echo "Brak zmian."; exit 0; fi
           DATA=$(TZ=Europe/Warsaw date +%d.%m.%Y)
           git config user.name "kapital-aktualizacje"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "$AUTOPUBLIKACJA" = "tak" ]; then
-            git commit -am "Aktualizacja ofert $DATA" && git push
+          # starsze, niezatwierdzone propozycje są już nieaktualne: zamknij je
+          for nr in $(gh pr list --state open --search "head:aktualizacja-" --json number,headRefName \
+                      --jq '.[] | select(.headRefName | startswith("aktualizacja-")) | .number'); do
+            gh pr close "$nr" --delete-branch --comment "Zastąpiona nowszą aktualizacją." || true
+          done
+          if [ "$AUTOPUBLIKACJA" = "tak" ] || [ "$OFERTY_ZMIENIONE" = "nie" ]; then
+            # stawki bez zmian (tylko daty sprawdzenia i rankingi) albo włączona autopublikacja: zapis od razu
+            git commit -m "Kontrola ofert $DATA" && git push
           else
             B="aktualizacja-$(TZ=Europe/Warsaw date +%Y-%m-%d)-${{ github.run_number }}-${{ github.run_attempt }}"
             git checkout -b "$B"
-            git commit -am "Aktualizacja ofert $DATA"
+            git commit -m "Aktualizacja ofert $DATA"
             git push -u origin "$B"
             gh pr create --title "Aktualizacja ofert $DATA" --body-file podsumowanie.md --base "${{ github.ref_name }}" --head "$B"
           fi

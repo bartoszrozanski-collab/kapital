@@ -193,7 +193,7 @@ def stopka(b, brak=''):
 <div class="fbrand"><b>kapitał</b><p class="fnote">Bezpłatne kalkulatory kredytów i lokat oraz aktualne oferty 17 banków, pobierane bezpośrednio z ich stron.</p></div>
 <nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}test-zdolnosci-kredytowej/">Test zdolności kredytowej</a><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}#lokata">Lokata</a><a href="{b}#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="{b}#oferty">Oferty banków</a></nav>
 <nav aria-label="Rankingi"><b>Rankingi miesiąca</b>{rank}</nav>
-<nav aria-label="Informacje"><b>Informacje</b><a href="{b}poradniki/">Poradniki</a><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}o-serwisie/#prywatnosc">Prywatność</a><a href="{b}o-serwisie/#zastrzezenia">Zastrzeżenia</a></nav>
+<nav aria-label="Informacje"><b>Informacje</b><a href="{b}poradniki/">Poradniki</a><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}nota-prawna/">Nota prawna</a><a href="{b}regulamin/">Regulamin</a><a href="{b}polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="{b}licencje/">Licencje</a></nav>
 </div>
 <p class="fnote">Dane pochodzą z oficjalnych stron banków i są sprawdzane automatycznie co tydzień. Rankingi i wyliczenia nie są poradą ani rekomendacją:
 przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci.{brak} © {datetime.date.today().year} kapitał. Wszelkie prawa zastrzeżone.</p>
@@ -327,7 +327,7 @@ def lista(oferty, f):
     return '<ol class="list">' + ''.join(f(i, o) for i, o in enumerate(oferty, 1)) + '</ol>'
 
 
-def strona_o_serwisie(d, stan):
+def strona_o_serwisie(d, stan, operator=''):
     banki = sorted({o['bank'] for k in ('lokaty', 'konta', 'hipoteczne', 'gotowkowe', 'konsolidacyjne') for o in d['oferty'].get(k, [])}, key=str.lower)
     brak = d.get('brak_danych') or []
     url = SITE + 'o-serwisie/'
@@ -354,20 +354,16 @@ Jeśli strona banku chwilowo nie działa, zostawiamy poprzednie dane i oznaczamy
 Zakończone promocje pomijamy.</li>
 </ul>
 <h2 id="prywatnosc">Prywatność</h2>
-<ul>
-<li>Nie używamy plików cookie, narzędzi analitycznych ani reklam.</li>
-<li>Wszystkie obliczenia wykonuje Twoja przeglądarka. Wpisane kwoty nigdzie nie są wysyłane.</li>
-<li>Jedyne, co zapamiętujemy, to wybrany motyw kolorów, i to wyłącznie w pamięci Twojej przeglądarki.</li>
-<li>Czcionki są przechowywane na tym samym serwerze co strona, więc nie łączysz się z zewnętrznymi usługami.</li>
-<li>Stronę udostępnia GitHub Pages. GitHub może zapisywać techniczne dane połączenia (np. adres IP) w celach bezpieczeństwa:
-<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">oświadczenie o prywatności GitHub</a>.</li>
-</ul>
+<p>Nie używamy plików cookie, narzędzi analitycznych ani reklam. Wszystkie obliczenia wykonuje Twoja przeglądarka, a wpisane kwoty nigdzie nie są wysyłane.
+Szczegóły i Twoje prawa (RODO) opisuje <a href="../polityka-prywatnosci/">polityka prywatności i cookies</a>.</p>
 <h2 id="zastrzezenia">Zastrzeżenia</h2>
 <p>Wyliczenia mają charakter poglądowy. Serwis nie jest doradcą finansowym ani pośrednikiem kredytowym i nie przedstawia ofert w rozumieniu prawa.
-Ostateczne warunki zależą od banku i Twojej sytuacji: przed podpisaniem umowy sprawdź je u źródła. Nazwy i znaki banków należą do ich właścicieli.</p>
-<h2 id="kontakt">Błąd w danych?</h2>
-<p>Jeśli zauważysz nieaktualną albo błędną ofertę, zgłoś ją w <a href="{REPO}/issues" rel="noopener">zgłoszeniach projektu na GitHubie</a>.
-Kod i treści są chronione prawem autorskim, szczegóły w <a href="{REPO}/blob/main/LICENSE" rel="noopener">licencji</a>.</p>
+Ostateczne warunki zależą od banku i Twojej sytuacji: przed podpisaniem umowy sprawdź je u źródła. Więcej w <a href="../nota-prawna/">nocie prawnej</a>
+i <a href="../regulamin/">regulaminie</a>.</p>
+<h2 id="kontakt">Kontakt i błędy w danych</h2>
+<p>Operator serwisu: {operator}.</p>
+<p>Jeśli zauważysz nieaktualną albo błędną ofertę, napisz do nas albo zgłoś ją w <a href="{REPO}/issues" rel="noopener">zgłoszeniach projektu na GitHubie</a>.
+Kod i treści są chronione prawem autorskim, szczegóły na stronie <a href="../licencje/">Licencje</a>.</p>
 <p><a class="cta" href="../">Przejdź do kalkulatorów</a></p>
 </div>"""
     ld = {'@context': 'https://schema.org', '@type': 'AboutPage', 'name': 'O serwisie kapitał', 'url': url, 'inLanguage': 'pl'}
@@ -605,8 +601,11 @@ def main():
             '<p class="box">To zestawienie jest nowe. Dane pojawią się po najbliższej cotygodniowej aktualizacji.</p>', [], d)
 
     strony['rankingi'] = strona_rankingow(d, stan, mies, {s: strony.get(s) is not None for s, _ in STRONY})
-    strony['o-serwisie'] = strona_o_serwisie(d, stan)
-    import artykuly, test_zdolnosci
+    import artykuly, test_zdolnosci, prawne
+    prawne.R = sys.modules[__name__]
+    op, prawne_strony = prawne.generuj(os.path.dirname(os.path.abspath(page)))
+    strony['o-serwisie'] = strona_o_serwisie(d, stan, prawne._operator_html(op).replace('<br>', ', '))
+    strony.update(prawne_strony)
     test_zdolnosci.R = sys.modules[__name__]
     strony['test-zdolnosci-kredytowej'] = test_zdolnosci.strona(d, stan)
     artykuly.R = sys.modules[__name__]  # ten sam moduł (z tym samym adresem strony), nie druga kopia

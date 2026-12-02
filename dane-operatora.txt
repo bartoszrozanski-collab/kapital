@@ -1,0 +1,17 @@
+# Dane operatora serwisu „kapitał”
+#
+# Te dane trafiają do regulaminu, polityki prywatności, noty prawnej i strony „O serwisie”.
+# Wpisz je po dwukropku. Puste pola są na stronie oznaczone jako „do uzupełnienia”.
+# Po zapisaniu zmian uruchom: Actions → Aktualizacja ofert banków → Run workflow.
+#
+# nazwa:  osoba prywatna → imię i nazwisko; firma → pełna nazwa z CEIDG lub KRS
+# adres:  adres do korespondencji (osoba prywatna może podać skrytkę pocztową lub wirtualne biuro)
+# email:  adres do kontaktu, reklamacji i spraw RODO (najlepiej osobny, nie prywatny)
+# nip, regon, krs: tylko dla firmy (zostaw puste, jeśli nie dotyczy)
+
+nazwa:
+adres:
+email:
+nip:
+regon:
+krs:

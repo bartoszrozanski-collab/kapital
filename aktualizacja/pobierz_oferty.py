@@ -16,7 +16,7 @@ Zabezpieczenie przed zmyślaniem: każda liczba zwrócona przez model musi dosł
 w tekście pobranej strony. Oferta bez potwierdzonego oprocentowania (lokaty) albo RRSO (kredyty)
 jest odrzucana; niepotwierdzone pola dodatkowe są zerowane (null).
 """
-import functools, html as htmlmod, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
+import datetime, functools, html as htmlmod, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scal_oferty import robots_ok  # noqa: E402
@@ -95,7 +95,7 @@ def warianty(v):
         out |= {str(n), f'{n:,}'.replace(',', ' '), f'{n:,}'.replace(',', ' '), f'{n:,}'.replace(',', '.'),
                 f'{n:,}'.replace(',', ' ')}
         out |= {f'{n},00', f'{n}.00'}
-    for d in (1, 2, 3):
+    for d in (1, 2, 3, 4):
         s = f'{f:.{d}f}'
         if float(s) == round(f, d) and abs(float(s) - f) < 1e-9:
             out |= {s, s.replace('.', ',')}
@@ -200,6 +200,9 @@ Zasady:
 - "warunki": krótko po polsku dla klienta, z datą końca promocji w formie „do DD.MM.RRRR”, jeśli jest.
 - Każdy okres lokaty (np. 1, 3, 6, 12 mies.) to OSOBNA pozycja z własnym "okres_mies" i "proc", a okres dopisz w nazwie,
   np. "Lokata Internetowa (3 mies.)". Nie łącz tabeli stawek w jedną pozycję.
+- WYJĄTEK: lokata progresywna (jedna lokata, której oprocentowanie rośnie w kolejnych miesiącach) to JEDNA pozycja:
+  "okres_mies" = cały okres lokaty, "proc" = średnie oprocentowanie w skali roku podane przez bank, a w "warunki" wpisz
+  „progresywna, średnio X%” i stawki w kolejnych miesiącach. Jeśli bank nie podaje średniego oprocentowania, pomiń tę lokatę.
 - Jeśli stawka zależy od kwoty, podaj jedną pozycję na okres: najwyższą stawkę, a próg kwoty wpisz w "min" i w "warunki".
 - Pomijaj lokaty z symbolicznym oprocentowaniem (poniżej 0,1%) i produkty wycofane ze sprzedaży.
 - Nazwy przepisuj dokładnie, poprawną polszczyzną (bez literówek i obcych znaków).
@@ -225,6 +228,45 @@ def rdzen_nazwy(n):
     n = re.sub(r'\b(pln|zł|zl)\b', ' ', n)
     n = re.sub(r'\b\d+\s*(mies\w*|m-c|mc|dni|dzie\w*|lat\w*|rok\w*|tyg\w*)\.?', ' ', n)  # okres poza nawiasem
     return re.sub(r'[\W_]+', ' ', n).strip()
+
+
+OKRES_OBL = {'3-miesięczne': 3, 'roczne': 12, '2-letnie': 24, '3-letnie': 36, '4-letnie': 48, '6-letnie': 72, '10-letnie': 120, '12-letnie': 144}
+
+
+def obligacja_ze_strony(tekst):
+    """Odczytuje obligację ze strony typu obligacji w serwisie MF (stały układ strony), bez modelu językowego.
+    Zwraca None, jeśli strona nie ma tego układu (np. strona zbiorcza)."""
+    t = re.sub(r'\s+', ' ', tekst or '')
+    m = re.search(r'(\d+,\d+) ?% (Obligacje (\S+) ([A-Z]{3}))\b', t)
+    s = re.search(r'Seria: ([A-Z]{3}\d{4})', t)
+    if not m or not s or s.group(1)[:3] != m.group(4) or m.group(3) not in OKRES_OBL:
+        return None
+    pf = lambda x: float(x.replace(',', '.'))
+    o = {'nazwa': m.group(2), 'symbol': m.group(4), 'seria': s.group(1), 'okres_mies': OKRES_OBL.get(m.group(3)), 'proc': pf(m.group(1))}
+    blok = t[m.start():t.find('Charakterystyka obligacji', m.start()) if 'Charakterystyka obligacji' in t else m.start() + 1500]
+    mi = re.search(r'marża (\d+,\d+) ?% \+ inflacja', blok)
+    mn = re.search(r'stopa referencyjna NBP ?\+ ?(\d+,\d+) ?%', blok)
+    if mi:
+        o['marza'] = pf(mi.group(1)); o['oprocentowanie_dalej'] = f'inflacja + {mi.group(1)} pp'
+    elif mn:
+        o['marza'] = pf(mn.group(1)); o['oprocentowanie_dalej'] = f'stopa referencyjna NBP + {mn.group(1)} pp'
+    else:
+        o['marza'] = None; o['oprocentowanie_dalej'] = 'stałe' if re.search(r'stałe przez cały', blok) else None
+    kap = re.search(r'Kapitalizacja odsetek: (\w+)', blok); wyp = re.search(r'Wypłata odsetek: (przy wykupie|co miesiąc|co roku)', blok)
+    o['odsetki'] = ', '.join(x for x in [f'kapitalizacja {kap.group(1)}' if kap and kap.group(1) != 'brak' else '',
+                                          f'wypłata {wyp.group(1)}' if wyp else ''] if x) or None
+    op = re.findall(r'opłata wynosi (\d+,\d+) zł od każdej', t)
+    o['oplata'] = pf(op[-1]) if op else (0.0 if 'bez żadnych opłat' in t else None)
+    sp = re.search(r'Sprzedaż: (\d\d\.\d\d\.\d{4}) ?- ?(\d\d\.\d\d\.\d{4})', blok)
+    if sp and '-'.join(reversed(sp.group(2).split('.'))) < datetime.date.today().isoformat():
+        return None  # seria już niesprzedawana
+    kto = ('tylko dla beneficjentów programu Rodzina 800+' if re.search(r'wyłącznie dla beneficjentów', t) else '')
+    o['warunki'] = '; '.join(x for x in [kto, f'sprzedaż do {sp.group(2)}' if sp else ''] if x)
+    return o
+
+
+PROGRES = re.compile(r'progres|dynamiczn|rosn\w*\s+(?:co|z każdym)\s+miesi|w kolejnych miesiącach', re.I)
+SREDNIO = re.compile(r'średni\w*\s+(?:oprocentowanie\s+)?(?:wynosi\s+)?(\d+(?:,\d+)?)\s*%', re.I)
 
 
 LICZBOWE = {'proc', 'rrso', 'marza', 'prowizja', 'kwota', 'do_zaplaty', 'min', 'max', 'okres_mies', 'proc_po',
@@ -263,6 +305,13 @@ def kontrola(kind, o, tekst, odrzucone, bank, url):
                 return None  # symboliczne oprocentowanie: nie pokazujemy
         except (TypeError, ValueError):
             pass
+    if kind == 'lokaty' and PROGRES.search(f"{o.get('nazwa') or ''} {o.get('warunki') or ''}"):
+        # lokata progresywna: liczy się tylko średnie oprocentowanie za cały okres, nie stawka z jednego miesiąca
+        sr = SREDNIO.search(o.get('warunki') or '')
+        if not sr or not jest_w_tekscie(liczba(sr.group(1)), tekst):
+            odrzucone.append(f'{bank}: „{o.get("nazwa")}” pominięta: lokata progresywna bez średniego oprocentowania na stronie')
+            return None
+        o['proc'] = liczba(sr.group(1)); o['progresywna'] = True
     if kind == 'lokaty':
         o['nazwa'] = nazwa_z_okresem(o.get('nazwa'), o.get('okres_mies'))
     for f in SPRAWDZANE[kind]:
@@ -294,6 +343,7 @@ def main():
         print(f'== [{nr_b}/{len(banki)}] {bank}: {len(urls)} stron')
         znalezione, odrzucone, niepelny = 0, [], False
         start_banku = {k: len(wynik[k]) for k in KINDS}
+        do_zachowania = []  # oferty z poprzednich danych, których model tym razem nie zwrócił
         for nr_u, url in enumerate(urls, 1):
             if time.time() - START > BUDZET:
                 wynik['uwagi'].append(f'{bank}: pominięto {url} (koniec czasu na to uruchomienie)')
@@ -307,7 +357,10 @@ def main():
             if not tekst:
                 wynik['uwagi'].append(f'{bank}: nie udało się pobrać {url}'); print('    strona nie odpowiada'); niepelny = True; continue
             poprz = {k: [o for o in d['oferty'].get(k, []) if o.get('bank') == bank and o.get('url') == url] for k in KINDS}
-            if MOCK:
+            if bank == OBL:  # strony MF mają stały układ: odczyt bez modelu (strona zbiorcza nie daje ofert)
+                ob = obligacja_ze_strony(tekst)
+                odp = {'obligacje': [ob] if ob else []}
+            elif MOCK:
                 odp = {k: [{f: o.get(f) for f in POLA[k] if f not in ('bank', 'url')} for o in poprz[k]] for k in KINDS}
             else:
                 odp = zapytaj_model(prompt_dla(bank, url, tekst, poprz)); time.sleep(PAUSE)
@@ -322,16 +375,14 @@ def main():
                         ok = kontrola(k, o, tekst, odrzucone, bank, url)
                         if ok:
                             wynik[k].append(ok); znalezione += 1
-            zachowane = 0
-            for k in KINDS:
+            for k in (KINDS if bank != OBL else ()):  # obligacje odczytujemy bez modelu: nic nie „pomija”
                 f = POLE[k]
                 nowe_tu = {(o.get('okres_mies'), o.get(f)) for o in wynik[k] if o['bank'] == bank and o['url'] == url}
                 for o in poprz[k]:
-                    if o.get(f) is not None and (o.get('okres_mies'), o.get(f)) not in nowe_tu and jest_w_tekscie(o[f], tekst):
-                        wynik[k].append({**{x: o.get(x) for x in POLA[k]}, 'bank': bank, 'url': url}); zachowane += 1
-            if zachowane:
-                wynik['uwagi'].append(f'{bank}: model pominął {zachowane} ofert z {url}, ale ich stawki nadal są na stronie, więc zostają')
-            print(f'    przyjęto {znalezione - przed_s}, odrzucono {len(odrzucone) - odrz_s}' + (f', zachowano z poprzednich {zachowane}' if zachowane else ''))
+                    if (o.get(f) is not None and (o.get('okres_mies'), o.get(f)) not in nowe_tu and jest_w_tekscie(o[f], tekst)
+                            and not (k == 'lokaty' and PROGRES.search(f"{o.get('nazwa') or ''} {o.get('warunki') or ''}"))):
+                        do_zachowania.append((k, url, {**{x: o.get(x) for x in POLA[k]}, 'bank': bank, 'url': url}))
+            print(f'    przyjęto {znalezione - przed_s}, odrzucono {len(odrzucone) - odrz_s}')
             wynik['zrodla'].setdefault(bank, []).append(url)
         wynik['uwagi'] += odrzucone
         if niepelny:  # część stron nie przeszła: bank zostaje bez zmian, żeby nie zgubić jego ofert
@@ -341,7 +392,25 @@ def main():
             wynik['uwagi'].append(f'{bank}: nie wszystkie strony udało się odczytać, oferty banku zostają bez zmian')
             print(f'  {bank}: niepełne dane, bank pominięty w tej aktualizacji')
             continue
-        print(f'  ofert przyjętych: {znalezione}, odrzuconych: {len(odrzucone)}')
+        # poprzednią ofertę zostawiamy tylko, gdy nie ma świeżej o tej samej nazwie i okresie (inaczej powstają sprzeczne duplikaty)
+        zach = {}
+        for k, url, o in do_zachowania:
+            swieze = {(rdzen_nazwy(x.get('nazwa')), x.get('okres_mies')) for x in wynik[k][start_banku[k]:]}
+            if (rdzen_nazwy(o.get('nazwa')), o.get('okres_mies')) not in swieze:
+                wynik[k].append(o); zach[url] = zach.get(url, 0) + 1
+        for url, n in zach.items():
+            wynik['uwagi'].append(f'{bank}: model pominął {n} ofert z {url}, ale ich stawki nadal są na stronie, więc zostają')
+        # lokata progresywna: jedna pozycja (najdłuższy okres), nie osobna na każdy miesiąc
+        pr = {}
+        for o in wynik['lokaty'][start_banku['lokaty']:]:
+            if o.get('progresywna'):
+                kl = rdzen_nazwy(o.get('nazwa'))
+                if kl not in pr or (o.get('okres_mies') or 0) > (pr[kl].get('okres_mies') or 0):
+                    pr[kl] = o
+        if pr:
+            wynik['lokaty'][start_banku['lokaty']:] = [o for o in wynik['lokaty'][start_banku['lokaty']:]
+                                                       if not o.get('progresywna') or pr.get(rdzen_nazwy(o.get('nazwa'))) is o]
+        print(f'  ofert przyjętych: {znalezione}, odrzuconych: {len(odrzucone)}' + (f', zachowano z poprzednich {sum(zach.values())}' if zach else ''))
     # usuń duplikaty: ta sama oferta z kilku stron albo pod nieco inną nazwą (np. z „PLN” i bez)
     stare_nazwy = {o.get('nazwa') for k in KINDS for o in d['oferty'].get(k, [])}
     for k in KINDS:
@@ -359,6 +428,18 @@ def main():
             stara = znane.get((o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies'), o.get('proc'), o.get('rrso')))
             if stara:
                 o['nazwa'] = stara
+        if k == 'lokaty':
+            poprz_st = {(o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies')): o.get('proc') for o in d['oferty'].get(k, [])}
+            grupy = {}
+            for o in uniq:
+                grupy.setdefault((o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies')), []).append(o)
+            for kl, L in grupy.items():
+                if len({o.get('proc') for o in L}) > 1:
+                    zost = next((o for o in L if o.get('proc') == poprz_st.get(kl)), L[0])
+                    wynik['uwagi'].append(f'{kl[0]}: sprzeczne stawki „{zost.get("nazwa")}” na różnych stronach ('
+                                          + ', '.join(f'{o.get("proc")}% na {o.get("url")}' for o in L)
+                                          + f'); zostawiono {zost.get("proc")}%, sprawdź ręcznie')
+                    uniq = [o for o in uniq if o is zost or o not in L]
         wynik[k] = uniq
     json.dump(wynik, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('zapisano', out, {k: len(wynik[k]) for k in KINDS})

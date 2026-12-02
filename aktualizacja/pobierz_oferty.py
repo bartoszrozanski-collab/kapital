@@ -177,6 +177,13 @@ def nazwa_z_okresem(nazwa, m):
     return f'{nazwa} ({m // 12 if m % 12 == 0 and m >= 12 else m} {("rok" if m == 12 else "lata" if m in (24, 36, 48) else "lat") if m % 12 == 0 and m >= 12 else "mies."})'
 
 
+def rdzen_nazwy(n):
+    """Nazwa bez okresu w nawiasie, waluty i znaków przestankowych, do wykrywania duplikatów."""
+    n = re.sub(r'\([^)]*\)', ' ', (n or '').lower())
+    n = re.sub(r'\b(pln|zł|zl)\b', ' ', n)
+    return re.sub(r'[\W_]+', ' ', n).strip()
+
+
 def kontrola(kind, o, tekst, odrzucone, bank, url):
     o = {k: o.get(k) for k in POLA[kind]}
     o['bank'] = bank; o['url'] = url
@@ -260,13 +267,23 @@ def main():
             print(f'  {bank}: niepełne dane, bank pominięty w tej aktualizacji')
             continue
         print(f'  ofert przyjętych: {znalezione}, odrzuconych: {len(odrzucone)}')
-    # usuń duplikaty (ta sama oferta z kilku stron)
+    # usuń duplikaty: ta sama oferta z kilku stron albo pod nieco inną nazwą (np. z „PLN” i bez)
+    stare_nazwy = {o.get('nazwa') for k in KINDS for o in d['oferty'].get(k, [])}
     for k in KINDS:
-        seen, uniq = set(), []
+        seen, uniq = {}, []
         for o in wynik[k]:
-            key = (o['bank'], re.sub(r'\s+', ' ', (o.get('nazwa') or '').strip().lower()), o.get('okres_mies'), o.get('proc'), o.get('rrso'))
+            key = (o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies'), o.get('proc'), o.get('rrso'))
             if key not in seen:
-                seen.add(key); uniq.append(o)
+                seen[key] = len(uniq); uniq.append(o)
+            elif o.get('nazwa') in stare_nazwy and uniq[seen[key]].get('nazwa') not in stare_nazwy:
+                uniq[seen[key]] = o  # zostaw nazwę, którą strona już zna
+        # ta sama oferta co poprzednio (rdzeń nazwy, okres, stawka): zostaw dotychczasową nazwę, żeby nie mnożyć „nowych”
+        znane = {(o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies'), o.get('proc'), o.get('rrso')): o.get('nazwa')
+                 for o in d['oferty'].get(k, [])}
+        for o in uniq:
+            stara = znane.get((o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies'), o.get('proc'), o.get('rrso')))
+            if stara:
+                o['nazwa'] = stara
         wynik[k] = uniq
     json.dump(wynik, open(out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('zapisano', out, {k: len(wynik[k]) for k in KINDS})

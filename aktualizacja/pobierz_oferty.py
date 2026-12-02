@@ -24,7 +24,8 @@ from scal_oferty import robots_ok  # noqa: E402
 print = functools.partial(print, flush=True)  # postęp widoczny na żywo w GitHub Actions
 
 MARK = '<script id="dane-ofert" type="application/json">'
-KINDS = ['lokaty', 'hipoteczne', 'gotowkowe']
+KINDS = ['lokaty', 'konta', 'obligacje', 'hipoteczne', 'gotowkowe', 'konsolidacyjne']
+OBL = 'Skarb Państwa'  # obligacje skarbowe: źródłem jest serwis Ministerstwa Finansów
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
 BASE = os.environ.get('LLM_BASE_URL') or 'https://generativelanguage.googleapis.com/v1beta/openai/'
 MODEL = os.environ.get('LLM_MODEL') or 'gemini-3.8-flash'
@@ -39,10 +40,18 @@ POLA = {
     'hipoteczne': ['bank', 'nazwa', 'kwota', 'okres_mies', 'proc', 'rodzaj', 'marza', 'prowizja', 'rrso', 'do_zaplaty',
                    'data_przykladu', 'warunki', 'url'],
     'gotowkowe': ['bank', 'nazwa', 'kwota', 'okres_mies', 'proc', 'prowizja', 'rrso', 'do_zaplaty', 'warunki', 'url'],
+    'konsolidacyjne': ['bank', 'nazwa', 'kwota', 'okres_mies', 'proc', 'prowizja', 'rrso', 'do_zaplaty', 'warunki', 'url'],
+    'konta': ['bank', 'nazwa', 'proc', 'min', 'max', 'okres_promocji_mies', 'proc_po', 'warunki', 'kapitalizacja', 'url'],
+    'obligacje': ['bank', 'nazwa', 'symbol', 'seria', 'okres_mies', 'proc', 'marza', 'oprocentowanie_dalej', 'odsetki', 'oplata',
+                  'warunki', 'url'],
 }
-WYMAGANE = {'lokaty': ['proc'], 'hipoteczne': ['rrso'], 'gotowkowe': ['rrso']}
+WYMAGANE = {'lokaty': ['proc'], 'hipoteczne': ['rrso'], 'gotowkowe': ['rrso'], 'konsolidacyjne': ['rrso'], 'konta': ['proc'],
+            'obligacje': ['proc']}
 SPRAWDZANE = {'lokaty': ['proc', 'min', 'max'], 'hipoteczne': ['proc', 'rrso', 'marza', 'prowizja', 'kwota', 'do_zaplaty'],
-              'gotowkowe': ['proc', 'rrso', 'prowizja', 'kwota', 'do_zaplaty']}
+              'gotowkowe': ['proc', 'rrso', 'prowizja', 'kwota', 'do_zaplaty'],
+              'konsolidacyjne': ['proc', 'rrso', 'prowizja', 'kwota', 'do_zaplaty'],
+              'konta': ['proc', 'min', 'max', 'proc_po'], 'obligacje': ['proc', 'marza', 'oplata']}
+POLE = {k: ('proc' if k in ('lokaty', 'konta', 'obligacje') else 'rrso') for k in KINDS}  # główna stawka oferty
 
 
 def wczytaj(page):
@@ -58,6 +67,8 @@ def tekst_strony(url):
         r = subprocess.run(['curl', '-s', '-L', '-m', '40', '-A', UA, '-o', path, '-w', '%{http_code} %{content_type}', url],
                            capture_output=True, text=True)
         code, _, ctype = r.stdout.partition(' ')
+        if code in ('404', '410'):
+            return ''  # strony nie ma (produkt wycofany albo zmiana adresu): to nie awaria banku
         if not code.startswith('2'):
             return None
         raw = open(path, 'rb').read()
@@ -144,17 +155,48 @@ def zapytaj_model(prompt):
     return None
 
 
+def prompt_obligacje(url, tekst, poprzednie):
+    return f"""Poniżej jest tekst oficjalnego serwisu obligacji skarbowych Ministerstwa Finansów ({url}), pobranego dziś.
+Odczytaj obligacje oszczędnościowe Skarbu Państwa w aktualnej sprzedaży i zwróć JSON:
+{{"obligacje":[{{"nazwa","symbol","seria","okres_mies","proc","marza","oprocentowanie_dalej","odsetki","oplata","warunki"}}]}}
+Zasady:
+- Tylko to, co jest w tym tekście. Nie zgaduj i nie uzupełniaj z pamięci. Brak wartości = null.
+- "nazwa": np. "Obligacje 10-letnie EDO"; "symbol": np. "EDO"; "seria": np. "EDO1236".
+- "okres_mies": czas do wykupu w miesiącach (3, 12, 24, 36, 48, 72, 120, 144).
+- "proc": oprocentowanie w pierwszym okresie odsetkowym, w procentach (np. 5.6).
+- "marza": marża w kolejnych okresach (np. 2.0 przy „inflacja + 2,00%”), null jeśli nie ma.
+- "oprocentowanie_dalej": krótko, jak liczone jest oprocentowanie w kolejnych okresach (np. „inflacja + 2,00 pp”, „stopa referencyjna NBP”, „stałe”).
+- "odsetki": krótko, np. „wypłacane co miesiąc”, „wypłacane co rok”, „kapitalizowane co rok, wypłata przy wykupie”, „wypłata przy wykupie”.
+- "oplata": opłata za przedterminowy wykup w złotych za jedną obligację (np. 2.0), null jeśli brak.
+- "warunki": kto może kupić (np. tylko beneficjenci programu Rodzina 800+) i okres sprzedaży.
+- Jeśli obligacja jest taka sama jak poprzednio, użyj tej samej nazwy. Poprzednie dane:
+{json.dumps(poprzednie, ensure_ascii=False)[:4000]}
+
+TEKST STRONY:
+{tekst[:MAXCH]}"""
+
+
 def prompt_dla(bank, url, tekst, poprzednie):
+    if bank == OBL:
+        return prompt_obligacje(url, tekst, poprzednie.get('obligacje', []))
+    poprzednie = {k: v for k, v in poprzednie.items() if k != 'obligacje'}
     return f"""Poniżej jest tekst oficjalnej strony banku {bank} ({url}), pobranej dziś.
 Odczytaj z niego aktualne oferty dla klientów indywidualnych w PLN i zwróć JSON:
 {{"lokaty":[{{"nazwa","proc","okres_mies","min","max","warunki","kapitalizacja"}}],
+ "konta":[{{"nazwa","proc","min","max","okres_promocji_mies","proc_po","warunki","kapitalizacja"}}],
  "hipoteczne":[{{"nazwa","kwota","okres_mies","proc","rodzaj","marza","prowizja","rrso","do_zaplaty","data_przykladu","warunki"}}],
- "gotowkowe":[{{"nazwa","kwota","okres_mies","proc","prowizja","rrso","do_zaplaty","warunki"}}]}}
+ "gotowkowe":[{{"nazwa","kwota","okres_mies","proc","prowizja","rrso","do_zaplaty","warunki"}}],
+ "konsolidacyjne":[{{"nazwa","kwota","okres_mies","proc","prowizja","rrso","do_zaplaty","warunki"}}]}}
 Zasady:
 - Tylko to, co jest na tej stronie. Nie zgaduj i nie uzupełniaj z pamięci. Brak wartości = null.
 - Liczby jako liczby: proc, rrso, marza, prowizja w procentach (np. 6.2), kwoty w złotych, okres w miesiącach.
 - Przy kredytach podawaj przykład reprezentatywny ze strony.
 - Pomijaj lokaty połączone z funduszem inwestycyjnym i lokaty walutowe.
+- "konta" to konta (rachunki) oszczędnościowe w PLN: "proc" = najwyższe oprocentowanie dostępne na koncie (np. promocyjne),
+  "max" = limit kwoty, do którego obowiązuje, "okres_promocji_mies" = przez ile miesięcy obowiązuje (null, jeśli bezterminowo),
+  "proc_po" = oprocentowanie standardowe (po promocji albo ponad limit). Pomijaj konta walutowe, IKE/IKZE i konta firmowe.
+- Kredyty i pożyczki gotówkowe na spłatę innych zobowiązań (konsolidacyjne) wpisuj do "konsolidacyjne", nie do "gotowkowe".
+  Konsolidację zabezpieczoną hipoteką pomijaj.
 - "warunki": krótko po polsku dla klienta, z datą końca promocji w formie „do DD.MM.RRRR”, jeśli jest.
 - Każdy okres lokaty (np. 1, 3, 6, 12 mies.) to OSOBNA pozycja z własnym "okres_mies" i "proc", a okres dopisz w nazwie,
   np. "Lokata Internetowa (3 mies.)". Nie łącz tabeli stawek w jedną pozycję.
@@ -185,7 +227,8 @@ def rdzen_nazwy(n):
     return re.sub(r'[\W_]+', ' ', n).strip()
 
 
-LICZBOWE = {'proc', 'rrso', 'marza', 'prowizja', 'kwota', 'do_zaplaty', 'min', 'max', 'okres_mies'}
+LICZBOWE = {'proc', 'rrso', 'marza', 'prowizja', 'kwota', 'do_zaplaty', 'min', 'max', 'okres_mies', 'proc_po',
+            'okres_promocji_mies', 'oplata'}
 
 
 def liczba(v):
@@ -214,12 +257,13 @@ def kontrola(kind, o, tekst, odrzucone, bank, url):
             o[f] = str(o[f])
     if not (o.get('nazwa') or '').strip():
         odrzucone.append(f'{bank}: oferta bez nazwy odrzucona'); return None
-    if kind == 'lokaty':
+    if kind in ('lokaty', 'konta'):
         try:
             if o.get('proc') is not None and float(o['proc']) < 0.1:
                 return None  # symboliczne oprocentowanie: nie pokazujemy
         except (TypeError, ValueError):
             pass
+    if kind == 'lokaty':
         o['nazwa'] = nazwa_z_okresem(o.get('nazwa'), o.get('okres_mies'))
     for f in SPRAWDZANE[kind]:
         v = o.get(f)
@@ -258,6 +302,8 @@ def main():
             if not robots_ok(url):
                 print('    pominięto (robots.txt)'); continue
             tekst = tekst_strony(url)
+            if tekst == '':
+                wynik['uwagi'].append(f'{bank}: strona {url} nie istnieje (404), pominięta'); print('    brak strony (404)'); continue
             if not tekst:
                 wynik['uwagi'].append(f'{bank}: nie udało się pobrać {url}'); print('    strona nie odpowiada'); niepelny = True; continue
             poprz = {k: [o for o in d['oferty'].get(k, []) if o.get('bank') == bank and o.get('url') == url] for k in KINDS}
@@ -265,6 +311,8 @@ def main():
                 odp = {k: [{f: o.get(f) for f in POLA[k] if f not in ('bank', 'url')} for o in poprz[k]] for k in KINDS}
             else:
                 odp = zapytaj_model(prompt_dla(bank, url, tekst, poprz)); time.sleep(PAUSE)
+            if isinstance(odp, dict):  # obligacje tylko ze źródła Skarbu Państwa, oferty banków tylko z banków
+                odp = {k: v for k, v in odp.items() if (k == 'obligacje') == (bank == OBL)}
             if not isinstance(odp, dict):
                 wynik['uwagi'].append(f'{bank}: model nie zwrócił danych dla {url}'); niepelny = True; continue
             przed_s, odrz_s = znalezione, len(odrzucone)
@@ -276,7 +324,7 @@ def main():
                             wynik[k].append(ok); znalezione += 1
             zachowane = 0
             for k in KINDS:
-                f = 'proc' if k == 'lokaty' else 'rrso'
+                f = POLE[k]
                 nowe_tu = {(o.get('okres_mies'), o.get(f)) for o in wynik[k] if o['bank'] == bank and o['url'] == url}
                 for o in poprz[k]:
                     if o.get(f) is not None and (o.get('okres_mies'), o.get(f)) not in nowe_tu and jest_w_tekscie(o[f], tekst):

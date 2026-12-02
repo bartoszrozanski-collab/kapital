@@ -31,7 +31,8 @@ BRAK = [
 ]
 
 MARK = '<script id="dane-ofert" type="application/json">'
-KINDS = ['lokaty', 'hipoteczne', 'gotowkowe']
+KINDS = ['lokaty', 'konta', 'obligacje', 'hipoteczne', 'gotowkowe', 'konsolidacyjne']
+POLE = {k: ('proc' if k in ('lokaty', 'konta', 'obligacje') else 'rrso') for k in KINDS}
 SPEC = re.compile(r'nowe środki|nowych środk|nowy klient|nowych klient|nowi klienci|wpływ|fundusz|urodzin|aktywn|'
                   r'w aplikacji|tylko dla|nowych użytkown|niskim saldem|mkont|\bror\b|wymaga', re.I)
 BAD = re.compile(r'SEO|wyliczon|nie podana wprost|nie podano|null|curl|playwright|scrap|pobiera', re.I)
@@ -123,13 +124,17 @@ def kontrola(k, o):
         if o.get('proc') is None or not (0 < o['proc'] <= 15) or not (0 < (o.get('okres_mies') or 0) <= 120):
             print('  pominięto (wartość poza zakresem):', o.get('bank'), o.get('nazwa'), o.get('proc'), o.get('okres_mies'))
             return None
+    elif k in ('konta', 'obligacje'):
+        if o.get('proc') is None or not (0 < o['proc'] <= 15) or (k == 'obligacje' and not (0 < (o.get('okres_mies') or 0) <= 150)):
+            print('  pominięto (wartość poza zakresem):', o.get('bank'), o.get('nazwa'), o.get('proc'), o.get('okres_mies'))
+            return None
     else:
         for f, lo, hi in [('rrso', 0, 40), ('proc', 0, 30)]:
             if o.get(f) is not None and not (lo < o[f] <= hi):
                 print('  pominięto (wartość poza zakresem):', o.get('bank'), o.get('nazwa'), f, o[f]); return None
     o['koniec'] = koniec_promocji(o.get('warunki'))
     o.pop('ostrzezenie', None)
-    if k == 'gotowkowe' and o.get('rrso') is not None:
+    if k in ('gotowkowe', 'konsolidacyjne') and o.get('rrso') is not None:
         x = rrso_przelicz(o)
         if x is not None and abs(x - o['rrso']) > 0.5:
             pl = lambda v: f'{v:.2f}'.replace('.', ',')
@@ -165,7 +170,8 @@ def main():
         uwagi += d.get('uwagi') or []
         for k in KINDS:
             for o in d.get(k) or []:
-                for fld in ['proc', 'okres_mies', 'min', 'max', 'kwota', 'marza', 'prowizja', 'rrso', 'do_zaplaty']:
+                for fld in ['proc', 'okres_mies', 'min', 'max', 'kwota', 'marza', 'prowizja', 'rrso', 'do_zaplaty', 'proc_po',
+                            'okres_promocji_mies', 'oplata']:
                     if fld in o:
                         o[fld] = num(o[fld])
                 if o.get('uwaga'):
@@ -176,6 +182,11 @@ def main():
                         continue
                     t = o['warunki'].lower().replace('brak warunku nowych środków', '')
                     o['spec'] = bool(SPEC.search(t))
+                elif k in ('konta', 'obligacje'):
+                    if o.get('proc') is None:
+                        continue
+                    if k == 'konta':
+                        o['spec'] = bool(SPEC.search(o['warunki'].lower().replace('brak warunku nowych środków', '')))
                 elif o.get('rrso') is None and o.get('proc') is None:
                     continue
                 o['pobrano'] = stan
@@ -198,7 +209,7 @@ def main():
     kept = set()
     for k in KINDS:
         prev = {key(o): o for o in old_of.get(k, [])}
-        field = 'proc' if k == 'lokaty' else 'rrso'
+        field = POLE[k]
         for o in new[k]:
             p = prev.get(key(o))
             o.pop('zmiana', None); o.pop('nowa', None)

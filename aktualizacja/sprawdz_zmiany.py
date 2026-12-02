@@ -17,7 +17,8 @@ DATA w formacie DD.MM.RRRR.
 import hashlib, json, re, subprocess, sys, tempfile, os, urllib.parse
 
 MARK = '<script id="dane-ofert" type="application/json">'
-KINDS = ['lokaty', 'hipoteczne', 'gotowkowe']
+KINDS = ['lokaty', 'konta', 'obligacje', 'hipoteczne', 'gotowkowe', 'konsolidacyjne']
+BEZ_BANKU = {'Skarb Państwa'}  # źródła sprawdzane, choć nie są bankiem z ofertami (obligacje skarbowe)
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
 PCT = re.compile(r'(\d{1,2}[,.]\d{1,3})\s*(?:%|&#37;|proc)')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +39,8 @@ def tekst(url):
         r = subprocess.run(['curl', '-s', '-L', '-m', '40', '-A', UA, '-o', path, '-w', '%{http_code} %{content_type}', url],
                            capture_output=True, text=True)
         code, _, ctype = r.stdout.partition(' ')
+        if code in ('404', '410'):
+            return ''  # strony nie ma: liczy się jako pusta, a nie jako awaria
         if not code.startswith('2'):
             return None
         raw = open(path, 'rb').read()
@@ -56,8 +59,8 @@ def podpisy(d):
             if o.get('url'):
                 urls.setdefault(o['bank'], set()).add(o['url'])
     for bank, lst in (d.get('zrodla') or {}).items():
-        if bank in urls:
-            urls[bank].update(u for u in lst if isinstance(u, str) and u.startswith('http'))
+        if bank in urls or bank in BEZ_BANKU:
+            urls.setdefault(bank, set()).update(u for u in lst if isinstance(u, str) and u.startswith('http'))
     wynik, bledy = {}, {}
     for bank, lst in sorted(urls.items()):
         stawki, ok = set(), 0

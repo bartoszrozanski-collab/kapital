@@ -10,7 +10,8 @@ import datetime, json, os, subprocess, sys, zoneinfo
 
 TU = os.path.dirname(os.path.abspath(__file__))
 MARK = '<script id="dane-ofert" type="application/json">'
-KINDS = ['lokaty', 'hipoteczne', 'gotowkowe']
+KINDS = ['lokaty', 'konta', 'obligacje', 'hipoteczne', 'gotowkowe', 'konsolidacyjne']
+OBL = 'Skarb Państwa'
 
 
 def dane(page):
@@ -33,8 +34,12 @@ def najlepsze(d):
     out = []
     if lok:
         o = max(lok, key=lambda o: o['proc']); out.append(f"- Najwyższa lokata: **{o['bank']}**, {o['nazwa']}: {o['proc']} % (warunki: {o.get('warunki') or '—'})")
-    for k, n in (('hipoteczne', 'hipoteka'), ('gotowkowe', 'kredyt gotówkowy')):
-        L = [o for o in d['oferty'][k] if akt(o) and o.get('rrso') is not None]
+    for k, n in (('konta', 'konto oszczędnościowe'), ('obligacje', 'obligacje')):
+        L = [o for o in d['oferty'].get(k, []) if akt(o) and o.get('proc') is not None]
+        if L:
+            o = max(L, key=lambda o: o['proc']); out.append(f"- Najwyżej oprocentowane ({n}): **{o['bank']}**, {o['nazwa']}: {o['proc']} %")
+    for k, n in (('hipoteczne', 'hipoteka'), ('gotowkowe', 'kredyt gotówkowy'), ('konsolidacyjne', 'kredyt konsolidacyjny')):
+        L = [o for o in d['oferty'].get(k, []) if akt(o) and o.get('rrso') is not None]
         if L:
             o = min(L, key=lambda o: o['rrso']); out.append(f"- Najniższe RRSO ({n}): **{o['bank']}**, {o['nazwa']}: {o['rrso']} %")
     return out
@@ -52,7 +57,7 @@ def main():
     if r.returncode:
         print(r.stderr); raise SystemExit('Błąd: sprawdz_zmiany.py')
     spr = json.loads(r.stdout)
-    wszystkie = sorted({o['bank'] for k in KINDS for o in przed['oferty'].get(k, [])})
+    wszystkie = sorted({o['bank'] for k in KINDS for o in przed['oferty'].get(k, [])} | ({OBL} if OBL in (przed.get('zrodla') or {}) else set()))
     banki = wszystkie if (pelna or spr.get('pierwszy_raz')) else spr['zmienione']
     if os.environ.get('BANKI'):  # ręczny wybór banków, np. BANKI="PKO BP,Pekao"
         banki = [b.strip() for b in os.environ['BANKI'].split(',') if b.strip()]
@@ -79,7 +84,7 @@ def main():
     po = dane(page)
     # zmiany tylko z tego uruchomienia: porównanie danych przed i po, dla pobranych banków
     klucz = lambda o: (o['bank'], o.get('nazwa'), o.get('okres_mies'))
-    pole = {'lokaty': 'proc', 'hipoteczne': 'rrso', 'gotowkowe': 'rrso'}
+    pole = {k: ('proc' if k in ('lokaty', 'konta', 'obligacje') else 'rrso') for k in KINDS}
     nazwa_pola = {'proc': 'oprocentowanie', 'rrso': 'RRSO'}
     zmiany, znikniete = [], []
     for k in KINDS:

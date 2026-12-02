@@ -16,6 +16,7 @@ MIES = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 
 MIES_W = ['styczniu', 'lutym', 'marcu', 'kwietniu', 'maju', 'czerwcu', 'lipcu', 'sierpniu', 'wrześniu',
           'październiku', 'listopadzie', 'grudniu']
 KWOTA_LOK = 10000
+DZIS = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Warsaw')).date().isoformat()
 e = lambda s: html.escape(str(s if s is not None else ''), quote=True)
 
 
@@ -81,6 +82,30 @@ def zysk_lokaty(o, K=KWOTA_LOK):
         if rest > 0:
             wyplata(saldo * r * rest / 12)
     return r2(saldo - kk)
+
+
+def zysk_konta(o, K=KWOTA_LOK):
+    """Zysk na rękę przez 12 mies. (jak na stronie): stawka promocyjna do limitu i przez okres promocji, potem standardowa."""
+    if o.get('proc') is None or (o.get('min') and K < o['min']):
+        return None
+    lim = min(K, o['max']) if o.get('max') else K
+    p = min(12, round(o['okres_promocji_mies'])) if o.get('okres_promocji_mies') else 12
+    po = o.get('proc_po') or 0
+    b = 0.25 if re.search('austriack', o.get('warunki') or '', re.I) else 0.19
+    s1, s2 = lim, K - lim
+    for m in range(1, 13):
+        o1 = r2(s1 * (o['proc'] if m <= p else po) / 1200); o2 = r2(s2 * po / 1200)
+        s1 = r2(s1 + o1 - r2(o1 * b)); s2 = r2(s2 + o2 - r2(o2 * b))
+    return r2(s1 + s2 - K)
+
+
+def zysk_obligacji(o, K=KWOTA_LOK):
+    """Zysk na rękę w pierwszym roku albo do wykupu, gdy obligacja jest krótsza (obligacja kosztuje 100 zł)."""
+    if o.get('proc') is None or not o.get('okres_mies'):
+        return None
+    k = K // 100 * 100
+    ods = r2(k * o['proc'] / 100 * min(12, o['okres_mies']) / 12)
+    return r2(ods - r2(ods * 0.19))
 
 
 def rata(o):
@@ -152,8 +177,11 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding-top:22px;font-si
 .cta{display:inline-block;background:var(--hero);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px;margin-top:8px}
 """
 
-STRONY = [('najlepsze-lokaty', 'Lokaty'), ('kredyty-gotowkowe', 'Kredyty gotówkowe'), ('kredyty-hipoteczne', 'Kredyty hipoteczne')]
-NAZWY_RANK = {'najlepsze-lokaty': 'Najlepsze lokaty', 'kredyty-gotowkowe': 'Kredyty gotówkowe', 'kredyty-hipoteczne': 'Kredyty hipoteczne'}
+STRONY = [('najlepsze-lokaty', 'Lokaty'), ('najlepsze-konta-oszczednosciowe', 'Konta oszczędnościowe'), ('obligacje-skarbowe', 'Obligacje skarbowe'),
+          ('kredyty-gotowkowe', 'Kredyty gotówkowe'), ('kredyty-hipoteczne', 'Kredyty hipoteczne'), ('kredyty-konsolidacyjne', 'Kredyty konsolidacyjne')]
+NAZWY_RANK = {'najlepsze-lokaty': 'Najlepsze lokaty', 'najlepsze-konta-oszczednosciowe': 'Konta oszczędnościowe',
+              'obligacje-skarbowe': 'Obligacje skarbowe', 'kredyty-gotowkowe': 'Kredyty gotówkowe',
+              'kredyty-hipoteczne': 'Kredyty hipoteczne', 'kredyty-konsolidacyjne': 'Kredyty konsolidacyjne'}
 REPO = 'https://github.com/bartoszrozanski-collab/kapital'
 
 
@@ -163,9 +191,9 @@ def stopka(b, brak=''):
     return f"""<footer>
 <div class="fcols">
 <div class="fbrand"><b>kapitał</b><p class="fnote">Bezpłatne kalkulatory kredytów i lokat oraz aktualne oferty 17 banków, pobierane bezpośrednio z ich stron.</p></div>
-<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}#lokata">Lokata</a><a href="{b}#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="{b}#oferty">Oferty banków</a></nav>
+<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}test-zdolnosci-kredytowej/">Test zdolności kredytowej</a><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}#lokata">Lokata</a><a href="{b}#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="{b}#oferty">Oferty banków</a></nav>
 <nav aria-label="Rankingi"><b>Rankingi miesiąca</b>{rank}</nav>
-<nav aria-label="Informacje"><b>Informacje</b><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}o-serwisie/#prywatnosc">Prywatność</a><a href="{b}o-serwisie/#zastrzezenia">Zastrzeżenia</a></nav>
+<nav aria-label="Informacje"><b>Informacje</b><a href="{b}poradniki/">Poradniki</a><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}o-serwisie/#prywatnosc">Prywatność</a><a href="{b}o-serwisie/#zastrzezenia">Zastrzeżenia</a></nav>
 </div>
 <p class="fnote">Dane pochodzą z oficjalnych stron banków i są sprawdzane automatycznie co tydzień. Rankingi i wyliczenia nie są poradą ani rekomendacją:
 przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci.{brak} © {datetime.date.today().year} kapitał. Wszelkie prawa zastrzeżone.</p>
@@ -174,9 +202,11 @@ przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy w
 
 def naglowek(b, slug=''):
     cur = ' aria-current="page"'
-    nav = ''.join(f'<a href="{b}{s}/"{cur if s == slug else ""}>{n}</a>' for s, n in STRONY)
     return (f'<header class="top"><div class="in">\n<a class="wm" href="{b}" aria-label="kapitał – strona główna">{ZNAK}<b>kapitał</b></a>\n'
-            f'<nav aria-label="Menu"><a href="{b}">Kalkulatory</a><a href="{b}#oferty">Oferty banków</a>{nav}'
+            f'<nav aria-label="Menu"><a href="{b}">Kalkulatory</a><a href="{b}#oferty">Oferty banków</a>'
+            f'<a href="{b}rankingi/"{cur if slug == "rankingi" or slug in NAZWY_RANK else ""}>Rankingi</a>'
+            f'<a href="{b}test-zdolnosci-kredytowej/"{cur if slug == "test-zdolnosci-kredytowej" else ""}>Test zdolności</a>'
+            f'<a href="{b}poradniki/"{cur if slug == "poradniki" else ""}>Poradniki</a>'
             f'<a href="{b}o-serwisie/"{cur if slug == "o-serwisie" else ""}>O serwisie</a></nav>\n</div></header>')
 
 
@@ -226,8 +256,7 @@ def szablon(slug, title, desc, h1, lead, stan, tresc, faq, d):
 <p class="lead">{lead}</p>
 <span class="stamp">Dane ze stron banków z dnia {e(stan)} · ranking odświeżany co tydzień</span>
 {tresc}
-<h2>Najczęstsze pytania</h2>
-{faq_html}
+{'<h2>Najczęstsze pytania</h2>' + faq_html if faq else ''}
 <p><a class="cta" href="../#oferty">Porównaj wszystkie oferty i przelicz w kalkulatorze</a></p>
 {stopka('../', (' Bez danych: ' + e(brak) + '.') if brak else '')}
 </main>
@@ -246,6 +275,26 @@ def karta_lokaty(i, o):
     return karta(i, o, pct(o['proc']), 'oprocentowanie', meta, '../#lokata')
 
 
+def karta_konta(i, o):
+    z = zysk_konta(o)
+    meta = [f'<span>{"limit " + zl(o["max"]) if o.get("max") else "bez limitu kwoty"}</span>',
+            f'<span>promocja przez {okres(o["okres_promocji_mies"])}</span>' if o.get('okres_promocji_mies') else '',
+            f'<span>potem lub ponad limit {pct(o["proc_po"])}</span>' if o.get('proc_po') is not None else '',
+            f'<span>zysk przez 12 mies. z {zl(KWOTA_LOK)}: <b>{zl(z, True)}</b></span>' if z is not None else '',
+            f'<span>promocja do {data_pl(o["koniec"])}</span>' if o.get('koniec') else '']
+    return karta(i, o, pct(o['proc']), 'oprocentowanie', meta, '../#oferty')
+
+
+def karta_obligacji(i, o):
+    z = zysk_obligacji(o)
+    meta = [f'<span>{okres(o.get("okres_mies"))} do wykupu</span>' if o.get('okres_mies') else '',
+            f'<span>dalej: {e(o["oprocentowanie_dalej"])}</span>' if o.get('oprocentowanie_dalej') else '',
+            f'<span>odsetki {e(o["odsetki"])}</span>' if o.get('odsetki') else '',
+            f'<span>wcześniejszy wykup {str(o["oplata"]).replace(".", ",")} zł za szt.</span>' if o.get('oplata') is not None else '',
+            f'<span>zysk w 1. roku z {zl(KWOTA_LOK)}: <b>{zl(z, True)}</b></span>' if z is not None else '']
+    return karta(i, o, pct(o['proc']), 'w 1. okresie', meta, '../#oferty', 'Strona emitenta')
+
+
 def karta_kredytu(i, o, hip=False):
     rt = rata(o)
     meta = [f'<span>oprocentowanie {pct(o["proc"])}</span>' if o.get('proc') is not None else '',
@@ -260,12 +309,12 @@ def karta_kredytu(i, o, hip=False):
     return karta(i, o, pct(o['rrso']), 'RRSO', meta, '../#kredyt')
 
 
-def karta(i, o, wartosc, podpis, meta, kalk):
+def karta(i, o, wartosc, podpis, meta, kalk, zrodlo='Strona banku'):
     war = (o.get('warunki') or '').strip()
     if len(war) > 260:
         war = war[:257].rsplit(' ', 1)[0] + '…'
     ostr = f'<p class="cond warn">{e(o["ostrzezenie"])}</p>' if o.get('ostrzezenie') else ''
-    zr = f'<a href="{e(o["url"])}" rel="nofollow noopener" target="_blank">Strona banku ↗</a>' if o.get('url') else ''
+    zr = f'<a href="{e(o["url"])}" rel="nofollow noopener" target="_blank">{zrodlo} ↗</a>' if o.get('url') else ''
     return f"""<li class="card"><span class="nr">{i}.</span>
 <div><div class="bank">{e(o['bank'])}</div><div class="name">{e(o.get('nazwa'))}</div></div>
 <div class="big">{wartosc}<small>{podpis}</small></div>
@@ -279,7 +328,7 @@ def lista(oferty, f):
 
 
 def strona_o_serwisie(d, stan):
-    banki = sorted({o['bank'] for k in ('lokaty', 'hipoteczne', 'gotowkowe') for o in d['oferty'].get(k, [])}, key=str.lower)
+    banki = sorted({o['bank'] for k in ('lokaty', 'konta', 'hipoteczne', 'gotowkowe', 'konsolidacyjne') for o in d['oferty'].get(k, [])}, key=str.lower)
     brak = d.get('brak_danych') or []
     url = SITE + 'o-serwisie/'
     title = 'O serwisie i metodologia | kapitał'
@@ -290,7 +339,7 @@ def strona_o_serwisie(d, stan):
     tresc = f"""<div class="prose">
 <p class="lead">kapitał to bezpłatne kalkulatory kredytów i lokat oraz porównanie aktualnych ofert polskich banków. Bez rejestracji, bez reklam i bez śledzenia.</p>
 <h2 id="dane">Skąd pochodzą dane</h2>
-<p>Oferty pobieramy wyłącznie z oficjalnych stron banków (obecnie {len(banki)}: {e(", ".join(banki))}). Nie korzystamy z porównywarek ani pośredników.</p>
+<p>Oferty pobieramy wyłącznie z oficjalnych stron banków (obecnie {len(banki)}: {e(", ".join(banki))}). Dane o obligacjach skarbowych pochodzą z oficjalnego serwisu Ministerstwa Finansów (obligacjeskarbowe.pl). Nie korzystamy z porównywarek ani pośredników.</p>
 <p>Raz w tygodniu automat odwiedza strony z ofertami, a model językowy odczytuje z nich oprocentowanie, RRSO, prowizję, okres i warunki.
 Każda odczytana liczba jest następnie sprawdzana: musi dosłownie występować w treści strony banku. Jeśli jej tam nie ma, oferta nie trafia do serwisu.
 Jeśli strona banku chwilowo nie działa, zostawiamy poprzednie dane i oznaczamy ich datę.</p>
@@ -330,6 +379,46 @@ Kod i treści są chronione prawem autorskim, szczegóły w <a href="{REPO}/blob
 <div class="crumb"><a href="../">Kapitał</a> › O serwisie</div>
 <h1>O serwisie i metodologia</h1>
 {tresc}
+{stopka('../')}
+</main>
+</body>
+</html>
+"""
+
+
+def strona_rankingow(d, stan, mies, sa):
+    of = d['oferty']
+    akt = lambda o: not (o.get('koniec') and o['koniec'] < DZIS)
+    def najl(kind, pole, maks):
+        L = [o for o in of.get(kind, []) if akt(o) and o.get(pole) is not None and not re.search('fundusz', o.get('nazwa') or '', re.I)]
+        return (max if maks else min)(L, key=lambda o: o[pole]) if L else None
+    opis = {'najlepsze-lokaty': ('lokaty', 'proc', True), 'najlepsze-konta-oszczednosciowe': ('konta', 'proc', True),
+            'obligacje-skarbowe': ('obligacje', 'proc', True), 'kredyty-gotowkowe': ('gotowkowe', 'rrso', False),
+            'kredyty-hipoteczne': ('hipoteczne', 'rrso', False), 'kredyty-konsolidacyjne': ('konsolidacyjne', 'rrso', False)}
+    li = []
+    for s, _ in STRONY:
+        if not sa.get(s):
+            continue
+        k, pole, maks = opis[s]
+        o = najl(k, pole, maks)
+        top = (f'{"najwyżej" if maks else "najniższe RRSO"} {pct(o[pole])}: {e(o["bank"])}' if o else 'dane po najbliższej aktualizacji')
+        li.append(f'<li><a href="../{s}/"><small>{"Oszczędzanie" if maks else "Kredyty"}</small><b>{e(NAZWY_RANK[s])}</b><span>{top}</span></a></li>')
+    url = SITE + 'rankingi/'
+    css = '<style>.artlist{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}' \
+          '.artlist a{display:block;height:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--fg)}' \
+          '.artlist a:hover{border-color:var(--accent)}.artlist small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}' \
+          '.artlist b{display:block;margin:4px 0;font-size:18px}.artlist span{color:var(--muted);font-size:14px}</style>\n'
+    return f"""{glowa(f'Rankingi lokat, kont, obligacji i kredytów – {mies} | kapitał',
+        f'Rankingi miesiąca ({mies}): najlepsze lokaty, konta oszczędnościowe i obligacje skarbowe oraz najtańsze kredyty gotówkowe, hipoteczne i konsolidacyjne.',
+        url, '../', 'website', css)}
+<body>
+{naglowek('../', 'rankingi')}
+<main>
+<div class="crumb"><a href="../">Kapitał</a> › Rankingi</div>
+<h1>Rankingi miesiąca – {e(mies)}</h1>
+<p class="lead">Zestawienia ofert z oficjalnych stron banków i Ministerstwa Finansów, odświeżane co tydzień. Kolejność zależy wyłącznie od liczb.</p>
+<span class="stamp">Dane z dnia {e(stan)}</span>
+<ul class="artlist">{''.join(li)}</ul>
 {stopka('../')}
 </main>
 </body>
@@ -431,8 +520,9 @@ def main():
 
     # ---------- kredyty ----------
     for slug, kind, hip, nazwa, nazwa_d in (('kredyty-gotowkowe', 'gotowkowe', False, 'Najtańsze kredyty gotówkowe', 'kredyt gotówkowy'),
-                                           ('kredyty-hipoteczne', 'hipoteczne', True, 'Najtańsze kredyty hipoteczne', 'kredyt hipoteczny')):
-        L = [o for o in of[kind] if akt(o) and o.get('rrso') is not None]
+                                           ('kredyty-hipoteczne', 'hipoteczne', True, 'Najtańsze kredyty hipoteczne', 'kredyt hipoteczny'),
+                                           ('kredyty-konsolidacyjne', 'konsolidacyjne', False, 'Najtańsze kredyty konsolidacyjne', 'kredyt konsolidacyjny')):
+        L = [o for o in of.get(kind, []) if akt(o) and o.get('rrso') is not None]
         L.sort(key=lambda o: (o['rrso'], o['bank']))
         if not L:
             continue
@@ -457,7 +547,70 @@ def main():
                                f'Ranking {len(L)} aktualnych ofert z {nb} banków, od najniższego RRSO. Przy każdej ofercie: oprocentowanie, '
                                f'prowizja, przykład z banku i całkowita kwota do zapłaty.', stan, '\n'.join(t), faq, d)
 
+    # ---------- konta oszczędnościowe ----------
+    kon = sorted([o for o in of.get('konta', []) if akt(o) and o.get('proc') is not None], key=lambda o: (-o['proc'], o['bank']))
+    if kon:
+        nb = len({o['bank'] for o in kon}); b0 = kon[0]
+        t = [f'<h2>Ranking kont oszczędnościowych – {e(mies)}</h2>', lista(kon[:20], karta_konta)]
+        bez = [o for o in kon if not o.get('spec')][:5]
+        if bez:
+            t.append('<h2>Bez specjalnych warunków</h2>' + lista(bez, karta_konta))
+        t.append(f'<p class="note">Zysk przez 12 miesięcy liczymy dla {zl(KWOTA_LOK)} z miesięczną kapitalizacją i po podatku Belki: stawka promocyjna '
+                 'obowiązuje do limitu kwoty i przez okres promocji, poza nimi stawka standardowa podana przez bank (0%, gdy jej nie podaje).</p>')
+        faq = [(f'Które konto oszczędnościowe ma najwyższe oprocentowanie w {mies_w}?',
+                f'Według danych ze stron banków z {stan} najwyżej oprocentowane jest {e(b0.get("nazwa"))} w {e(b0["bank"])}: {pct(b0["proc"])}'
+                + (f' do {zl(b0["max"])}' if b0.get('max') else '') + (f' przez {okres(b0["okres_promocji_mies"])}' if b0.get('okres_promocji_mies') else '') + '.'
+                + (f' Warunki: {e(b0.get("warunki"))}' if b0.get('spec') and b0.get('warunki') else '')),
+               ('Konto oszczędnościowe czy lokata?', 'Na koncie oszczędnościowym możesz wypłacić pieniądze w każdej chwili bez utraty odsetek, ale bank może '
+                'w każdej chwili zmienić oprocentowanie. Lokata gwarantuje stawkę na cały okres, a jej zerwanie zwykle oznacza utratę odsetek.'),
+               ('Skąd pochodzą dane?', f'Z oficjalnych stron {nb} banków. Automat sprawdza je co tydzień; ostatnio {stan}.')]
+        desc = (f'Najlepsze konta oszczędnościowe – {mies}: ranking {len(kon)} ofert z {nb} banków. Najwyżej {pct(b0["proc"])} ({b0["bank"]}). '
+                'Limity kwot, czas promocji, stawka po promocji i zysk na rękę.')
+        strony['najlepsze-konta-oszczednosciowe'] = szablon(
+            'najlepsze-konta-oszczednosciowe', f'Najlepsze konta oszczędnościowe – {mies} | ranking | kapitał', desc,
+            f'Najlepsze konta oszczędnościowe – {mies}',
+            f'Ranking {len(kon)} kont oszczędnościowych z {nb} banków, od najwyższego oprocentowania. Przy każdym: limit kwoty, czas promocji, '
+            'stawka po promocji i zysk na rękę.', stan, '\n'.join(t), faq, d)
+    else:
+        strony['najlepsze-konta-oszczednosciowe'] = szablon(
+            'najlepsze-konta-oszczednosciowe', f'Najlepsze konta oszczędnościowe – {mies} | ranking | kapitał',
+            'Ranking kont oszczędnościowych z oficjalnych stron banków, aktualizowany co tydzień.', 'Najlepsze konta oszczędnościowe',
+            'Ranking kont oszczędnościowych z oficjalnych stron banków.', stan,
+            '<p class="box">Ten ranking jest nowy. Oferty pojawią się po najbliższej cotygodniowej aktualizacji.</p>', [], d)
+
+    # ---------- obligacje skarbowe ----------
+    obl = sorted([o for o in of.get('obligacje', []) if o.get('proc') is not None], key=lambda o: (o.get('okres_mies') or 0))
+    if obl:
+        b0 = max(obl, key=lambda o: o['proc'])
+        t = [f'<h2>Obligacje oszczędnościowe w sprzedaży – {e(mies)}</h2>', lista(obl, karta_obligacji),
+             f'<p class="note">Zysk w pierwszym roku liczymy dla {zl(KWOTA_LOK)} (jedna obligacja kosztuje 100 zł) przy oprocentowaniu z pierwszego okresu, po podatku Belki 19%. '
+             'W kolejnych latach oprocentowanie obligacji zmiennych i indeksowanych zależy od stóp NBP albo inflacji, więc całkowity zysk nie jest znany z góry.</p>']
+        faq = [(f'Które obligacje skarbowe mają najwyższe oprocentowanie w {mies_w}?',
+                f'Według serwisu Ministerstwa Finansów (stan z {stan}) najwyżej w pierwszym okresie oprocentowane są {e(b0.get("nazwa"))}: {pct(b0["proc"])}'
+                + (f', a później {e(b0["oprocentowanie_dalej"])}' if b0.get('oprocentowanie_dalej') else '') + '.'),
+               ('Czy obligacje skarbowe są bezpieczne?', 'To obligacje emitowane przez Skarb Państwa, czyli pożyczka dla państwa. Nie obejmuje ich gwarancja BFG, '
+                'ale ich wykup gwarantuje państwo. Wcześniejszy wykup jest możliwy za niewielką opłatą.'),
+               ('Czy od obligacji płaci się podatek Belki?', 'Tak, 19% od odsetek. Wyjątkiem są obligacje kupione w ramach IKE lub IKZE.')]
+        desc = (f'Obligacje skarbowe – {mies}: oprocentowanie wszystkich obligacji oszczędnościowych w sprzedaży, marże, odsetki i opłaty za wcześniejszy wykup. '
+                f'Najwyżej {pct(b0["proc"])} ({b0.get("symbol") or b0.get("nazwa")}).')
+        strony['obligacje-skarbowe'] = szablon(
+            'obligacje-skarbowe', f'Obligacje skarbowe – {mies}: oprocentowanie | kapitał', desc, f'Obligacje skarbowe – {mies}',
+            'Wszystkie obligacje oszczędnościowe Skarbu Państwa w sprzedaży, prosto z serwisu Ministerstwa Finansów: oprocentowanie w pierwszym okresie, '
+            'zasady w kolejnych latach, odsetki i opłata za wcześniejszy wykup.', stan, '\n'.join(t), faq, d)
+    else:
+        strony['obligacje-skarbowe'] = szablon(
+            'obligacje-skarbowe', f'Obligacje skarbowe – {mies}: oprocentowanie | kapitał',
+            'Oprocentowanie obligacji oszczędnościowych Skarbu Państwa z oficjalnego serwisu Ministerstwa Finansów.', 'Obligacje skarbowe',
+            'Obligacje oszczędnościowe Skarbu Państwa z oficjalnego serwisu Ministerstwa Finansów.', stan,
+            '<p class="box">To zestawienie jest nowe. Dane pojawią się po najbliższej cotygodniowej aktualizacji.</p>', [], d)
+
+    strony['rankingi'] = strona_rankingow(d, stan, mies, {s: strony.get(s) is not None for s, _ in STRONY})
     strony['o-serwisie'] = strona_o_serwisie(d, stan)
+    import artykuly, test_zdolnosci
+    test_zdolnosci.R = sys.modules[__name__]
+    strony['test-zdolnosci-kredytowej'] = test_zdolnosci.strona(d, stan)
+    artykuly.R = sys.modules[__name__]  # ten sam moduł (z tym samym adresem strony), nie druga kopia
+    strony.update(artykuly.generuj(d, stan, ds))
     for slug, tresc in strony.items():
         os.makedirs(os.path.join(root, slug), exist_ok=True)
         open(os.path.join(root, slug, 'index.html'), 'w', encoding='utf-8').write(tresc)

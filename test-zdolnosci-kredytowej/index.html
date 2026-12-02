@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test zdolności kredytowej i wiarygodności – bezpłatnie, bez logowania | kapitał</title>
+<meta name="description" content="Sprawdź za darmo i anonimowo, ile możesz pożyczyć i jak bank może ocenić Twoją wiarygodność kredytową. Samoocena w 2 minuty, bez logowania, bez podawania PESEL i bez zapytania w BIK.">
+<link rel="canonical" href="https://bartoszrozanski-collab.github.io/kapital/test-zdolnosci-kredytowej/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Test zdolności kredytowej i wiarygodności – bezpłatnie, bez logowania | kapitał">
+<meta property="og:description" content="Sprawdź za darmo i anonimowo, ile możesz pożyczyć i jak bank może ocenić Twoją wiarygodność kredytową. Samoocena w 2 minuty, bez logowania, bez podawania PESEL i bez zapytania w BIK.">
+<meta property="og:url" content="https://bartoszrozanski-collab.github.io/kapital/test-zdolnosci-kredytowej/">
+<meta property="og:image" content="https://bartoszrozanski-collab.github.io/kapital/logo/kapital-udostepnianie-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12235a">
+<link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo/kapital-ikona-180px.png">
+<link rel="preload" href="../fonts/Manrope-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script>try{var t=localStorage.getItem('kapital-motyw');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#eef2f8;--surface:#fff;--fg:#0f1b3d;--muted:#4a5675;--line:#d9e0ec;--accent:#12235a;--soft:#e3e9f5;
+--hero:#12235a;--mint:#3ee0b0;--gold:#f2b705;--good:#0f9d6b;--warn:#b45309;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1226;--surface:#131d3a;--fg:#e7ecf7;--muted:#9aa6c4;
+--line:#26335a;--accent:#8fb4ff;--soft:#1c2b55;--hero:#0a1430;--good:#3ee0b0;--warn:#f5a524;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1226;--surface:#131d3a;--fg:#e7ecf7;--muted:#9aa6c4;--line:#26335a;--accent:#8fb4ff;
+--soft:#1c2b55;--hero:#0a1430;--good:#3ee0b0;--warn:#f5a524;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Manrope,system-ui,sans-serif}
+a{color:var(--accent)}
+.top{background:var(--hero);color:#fff}
+.top .in{max-width:980px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.wm{color:#fff;text-decoration:none;font-size:26px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center}
+.kmark{width:1.46em;height:1.46em;margin-right:.18em;overflow:visible}
+.wm b{font-family:Unbounded,Manrope,sans-serif;font-weight:700;text-transform:uppercase;font-size:.76em;letter-spacing:.02em}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+@media (max-width:700px){.top nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;padding-bottom:2px}.top nav::-webkit-scrollbar{display:none}}
+.top nav a{color:#c7d0ea;text-decoration:none}.top nav a:hover,.top nav a[aria-current]{color:#fff;text-decoration:underline}
+main{max-width:980px;margin:0 auto;padding:22px 16px 48px}
+.crumb{font-size:14px;color:var(--muted)}.crumb a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:8px 0 10px}
+h2{font-size:22px;margin:34px 0 12px}
+.lead{font-size:17px;color:var(--muted);max-width:70ch;margin:0 0 6px}
+.stamp{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 12px;font-size:14px;margin:8px 0 4px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.top3 .box{margin:0}
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;
+grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
+.nr{font:700 15px "JetBrains Mono",monospace;color:var(--muted);padding-top:3px}
+.bank{font-weight:800}.name{color:var(--muted);font-size:15px}
+.big{font:700 24px "JetBrains Mono",monospace;color:var(--good);text-align:right;white-space:nowrap}
+.big small{display:block;font:600 12px Manrope,sans-serif;color:var(--muted)}
+.meta{grid-column:2/4;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;column-gap:6px}
+.meta span+span:before{content:"· ";margin-right:0}
+.cond{grid-column:2/4;font-size:14px;margin:2px 0 0}
+.warn{color:var(--warn)}
+.links{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:4px}
+@media (max-width:560px){.card{grid-template-columns:auto 1fr}.big{grid-column:2;text-align:left}
+.meta,.cond,.links{grid-column:1/3}}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+.note{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:22px;font-size:14px;color:var(--muted)}
+.fcols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px;margin-bottom:16px}
+.fcols b{display:block;color:var(--fg);margin-bottom:6px}
+.fcols nav{display:flex;flex-direction:column;gap:5px}
+.fcols a{color:var(--muted);text-decoration:none}.fcols a:hover{color:var(--accent);text-decoration:underline}
+.fbrand b{font-family:Unbounded,Manrope,sans-serif;text-transform:uppercase;letter-spacing:.02em;font-size:14px}
+.fnote{font-size:13px;margin:0}
+@media (max-width:760px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
+.prose{max-width:72ch}.prose p,.prose li{margin:0 0 10px}.prose h2{scroll-margin-top:16px}
+.cta{display:inline-block;background:var(--hero);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px;margin-top:8px}
+</style>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Test zdolności kredytowej i wiarygodności", "url": "https://bartoszrozanski-collab.github.io/kapital/test-zdolnosci-kredytowej/", "applicationCategory": "FinanceApplication", "operatingSystem": "Dowolny (przeglądarka)", "inLanguage": "pl", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PLN"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Czy ten test to raport BIK?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. To anonimowa samoocena na podstawie Twoich odpowiedzi. Nie mamy dostępu do danych BIK i nie wysyłamy nigdzie żadnych danych. Pokazuje, jak czynniki znane z oceny kredytowej mogą wpłynąć na decyzję banku."}}, {"@type": "Question", "name": "Czy test zostawia ślad w BIK?", "acceptedAnswer": {"@type": "Answer", "text": "Nie. Nie składasz wniosku ani zapytania kredytowego, wszystko liczy Twoja przeglądarka."}}, {"@type": "Question", "name": "Jak za darmo sprawdzić swoje dane w BIK?", "acceptedAnswer": {"@type": "Answer", "text": "Raz na 6 miesięcy możesz bezpłatnie poprosić BIK o informację o przetwarzanych o Tobie danych (tzw. informacja ustawowa). Warto to zrobić przed wnioskiem o duży kredyt, żeby wyłapać błędy."}}, {"@type": "Question", "name": "Od czego zależy zdolność kredytowa?", "acceptedAnswer": {"@type": "Answer", "text": "Od dochodu, kosztów utrzymania gospodarstwa domowego, obecnych rat i limitów na kartach, okresu kredytu i oprocentowania. Banki liczą ratę przy wyższym oprocentowaniu niż obecne (bufor) i ograniczają udział wszystkich rat w dochodzie."}}]}]</script>
+<style>
+.tz{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+@media (max-width:860px){.tz{grid-template-columns:minmax(0,1fr)}}
+.tzbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.tzbox h2{margin:0 0 10px;font-size:20px}
+.q{margin:14px 0}.q>b{display:block;margin-bottom:6px;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;background:var(--bg)}
+.opts input{position:absolute;opacity:0;width:1px}
+.opts label:has(input:checked){background:var(--hero);border-color:var(--hero);color:#fff}
+.opts label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.f input,.f select{font:inherit;font-weight:500;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);min-width:0}
+.f small{font-weight:400;color:var(--muted);font-size:12.5px}
+.wynik{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+.gauge{display:flex;align-items:center;gap:16px}
+.gauge svg{flex:none}
+.score{font:700 44px/1 "JetBrains Mono",monospace}
+.kat{font-weight:800;font-size:18px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}
+.czynniki{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px}
+.czynniki li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.czynniki .bar{grid-column:1/-1;height:6px}
+.big2{font:700 28px "JetBrains Mono",monospace}
+.porady{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}
+.uwaga{font-size:13px;color:var(--muted)}
+.tzbar{display:none}
+@media (max-width:860px){.wynik{position:static}
+.tzbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--hero);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+gap:12px;align-items:center;justify-content:space-between;font-size:14px;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+.tzbar a{color:#fff;font-weight:700;white-space:nowrap}.tzbar b{font-family:"JetBrains Mono",monospace}
+body{padding-bottom:64px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<a class="wm" href="../" aria-label="kapitał – strona główna"><svg class="kmark" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-2 0)"><rect x="20" y="12" width="14" height="76" rx="2" fill="currentColor"/><path d="M37 39 V30 H46 V21 H55 V12 H84 L37 59 Z" fill="var(--mint)"/><path d="M37 59 L46 50 L84 88 H55 V79 H46 V70 H37 Z" fill="var(--gold)"/></g></svg><b>kapitał</b></a>
+<nav aria-label="Menu"><a href="../">Kalkulatory</a><a href="../#oferty">Oferty banków</a><a href="../rankingi/">Rankingi</a><a href="../test-zdolnosci-kredytowej/" aria-current="page">Test zdolności</a><a href="../poradniki/">Poradniki</a><a href="../o-serwisie/">O serwisie</a></nav>
+</div></header>
+<main style="max-width:1120px">
+<div class="crumb"><a href="../">Kapitał</a> › Test zdolności kredytowej</div>
+<h1>Test zdolności kredytowej i wiarygodności</h1>
+<p class="lead">Sprawdź w 2 minuty, ile możesz pożyczyć i jak bank może ocenić Twoją wiarygodność. Za darmo, anonimowo, bez logowania i bez zapytania w BIK.</p>
+<p class="uwaga">To samoocena, a nie raport BIK: wynik liczymy z Twoich odpowiedzi według czynników, na które patrzą banki. Nic nie jest wysyłane ani zapisywane.</p>
+<div class="tz">
+<div>
+<section class="tzbox"><h2>1. Twoja historia kredytowa</h2><div class="q" role="radiogroup" aria-label="Czy w ostatnich 12 miesiącach spóźniłeś się ze spłatą raty kredytu, karty lub pożyczki?"><b>1. Czy w ostatnich 12 miesiącach spóźniłeś się ze spłatą raty kredytu, karty lub pożyczki?</b><div class="opts"><label><input type="radio" name="opoz" value="nie" data-p="35">Nie</label><label><input type="radio" name="opoz" value="raz30" data-p="25">Raz, do 30 dni</label><label><input type="radio" name="opoz" value="kilka30" data-p="14">Kilka razy, do 30 dni</label><label><input type="radio" name="opoz" value="d90" data-p="5">31–90 dni</label><label><input type="radio" name="opoz" value="p90" data-p="0">Ponad 90 dni lub windykacja</label></div></div><div class="q" role="radiogroup" aria-label="Czy w ostatnich 5 latach miałeś opóźnienie dłuższe niż 30 dni?"><b>2. Czy w ostatnich 5 latach miałeś opóźnienie dłuższe niż 30 dni?</b><div class="opts"><label><input type="radio" name="stare" value="nie" data-p="0">Nie</label><label><input type="radio" name="stare" value="tak" data-p="-10">Tak</label></div></div><div class="q" role="radiogroup" aria-label="Od kiedy masz kredyty, karty kredytowe lub zakupy na raty?"><b>3. Od kiedy masz kredyty, karty kredytowe lub zakupy na raty?</b><div class="opts"><label><input type="radio" name="dlug" value="brak" data-p="6">Nigdy nie miałem</label><label><input type="radio" name="dlug" value="r1" data-p="8">Krócej niż rok</label><label><input type="radio" name="dlug" value="r3" data-p="11">1–3 lata</label><label><input type="radio" name="dlug" value="r7" data-p="14">3–7 lat</label><label><input type="radio" name="dlug" value="r7p" data-p="15">Ponad 7 lat</label></div></div><div class="q" role="radiogroup" aria-label="Jaką część limitów na kartach kredytowych i w koncie zwykle wykorzystujesz?"><b>4. Jaką część limitów na kartach kredytowych i w koncie zwykle wykorzystujesz?</b><div class="opts"><label><input type="radio" name="wyk" value="bk" data-p="11">Nie mam kart ani limitu</label><label><input type="radio" name="wyk" value="w30" data-p="15">Do 30%</label><label><input type="radio" name="wyk" value="w60" data-p="10">30–60%</label><label><input type="radio" name="wyk" value="w90" data-p="5">60–90%</label><label><input type="radio" name="wyk" value="w100" data-p="0">Ponad 90%</label></div></div><div class="q" role="radiogroup" aria-label="Ile razy w ostatnich 3 miesiącach składałeś wniosek o kredyt, kartę lub raty?"><b>5. Ile razy w ostatnich 3 miesiącach składałeś wniosek o kredyt, kartę lub raty?</b><div class="opts"><label><input type="radio" name="zap" value="z0" data-p="10">Ani razu</label><label><input type="radio" name="zap" value="z2" data-p="8">1–2 razy</label><label><input type="radio" name="zap" value="z5" data-p="4">3–5 razy</label><label><input type="radio" name="zap" value="z6" data-p="0">Więcej niż 5</label></div></div><div class="q" role="radiogroup" aria-label="Ile masz teraz aktywnych kredytów, pożyczek i kart (łącznie)?"><b>6. Ile masz teraz aktywnych kredytów, pożyczek i kart (łącznie)?</b><div class="opts"><label><input type="radio" name="akt" value="a0" data-p="7">Żadnego</label><label><input type="radio" name="akt" value="a2" data-p="10">1–2</label><label><input type="radio" name="akt" value="a4" data-p="6">3–4</label><label><input type="radio" name="akt" value="a5" data-p="2">5 lub więcej</label></div></div><div class="q" role="radiogroup" aria-label="Czy w ostatnich 12 miesiącach miałeś pożyczkę pozabankową (chwilówkę)?"><b>7. Czy w ostatnich 12 miesiącach miałeś pożyczkę pozabankową (chwilówkę)?</b><div class="opts"><label><input type="radio" name="chw" value="nie" data-p="10">Nie</label><label><input type="radio" name="chw" value="splac" data-p="5">Tak, już spłaconą</label><label><input type="radio" name="chw" value="akt" data-p="0">Tak, nadal spłacam</label></div></div><div class="q" role="radiogroup" aria-label="Ile nowych kredytów, kart lub rat wziąłeś w ostatnich 6 miesiącach?"><b>8. Ile nowych kredytów, kart lub rat wziąłeś w ostatnich 6 miesiącach?</b><div class="opts"><label><input type="radio" name="nowe" value="n0" data-p="5">Żadnego</label><label><input type="radio" name="nowe" value="n1" data-p="3">Jeden</label><label><input type="radio" name="nowe" value="n2" data-p="0">Dwa lub więcej</label></div></div></section>
+<section class="tzbox" style="margin-top:18px"><h2>2. Twój budżet</h2>
+<div class="f">
+<label for="typ">Rodzaj kredytu<select id="typ"><option value="got">Kredyt gotówkowy</option><option value="hip">Kredyt hipoteczny</option></select></label>
+<label for="doch">Dochód netto gospodarstwa (zł/mies.)<input id="doch" type="number" inputmode="decimal" min="0" step="100" value="7000"><small>wszystkich kredytobiorców razem</small></label>
+<label for="os">Liczba osób w gospodarstwie<input id="os" type="number" inputmode="decimal" min="0" step="1" value="2"></label>
+<label for="kos">Koszty utrzymania na osobę (zł/mies.)<input id="kos" type="number" inputmode="decimal" min="0" step="50" value="1000"><small>jedzenie, ubrania, transport; banki przyjmują własne minimum</small></label>
+<label for="opl">Stałe opłaty (zł/mies.)<input id="opl" type="number" inputmode="decimal" min="0" step="50" value="800"><small>czynsz, media, ubezpieczenia, alimenty</small></label>
+<label for="raty">Obecne raty (zł/mies.)<input id="raty" type="number" inputmode="decimal" min="0" step="50" value="0"><small>kredyty, pożyczki, raty sklepowe</small></label>
+<label for="lim">Suma limitów kart i w koncie (zł)<input id="lim" type="number" inputmode="decimal" min="0" step="500" value="0"><small>liczymy 3% limitu jako ratę</small></label>
+<label for="lata">Okres kredytu (lata)<input id="lata" type="number" inputmode="decimal" min="0" step="1" value="5"></label>
+<label for="proc">Oprocentowanie (%)<input id="proc" type="number" inputmode="decimal" min="0" step="0.01" value="6.99"><small>domyślnie najniższe z naszego zestawienia</small></label>
+<label for="buf">Bufor na wzrost stóp (pp)<input id="buf" type="number" inputmode="decimal" min="0" step="0.1" value="0"><small>przy hipotece ze zmienną stopą banki doliczają bufor</small></label>
+<label for="dsti">Maks. udział rat w dochodzie (%)<input id="dsti" type="number" inputmode="decimal" min="0" step="1" value="40"><small>zwykle 40–50%, zależnie od banku i dochodu</small></label>
+</div></section>
+</div>
+<aside class="wynik" id="wynik" aria-live="polite">
+<section class="tzbox"><h2>Wskaźnik wiarygodności</h2>
+<div class="gauge"><svg width="110" height="110" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/>
+<circle id="arc" cx="50" cy="50" r="42" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="0 264"/></svg>
+<div><div class="score"><span id="sc">–</span><small style="font-size:16px"> / 100</small></div><div class="kat" id="kt"></div></div></div>
+<ul class="czynniki" id="cz"></ul></section>
+<section class="tzbox"><h2>Zdolność kredytowa</h2>
+<div>Maksymalna rata: <span class="big2" id="mr"></span></div>
+<div>Możesz pożyczyć ok.: <span class="big2" id="mk"></span></div>
+<p class="uwaga" id="mkop"></p><p class="uwaga" id="ogr"></p></section>
+<section class="tzbox"><h2>Co poprawić</h2><ul class="porady" id="rad"></ul></section>
+</aside>
+</div>
+<h2>Jak liczymy</h2>
+<div class="prose">
+<p><b>Wskaźnik wiarygodności (0–100)</b> to nasz model oparty na czynnikach, które banki i biura kredytowe opisują jako najważniejsze:
+terminowość spłat (do 35 pkt, minus 10 za poważne opóźnienia w ostatnich 5 latach), długość historii (15), wykorzystanie limitów (15),
+liczba zapytań kredytowych (10), liczba zobowiązań (10), chwilówki (10) i nowe zobowiązania (5). Wagi są przybliżeniem: każdy bank ma własny model
+i nie publikuje go, a ocena BIK opiera się na pełnej historii z banków. Traktuj wynik jako wskazówkę, a nie gwarancję decyzji.</p>
+<p><b>Zdolność kredytowa</b>: od dochodu odejmujemy koszty utrzymania wszystkich osób, stałe opłaty, obecne raty i 3% limitów na kartach.
+Rata nie może też przekroczyć wybranego udziału w dochodzie. Z tej raty liczymy kwotę kredytu przy oprocentowaniu powiększonym o bufor.
+Banki liczą podobnie, ale z własnymi założeniami, więc ich wynik może się różnić.</p>
+</div>
+<h2>Najczęstsze pytania</h2>
+<details><summary>Czy ten test to raport BIK?</summary><p>Nie. To anonimowa samoocena na podstawie Twoich odpowiedzi. Nie mamy dostępu do danych BIK i nie wysyłamy nigdzie żadnych danych. Pokazuje, jak czynniki znane z oceny kredytowej mogą wpłynąć na decyzję banku.</p></details><details><summary>Czy test zostawia ślad w BIK?</summary><p>Nie. Nie składasz wniosku ani zapytania kredytowego, wszystko liczy Twoja przeglądarka.</p></details><details><summary>Jak za darmo sprawdzić swoje dane w BIK?</summary><p>Raz na 6 miesięcy możesz bezpłatnie poprosić BIK o informację o przetwarzanych o Tobie danych (tzw. informacja ustawowa). Warto to zrobić przed wnioskiem o duży kredyt, żeby wyłapać błędy.</p></details><details><summary>Od czego zależy zdolność kredytowa?</summary><p>Od dochodu, kosztów utrzymania gospodarstwa domowego, obecnych rat i limitów na kartach, okresu kredytu i oprocentowania. Banki liczą ratę przy wyższym oprocentowaniu niż obecne (bufor) i ograniczają udział wszystkich rat w dochodzie.</p></details>
+<p><a class="cta" href="../#ile-moge-pozyczyc">Policz dokładniej w kalkulatorze „Ile mogę pożyczyć”</a></p>
+<footer>
+<div class="fcols">
+<div class="fbrand"><b>kapitał</b><p class="fnote">Bezpłatne kalkulatory kredytów i lokat oraz aktualne oferty 17 banków, pobierane bezpośrednio z ich stron.</p></div>
+<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="../test-zdolnosci-kredytowej/">Test zdolności kredytowej</a><a href="../#kredyt">Rata, koszt i RRSO</a><a href="../#lokata">Lokata</a><a href="../#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="../#oferty">Oferty banków</a></nav>
+<nav aria-label="Rankingi"><b>Rankingi miesiąca</b><a href="../najlepsze-lokaty/">Najlepsze lokaty</a><a href="../najlepsze-konta-oszczednosciowe/">Konta oszczędnościowe</a><a href="../obligacje-skarbowe/">Obligacje skarbowe</a><a href="../kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="../kredyty-hipoteczne/">Kredyty hipoteczne</a><a href="../kredyty-konsolidacyjne/">Kredyty konsolidacyjne</a></nav>
+<nav aria-label="Informacje"><b>Informacje</b><a href="../poradniki/">Poradniki</a><a href="../o-serwisie/">O serwisie i metodologia</a><a href="../o-serwisie/#prywatnosc">Prywatność</a><a href="../o-serwisie/#zastrzezenia">Zastrzeżenia</a></nav>
+</div>
+<p class="fnote">Dane pochodzą z oficjalnych stron banków i są sprawdzane automatycznie co tydzień. Rankingi i wyliczenia nie są poradą ani rekomendacją:
+przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci. © 2026 kapitał. Wszelkie prawa zastrzeżone.</p>
+</footer>
+</main>
+<div class="tzbar" aria-hidden="true"><span>Wiarygodność <b id="b1">–</b> · pożyczysz ok. <b id="b2">–</b></span><a href="#wynik">Wynik ↓</a></div>
+<script id="tz-dane" type="application/json">{"pyt": [["opoz", [["nie", 35], ["raz30", 25], ["kilka30", 14], ["d90", 5], ["p90", 0]]], ["stare", [["nie", 0], ["tak", -10]]], ["dlug", [["brak", 6], ["r1", 8], ["r3", 11], ["r7", 14], ["r7p", 15]]], ["wyk", [["bk", 11], ["w30", 15], ["w60", 10], ["w90", 5], ["w100", 0]]], ["zap", [["z0", 10], ["z2", 8], ["z5", 4], ["z6", 0]]], ["akt", [["a0", 7], ["a2", 10], ["a4", 6], ["a5", 2]]], ["chw", [["nie", 10], ["splac", 5], ["akt", 0]]], ["nowe", [["n0", 5], ["n1", 3], ["n2", 0]]]], "proc_got": 6.99, "proc_hip": 5.11}</script>
+<script>
+const $=id=>document.getElementById(id);
+const zl=new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN',maximumFractionDigits:0});
+const P=JSON.parse($('tz-dane').textContent);
+const CZ={opoz:['Terminowość spłat',35],dlug:['Długość historii',15],wyk:['Wykorzystanie limitów',15],zap:['Zapytania kredytowe',10],akt:['Liczba zobowiązań',10],chw:['Chwilówki',10],nowe:['Nowe zobowiązania',5]};
+const val=n=>{const r=document.querySelector(`input[name=${n}]:checked`);return r?{k:r.value,p:+r.dataset.p}:null;};
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:0;};
+function kat(s){return s>=80?['bardzo dobra','#0f9d6b']:s>=65?['dobra','#3aa655']:s>=50?['przeciętna','#d59b00']:s>=35?['słaba','#e8762c']:['bardzo słaba','#d64545'];}
+function pv(r,i,n){return i===0?r*n:r*(1-Math.pow(1+i,-n))/i;}
+function licz(){
+  let s=0,odp={};for(const [n] of P.pyt){const v=val(n);odp[n]=v;if(v)s+=v.p;}
+  const ile=Object.values(odp).filter(Boolean).length,full=ile===P.pyt.length;s=Math.max(0,Math.min(100,s));
+  const [kt,kc]=kat(s);
+  $('sc').textContent=full?s:'–';$('kt').textContent=full?'Wiarygodność: '+kt:`Odpowiedz na pytania (${ile}/${P.pyt.length})`;$('kt').style.color=full?kc:'';
+  const C=2*Math.PI*42;$('arc').setAttribute('stroke-dasharray',`${full?C*s/100:0} ${C}`);$('arc').setAttribute('stroke',kc);
+  $('cz').innerHTML=Object.entries(CZ).map(([n,[t,mx]])=>{const v=odp[n];let p=v?v.p:0;if(n==='opoz'&&odp.stare)p=Math.max(0,p+odp.stare.p);const w=v?Math.max(0,p)/mx:0;
+    return `<li><span>${t}</span><span>${v?Math.max(0,p)+' / '+mx:'–'}</span><span class="bar"><i style="width:${w*100}%;background:${w>=.75?'#0f9d6b':w>=.45?'#d59b00':'#d64545'}"></i></span></li>`;}).join('');
+  // zdolność
+  const typ=$('typ').value,hip=typ==='hip';
+  const doch=num('doch'),os=Math.max(1,num('os')),opl=num('opl'),raty=num('raty'),lim=num('lim');
+  const rok=num('proc')+num('buf'),n=Math.round(num('lata')*12),dsti=num('dsti')/100,kos=num('kos');
+  const obc=raty+0.03*lim;
+  const wolne=doch-kos*os-opl-obc,limDsti=doch*dsti-obc;
+  const maxR=Math.max(0,Math.min(wolne,limDsti));
+  const maxK=n>0?pv(maxR,rok/1200,n):0;
+  $('b1').textContent=full?s+'/100':'–';$('b2').textContent=zl.format(Math.floor(maxK/1000)*1000);
+  $('mr').textContent=zl.format(maxR);$('mk').textContent=zl.format(Math.floor(maxK/1000)*1000);
+  $('mkop').textContent=`${hip?'kredyt hipoteczny':'kredyt gotówkowy'} na ${num('lata')} ${num('lata')===1?'rok':'lat'}, liczony przy oprocentowaniu ${(rok).toLocaleString('pl-PL',{maximumFractionDigits:2})}% (z buforem)`;
+  $('ogr').textContent=maxR<=0?'Po kosztach życia i obecnych ratach nie zostaje nic na nową ratę.':
+    (wolne<limDsti?'Ogranicza Cię budżet: dochód minus koszty życia, opłaty i obecne raty.':`Ogranicza Cię limit udziału rat w dochodzie (${Math.round(dsti*100)}%).`);
+  // porady
+  const T=[];
+  if(odp.opoz&&odp.opoz.k!=='nie')T.push('Spłacaj wszystko w terminie. Terminowość to najważniejszy czynnik, a każdy kolejny miesiąc bez opóźnień poprawia ocenę.');
+  if(odp.wyk&&['w60','w90','w100'].includes(odp.wyk.k))T.push('Zmniejsz wykorzystanie limitów na kartach i w koncie poniżej 30%. Nieużywaną kartę rozważ zamknąć: bank liczy limit jako zobowiązanie (u nas 3% limitu miesięcznie).');
+  if(odp.zap&&['z5','z6'].includes(odp.zap.k))T.push('Wstrzymaj się z kolejnymi wnioskami przez kilka miesięcy. Wiele zapytań w krótkim czasie wygląda na pilną potrzebę pieniędzy.');
+  if(odp.chw&&odp.chw.k!=='nie')T.push('Unikaj chwilówek. Dla banku to sygnał problemów z płynnością, a ich koszt jest bardzo wysoki.');
+  if(odp.akt&&odp.akt.k==='a5')T.push('Dużo zobowiązań naraz obniża ocenę i zdolność. Rozważ konsolidację: <a href="../kredyty-konsolidacyjne/">ranking kredytów konsolidacyjnych</a>.');
+  if(odp.dlug&&odp.dlug.k==='brak')T.push('Brak historii kredytowej nie jest zły, ale bank wie o Tobie mniej. Mały zakup na raty lub karta spłacana w terminie budują historię.');
+  if(maxR<=0)T.push('Na razie nie stać Cię na nową ratę. Zwiększ dochód, zmniejsz stałe koszty albo spłać część obecnych zobowiązań.');
+  if(full&&s>=80&&maxR>0)T.push(`Twój profil wygląda dobrze. Porównaj oferty: <a href="../${hip?'kredyty-hipoteczne':'kredyty-gotowkowe'}/">ranking ${hip?'kredytów hipotecznych':'kredytów gotówkowych'}</a>.`);
+  $('rad').innerHTML=T.length?T.map(x=>`<li>${x}</li>`).join(''):'<li>Odpowiedz na pytania, a podpowiemy, co poprawić.</li>';
+}
+function ustawTyp(){const h=$('typ').value==='hip';$('proc').value=h?P.proc_hip:P.proc_got;$('buf').value=h?2.5:0;$('lata').value=h?25:5;licz();}
+document.addEventListener('input',licz);document.addEventListener('change',e=>{if(e.target.id==='typ')ustawTyp();else licz();});
+ustawTyp();
+</script>
+</body>
+</html>

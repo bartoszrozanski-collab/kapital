@@ -32,3 +32,7 @@ Ręczne uruchomienie: zakładka *Actions* → *Aktualizacja ofert banków* → *
 - `index.html` – strona (dane ofert są w bloku `<script id="dane-ofert">`)
 - `aktualizacja/` – skrypty aktualizacji
 - `logo/` – logo, ikony, obrazek do udostępniania, opis kolorów (`CZYTAJ-MNIE.txt`)
+
+## Licencja
+
+Wszelkie prawa zastrzeżone, szczegóły w pliku [LICENSE](LICENSE). Kod można przeglądać, ale nie wolno go kopiować ani używać bez zgody właściciela.

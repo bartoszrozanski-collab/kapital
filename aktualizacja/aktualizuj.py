@@ -20,11 +20,10 @@ def dane(page):
 
 
 def py(*args):
-    r = subprocess.run([sys.executable, *args], capture_output=True, text=True)
-    print(r.stdout[-4000:], r.stderr[-2000:], sep='')
+    """Uruchamia skrypt; jego komunikaty widać na żywo w dzienniku GitHub Actions."""
+    r = subprocess.run([sys.executable, '-u', *args])
     if r.returncode:
-        raise SystemExit(f'Błąd: {args[0]}')
-    return r.stdout
+        raise SystemExit(f'Błąd: {os.path.basename(args[0])} zakończył się kodem {r.returncode}')
 
 
 def najlepsze(d):
@@ -49,6 +48,7 @@ def main():
     przed = dane(page)
 
     r = subprocess.run([sys.executable, os.path.join(TU, 'sprawdz_zmiany.py'), page], capture_output=True, text=True)
+    print('Sprawdzono strony banków.', flush=True)
     if r.returncode:
         print(r.stderr); raise SystemExit('Błąd: sprawdz_zmiany.py')
     spr = json.loads(r.stdout)
@@ -56,7 +56,7 @@ def main():
     banki = wszystkie if (pelna or spr.get('pierwszy_raz')) else spr['zmienione']
     if os.environ.get('BANKI'):  # ręczny wybór banków, np. BANKI="PKO BP,Pekao"
         banki = [b.strip() for b in os.environ['BANKI'].split(',') if b.strip()]
-    print('Pełna aktualizacja' if pelna else 'Aktualizacja zmian', '| banki do pobrania:', banki)
+    print('Pełna aktualizacja' if pelna else 'Aktualizacja zmian', '| banki do pobrania:', banki, flush=True)
 
     uwagi = []
     if banki:
@@ -71,17 +71,23 @@ def main():
     py(os.path.join(TU, 'sprawdz_zmiany.py'), page, '--zapisz', data)
 
     po = dane(page)
-    zmiany = []
-    stare = {(o['bank'], o.get('nazwa'), o.get('okres_mies')): o for k in KINDS for o in przed['oferty'].get(k, [])}
+    # zmiany tylko z tego uruchomienia: porównanie danych przed i po, dla pobranych banków
+    klucz = lambda o: (o['bank'], o.get('nazwa'), o.get('okres_mies'))
+    pole = {'lokaty': 'proc', 'hipoteczne': 'rrso', 'gotowkowe': 'rrso'}
+    nazwa_pola = {'proc': 'oprocentowanie', 'rrso': 'RRSO'}
+    zmiany, znikniete = [], []
     for k in KINDS:
-        for o in po['oferty'].get(k, []):
-            if o.get('zmiana'):
-                pole = 'oprocentowanie' if k == 'lokaty' else 'RRSO'
-                zmiany.append(f"- {o['bank']}, {o.get('nazwa')}: {pole} {'+' if o['zmiana'] > 0 else ''}{o['zmiana']} pp")
-            elif o.get('nowa'):
-                zmiany.append(f"- nowa: {o['bank']}, {o.get('nazwa')} ({o.get('proc') if k == 'lokaty' else o.get('rrso')} %)")
-    znikniete = [f"- zniknęła: {b}, {n}" for (b, n, _) in stare if b in banki and
-                 (b, n, _) not in {(o['bank'], o.get('nazwa'), o.get('okres_mies')) for k in KINDS for o in po['oferty'].get(k, [])}]
+        f = pole[k]
+        stare = {klucz(o): o for o in przed['oferty'].get(k, []) if o['bank'] in banki}
+        nowe = {klucz(o): o for o in po['oferty'].get(k, []) if o['bank'] in banki}
+        for kl, o in nowe.items():
+            p = stare.get(kl)
+            if p is None:
+                zmiany.append(f"- nowa: {o['bank']}, {o.get('nazwa')} ({o.get(f)} %)")
+            elif o.get(f) is not None and p.get(f) is not None and o[f] != p[f]:
+                r = round(o[f] - p[f], 2)
+                zmiany.append(f"- {o['bank']}, {o.get('nazwa')}: {nazwa_pola[f]} {p[f]} → {o[f]} % ({'+' if r > 0 else ''}{r} pp)")
+        znikniete += [f"- zniknęła: {kl[0]}, {kl[1]}" for kl in stare if kl not in nowe]
     md = [f'## Aktualizacja ofert z {data}', '',
           f"**Tryb:** {'ręczny wybór banków' if os.environ.get('BANKI') else 'pełna (wszystkie banki)' if pelna else 'tylko banki ze zmianami'}",
           f"**Sprawdzono strony:** {len(spr['zmienione']) + len(spr['bez_zmian'])} banków. **Pobrano na nowo:** {', '.join(banki) or 'żaden'}.",

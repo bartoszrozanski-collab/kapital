@@ -8,7 +8,7 @@ Model wywoływany jest przez interfejs zgodny z OpenAI (działa m.in. z Google G
 Zmienne środowiskowe:
   LLM_API_KEY   klucz API (w GitHub: sekret repozytorium)                          [wymagany]
   LLM_BASE_URL  adres API, domyślnie Google Gemini (interfejs zgodny z OpenAI)
-  LLM_MODEL     nazwa modelu, domyślnie gemini-2.5-flash
+  LLM_MODEL     nazwa modelu, domyślnie gemini-3.8-flash
   LLM_PAUSE     przerwa między zapytaniami w sekundach (darmowe limity), domyślnie 6
   LLM_MOCK=1    tryb testowy bez modelu: zwraca poprzednie dane (do sprawdzania kontroli liczb)
 
@@ -16,19 +16,23 @@ Zabezpieczenie przed zmyślaniem: każda liczba zwrócona przez model musi dosł
 w tekście pobranej strony. Oferta bez potwierdzonego oprocentowania (lokaty) albo RRSO (kredyty)
 jest odrzucana; niepotwierdzone pola dodatkowe są zerowane (null).
 """
-import html as htmlmod, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
+import functools, html as htmlmod, json, os, re, subprocess, sys, tempfile, time, urllib.request, urllib.error
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scal_oferty import robots_ok  # noqa: E402
+
+print = functools.partial(print, flush=True)  # postęp widoczny na żywo w GitHub Actions
 
 MARK = '<script id="dane-ofert" type="application/json">'
 KINDS = ['lokaty', 'hipoteczne', 'gotowkowe']
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36'
 BASE = os.environ.get('LLM_BASE_URL') or 'https://generativelanguage.googleapis.com/v1beta/openai/'
-MODEL = os.environ.get('LLM_MODEL') or 'gemini-2.5-flash'
+MODEL = os.environ.get('LLM_MODEL') or 'gemini-3.8-flash'
 PAUSE = float(os.environ.get('LLM_PAUSE') or 6)
 MOCK = os.environ.get('LLM_MOCK') == '1'
 MAXCH = 60000
+BUDZET = float(os.environ.get('LLM_BUDZET_MIN') or 28) * 60  # po tylu minutach kończy i zapisuje to, co ma
+START = time.time()
 
 POLA = {
     'lokaty': ['bank', 'nazwa', 'proc', 'okres_mies', 'min', 'max', 'warunki', 'kapitalizacja', 'url'],
@@ -99,30 +103,44 @@ def jest_w_tekscie(v, tekst):
     return False
 
 
+class BladModelu(Exception):
+    """Trwały błąd interfejsu modelu (zły klucz, zła nazwa modelu): nie ma sensu ponawiać."""
+
+
 def zapytaj_model(prompt):
     if MOCK:
         return None
     key = os.environ.get('LLM_API_KEY')
     if not key:
-        raise SystemExit('Brak LLM_API_KEY.')
+        raise BladModelu('Brak sekretu LLM_API_KEY. Dodaj go w Ustawienia -> Sekrety i zmienne -> Actions.')
     body = json.dumps({'model': MODEL, 'temperature': 0, 'response_format': {'type': 'json_object'},
                        'messages': [{'role': 'system', 'content': 'Jesteś dokładnym ekstraktorem danych. Odpowiadasz wyłącznie poprawnym JSON.'},
                                     {'role': 'user', 'content': prompt}]}).encode()
-    for proba in range(5):
+    for proba in range(4):
         req = urllib.request.Request(BASE.rstrip('/') + '/chat/completions', data=body,
                                      headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=90) as r:
                 odp = json.load(r)
-            tresc = odp['choices'][0]['message']['content']
+            tresc = odp['choices'][0]['message']['content'] or ''
             m = re.search(r'\{.*\}', tresc, re.S)
             return json.loads(m.group(0)) if m else None
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 502, 503):  # limit darmowego planu albo chwilowy błąd: odczekaj
-                time.sleep(20 * (proba + 1)); continue
-            print('  błąd API', e.code, e.read()[:300]); return None
+            info = e.read()[:400].decode('utf-8', 'replace')
+            if e.code == 429 and re.search(r'per ?day|PerDay|daily', info, re.I):
+                raise BladModelu('Wyczerpany dzienny darmowy limit zapytań modelu. Spróbuj jutro albo zmień model (zmienna LLM_MODEL).')
+            if e.code in (429, 500, 502, 503, 504):  # limit darmowego planu albo chwilowy błąd: odczekaj
+                czekaj = 15 * (proba + 1)
+                print(f'    API {e.code}, czekam {czekaj} s (próba {proba + 1}/4)')
+                time.sleep(czekaj); continue
+            if e.code in (401, 403, 404) or (e.code == 400 and 'api key' in info.lower().replace('_', ' ')):
+                raise BladModelu(f'API odrzuciło zapytanie (kod {e.code}, model {MODEL}): {info}')
+            print('    błąd API', e.code, info); return None
+        except (json.JSONDecodeError, KeyError, IndexError, TypeError) as e:
+            print('    model zwrócił niepoprawny JSON:', e); return None
         except Exception as e:  # noqa: BLE001
-            print('  błąd zapytania:', e); time.sleep(10)
+            print('    błąd połączenia:', e); time.sleep(10)
+    print('    pominięto stronę: limit zapytań nie minął')
     return None
 
 
@@ -171,32 +189,46 @@ def main():
     page, out, banki = sys.argv[1], sys.argv[2], [b.strip() for b in sys.argv[3].split(',') if b.strip()]
     d = wczytaj(page)
     wynik = {k: [] for k in KINDS}; wynik['zrodla'] = {}; wynik['uwagi'] = []
-    for bank in banki:
+    for nr_b, bank in enumerate(banki, 1):
         urls = sorted({o['url'] for k in KINDS for o in d['oferty'].get(k, []) if o.get('bank') == bank and o.get('url')}
                       | {u for u in (d.get('zrodla') or {}).get(bank, []) if isinstance(u, str) and u.startswith('http')})
-        print(f'== {bank}: {len(urls)} stron')
-        znalezione, odrzucone = 0, []
-        for url in urls:
+        print(f'== [{nr_b}/{len(banki)}] {bank}: {len(urls)} stron')
+        znalezione, odrzucone, niepelny = 0, [], False
+        start_banku = {k: len(wynik[k]) for k in KINDS}
+        for nr_u, url in enumerate(urls, 1):
+            if time.time() - START > BUDZET:
+                wynik['uwagi'].append(f'{bank}: pominięto {url} (koniec czasu na to uruchomienie)')
+                print('    koniec czasu, pomijam'); niepelny = True; continue
+            print(f'  {bank} {nr_u}/{len(urls)}: {url}')
             if not robots_ok(url):
-                print('  pominięto (robots.txt):', url); continue
+                print('    pominięto (robots.txt)'); continue
             tekst = tekst_strony(url)
             if not tekst:
-                wynik['uwagi'].append(f'{bank}: nie udało się pobrać {url}'); print('  brak odpowiedzi:', url); continue
+                wynik['uwagi'].append(f'{bank}: nie udało się pobrać {url}'); print('    strona nie odpowiada'); niepelny = True; continue
             poprz = {k: [o for o in d['oferty'].get(k, []) if o.get('bank') == bank and o.get('url') == url] for k in KINDS}
             if MOCK:
                 odp = {k: [{f: o.get(f) for f in POLA[k] if f not in ('bank', 'url')} for o in poprz[k]] for k in KINDS}
             else:
                 odp = zapytaj_model(prompt_dla(bank, url, tekst, poprz)); time.sleep(PAUSE)
             if not isinstance(odp, dict):
-                wynik['uwagi'].append(f'{bank}: model nie zwrócił danych dla {url}'); continue
+                wynik['uwagi'].append(f'{bank}: model nie zwrócił danych dla {url}'); niepelny = True; continue
+            przed_s, odrz_s = znalezione, len(odrzucone)
             for k in KINDS:
                 for o in odp.get(k) or []:
                     if isinstance(o, dict):
                         ok = kontrola(k, o, tekst, odrzucone, bank, url)
                         if ok:
                             wynik[k].append(ok); znalezione += 1
+            print(f'    przyjęto {znalezione - przed_s}, odrzucono {len(odrzucone) - odrz_s}')
             wynik['zrodla'].setdefault(bank, []).append(url)
         wynik['uwagi'] += odrzucone
+        if niepelny:  # część stron nie przeszła: bank zostaje bez zmian, żeby nie zgubić jego ofert
+            for k in KINDS:
+                del wynik[k][start_banku[k]:]
+            wynik['zrodla'].pop(bank, None)
+            wynik['uwagi'].append(f'{bank}: nie wszystkie strony udało się odczytać, oferty banku zostają bez zmian')
+            print(f'  {bank}: niepełne dane, bank pominięty w tej aktualizacji')
+            continue
         print(f'  ofert przyjętych: {znalezione}, odrzuconych: {len(odrzucone)}')
     # usuń duplikaty (ta sama oferta z kilku stron)
     for k in KINDS:
@@ -211,4 +243,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BladModelu as e:
+        print('\nSTOP:', e, flush=True)
+        sys.exit(2)

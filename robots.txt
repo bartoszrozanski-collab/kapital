@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bartoszrozanski-collab.github.io/kapital/sitemap.xml

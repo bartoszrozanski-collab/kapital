@@ -1,0 +1,352 @@
+#!/usr/bin/env python3
+"""Tworzy podstrony z rankingami (lokaty, kredyty gotówkowe, hipoteki), sitemap.xml i robots.txt
+na podstawie danych ofert zapisanych w index.html.
+
+Użycie:  python3 aktualizacja/rankingi.py index.html
+Adres strony: z pliku CNAME (własna domena w GitHub Pages), zmiennej SITE_URL albo domyślnie adres GitHub Pages.
+Strony powstają obok index.html: najlepsze-lokaty/, kredyty-gotowkowe/, kredyty-hipoteczne/.
+Wszystkie liczby pochodzą z danych ofert; nic nie jest dopisywane z pamięci.
+"""
+import datetime, html, json, math, os, re, sys, zoneinfo
+
+MARK = '<script id="dane-ofert" type="application/json">'
+SITE = (os.environ.get('SITE_URL') or 'https://bartoszrozanski-collab.github.io/kapital/').rstrip('/') + '/'
+MIES = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień',
+        'październik', 'listopad', 'grudzień']
+MIES_W = ['styczniu', 'lutym', 'marcu', 'kwietniu', 'maju', 'czerwcu', 'lipcu', 'sierpniu', 'wrześniu',
+          'październiku', 'listopadzie', 'grudniu']
+KWOTA_LOK = 10000
+e = lambda s: html.escape(str(s if s is not None else ''), quote=True)
+
+
+# ---------- liczby po polsku ----------
+def r2(x):
+    return math.floor(x * 100 + 0.5 + 1e-9) / 100
+
+
+def pct(v):
+    return f'{v:.2f}'.replace('.', ',') + '%'
+
+
+def zl(v, grosze=False):
+    if v is None:
+        return '—'
+    s = f'{v:,.2f}' if grosze else f'{round(v):,}'
+    return s.replace(',', ' ').replace('.', ',') + ' zł'
+
+
+def okres(m):
+    if not m:
+        return ''
+    m = round(m)
+    if m % 12 == 0 and m >= 12:
+        l = m // 12
+        return f'{l} {"rok" if l == 1 else "lata" if 2 <= l % 10 <= 4 and not 12 <= l % 100 <= 14 else "lat"}'
+    return f'{m} mies.'
+
+
+def data_pl(iso):
+    try:
+        return datetime.date.fromisoformat(iso).strftime('%d.%m.%Y')
+    except (TypeError, ValueError):
+        return ''
+
+
+# ---------- obliczenia (te same zasady co w kalkulatorze na stronie) ----------
+def cap_from(txt):
+    t = (txt or '').lower()
+    return 12 if 'mies' in t else 4 if 'kwart' in t else 1 if 'rocz' in t else 0
+
+
+def zysk_lokaty(o, K=KWOTA_LOK):
+    if o.get('proc') is None or not o.get('okres_mies'):
+        return None
+    if o.get('min') and K < o['min']:
+        return None
+    kk = min(K, o['max']) if o.get('max') else K
+    r, mies, m = o['proc'] / 100, max(1, round(o['okres_mies'])), cap_from(o.get('kapitalizacja'))
+    belka = 0.25 if re.search('austriack', o.get('warunki') or '', re.I) else 0.19
+    saldo = kk
+
+    def wyplata(ods):
+        nonlocal saldo
+        ods = r2(ods); saldo = r2(saldo + ods - r2(ods * belka))
+    if m == 0:
+        wyplata(kk * r * mies / 12)
+    else:
+        step = 12 / m; full = math.floor(mies / step)
+        for _ in range(full):
+            wyplata(saldo * r / m)
+        rest = mies - full * step
+        if rest > 0:
+            wyplata(saldo * r * rest / 12)
+    return r2(saldo - kk)
+
+
+def rata(o):
+    if None in (o.get('kwota'), o.get('okres_mies'), o.get('proc')):
+        return None
+    K = o['kwota'] * (1 + (o.get('prowizja') or 0) / 100); i = o['proc'] / 1200; n = o['okres_mies']
+    return r2(K / n if i == 0 else K * i / (1 - (1 + i) ** -n))
+
+
+# ---------- wygląd ----------
+ZNAK = ('<svg class="kmark" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-2 0)">'
+        '<rect x="20" y="12" width="14" height="76" rx="2" fill="currentColor"/>'
+        '<path d="M37 39 V30 H46 V21 H55 V12 H84 L37 59 Z" fill="var(--mint)"/>'
+        '<path d="M37 59 L46 50 L84 88 H55 V79 H46 V70 H37 Z" fill="var(--gold)"/></g></svg>')
+
+CSS = """
+:root{--bg:#eef2f8;--surface:#fff;--fg:#0f1b3d;--muted:#4a5675;--line:#d9e0ec;--accent:#12235a;--soft:#e3e9f5;
+--hero:#12235a;--mint:#3ee0b0;--gold:#f2b705;--good:#0f9d6b;--warn:#b45309;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1226;--surface:#131d3a;--fg:#e7ecf7;--muted:#9aa6c4;
+--line:#26335a;--accent:#8fb4ff;--soft:#1c2b55;--hero:#0a1430;--good:#3ee0b0;--warn:#f5a524;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1226;--surface:#131d3a;--fg:#e7ecf7;--muted:#9aa6c4;--line:#26335a;--accent:#8fb4ff;
+--soft:#1c2b55;--hero:#0a1430;--good:#3ee0b0;--warn:#f5a524;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Manrope,system-ui,sans-serif}
+a{color:var(--accent)}
+.top{background:var(--hero);color:#fff}
+.top .in{max-width:980px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.wm{color:#fff;text-decoration:none;font-size:26px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center}
+.kmark{width:1.46em;height:1.46em;margin-right:.18em;overflow:visible}
+.wm b{font-family:Unbounded,Manrope,sans-serif;font-weight:700;text-transform:uppercase;font-size:.76em;letter-spacing:.02em}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+.top nav a{color:#c7d0ea;text-decoration:none}.top nav a:hover,.top nav a[aria-current]{color:#fff;text-decoration:underline}
+main{max-width:980px;margin:0 auto;padding:22px 16px 48px}
+.crumb{font-size:14px;color:var(--muted)}.crumb a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:8px 0 10px}
+h2{font-size:22px;margin:34px 0 12px}
+.lead{font-size:17px;color:var(--muted);max-width:70ch;margin:0 0 6px}
+.stamp{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 12px;font-size:14px;margin:8px 0 4px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.top3 .box{margin:0}
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;
+grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
+.nr{font:700 15px "JetBrains Mono",monospace;color:var(--muted);padding-top:3px}
+.bank{font-weight:800}.name{color:var(--muted);font-size:15px}
+.big{font:700 24px "JetBrains Mono",monospace;color:var(--good);text-align:right;white-space:nowrap}
+.big small{display:block;font:600 12px Manrope,sans-serif;color:var(--muted)}
+.meta{grid-column:2/4;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;column-gap:6px}
+.meta span+span:before{content:"· ";margin-right:0}
+.cond{grid-column:2/4;font-size:14px;margin:2px 0 0}
+.warn{color:var(--warn)}
+.links{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:4px}
+@media (max-width:560px){.card{grid-template-columns:auto 1fr}.big{grid-column:2;text-align:left}
+.meta,.cond,.links{grid-column:1/3}}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+.note{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:14px;color:var(--muted)}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}
+"""
+
+STRONY = [('najlepsze-lokaty', 'Lokaty'), ('kredyty-gotowkowe', 'Kredyty gotówkowe'), ('kredyty-hipoteczne', 'Kredyty hipoteczne')]
+
+
+def szablon(slug, title, desc, h1, lead, stan, tresc, faq, d):
+    url = SITE + slug + '/'
+    cur = ' aria-current="page"'
+    nav = ''.join(f'<a href="../{s}/"{cur if s == slug else ""}>{n}</a>' for s, n in STRONY)
+    ld = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Kapitał', 'item': SITE},
+        {'@type': 'ListItem', 'position': 2, 'name': h1, 'item': url}]}]
+    if faq:
+        ld.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub('<[^>]+>', '', a)}}
+            for q, a in faq]})
+    faq_html = ''.join(f'<details><summary>{e(q)}</summary><p>{a}</p></details>' for q, a in faq)
+    brak = ', '.join(b['bank'] for b in d.get('brak_danych') or [])
+    return f"""<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(url)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{e(url)}">
+<meta property="og:image" content="{e(SITE)}logo/kapital-udostepnianie-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo/kapital-ikona-180px.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@700&family=Unbounded:wght@700&display=swap">
+<style>{CSS}</style>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header class="top"><div class="in">
+<a class="wm" href="../" aria-label="kapitał – strona główna">{ZNAK}<b>kapitał</b></a>
+<nav aria-label="Rankingi"><a href="../">Kalkulatory</a>{nav}</nav>
+</div></header>
+<main>
+<div class="crumb"><a href="../">Kapitał</a> › {e(h1)}</div>
+<h1>{e(h1)}</h1>
+<p class="lead">{lead}</p>
+<span class="stamp">Dane ze stron banków z dnia {e(stan)} · ranking odświeżany co tydzień</span>
+{tresc}
+<h2>Najczęstsze pytania</h2>
+{faq_html}
+<footer>
+<nav><a href="../">Kalkulatory kredytów i lokat</a>{nav}</nav>
+<p>Dane pochodzą z oficjalnych stron 17 banków i są sprawdzane automatycznie co tydzień. Ranking nie jest poradą ani rekomendacją:
+przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci.{(' Bez danych: ' + e(brak) + '.') if brak else ''}</p>
+</footer>
+</main>
+</body>
+</html>
+"""
+
+
+def karta_lokaty(i, o):
+    z = zysk_lokaty(o)
+    meta = [f'<span>{okres(o.get("okres_mies"))}</span>' if o.get('okres_mies') else '',
+            f'<span>zysk na rękę z {zl(KWOTA_LOK)}: <b>{zl(z, True)}</b></span>' if z is not None else
+            (f'<span>minimalna kwota {zl(o["min"])}</span>' if o.get('min') else ''),
+            f'<span>kwota do {zl(o["max"])}</span>' if o.get('max') else '',
+            f'<span>promocja do {data_pl(o["koniec"])}</span>' if o.get('koniec') else '']
+    return karta(i, o, pct(o['proc']), 'oprocentowanie', meta, '../#lokata')
+
+
+def karta_kredytu(i, o, hip=False):
+    rt = rata(o)
+    meta = [f'<span>oprocentowanie {pct(o["proc"])}</span>' if o.get('proc') is not None else '',
+            f'<span>prowizja {pct(o["prowizja"])}</span>' if o.get('prowizja') is not None else '',
+            f'<span>marża {pct(o["marza"])}</span>' if hip and o.get('marza') is not None else '',
+            f'<span>przykład: {zl(o["kwota"])} na {okres(o.get("okres_mies"))}</span>' if o.get('kwota') else '',
+            f'<span>rata ok. {zl(rt, True)}</span>' if rt and not hip else '',
+            f'<span>do zapłaty {zl(o["do_zaplaty"], True)}</span>' if o.get('do_zaplaty') else '',
+            f'<span>promocja do {data_pl(o["koniec"])}</span>' if o.get('koniec') else '']
+    if hip and o.get('rodzaj'):
+        meta.insert(0, f'<span>{e(o["rodzaj"][:90])}</span>')
+    return karta(i, o, pct(o['rrso']), 'RRSO', meta, '../#kredyt')
+
+
+def karta(i, o, wartosc, podpis, meta, kalk):
+    war = (o.get('warunki') or '').strip()
+    if len(war) > 260:
+        war = war[:257].rsplit(' ', 1)[0] + '…'
+    ostr = f'<p class="cond warn">{e(o["ostrzezenie"])}</p>' if o.get('ostrzezenie') else ''
+    zr = f'<a href="{e(o["url"])}" rel="nofollow noopener" target="_blank">Strona banku ↗</a>' if o.get('url') else ''
+    return f"""<li class="card"><span class="nr">{i}.</span>
+<div><div class="bank">{e(o['bank'])}</div><div class="name">{e(o.get('nazwa'))}</div></div>
+<div class="big">{wartosc}<small>{podpis}</small></div>
+<div class="meta">{''.join(m for m in meta if m)}</div>
+{f'<p class="cond">Warunki: {e(war)}</p>' if war else ''}{ostr}
+<div class="links">{zr}<a href="{kalk}">Przelicz w kalkulatorze</a></div></li>"""
+
+
+def lista(oferty, f):
+    return '<ol class="list">' + ''.join(f(i, o) for i, o in enumerate(oferty, 1)) + '</ol>'
+
+
+def main():
+    global SITE
+    page = sys.argv[1]
+    root = os.path.dirname(os.path.abspath(page))
+    cname = os.path.join(root, 'CNAME')  # plik tworzony przez GitHub Pages po podpięciu własnej domeny
+    if not os.environ.get('SITE_URL') and os.path.exists(cname):
+        dom = open(cname, encoding='utf-8').read().strip().split()[0]
+        if dom:
+            SITE = f'https://{dom}/'
+    h = open(page, encoding='utf-8').read()
+    a = h.index(MARK) + len(MARK)
+    d = json.loads(h[a:h.index('</script>', a)].replace('<\\/', '</'))
+    stan = d['stan']
+    ds = datetime.datetime.strptime(stan, '%d.%m.%Y').date()
+    dzis = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Warsaw')).date().isoformat()
+    mies, mies_w = f'{MIES[ds.month - 1]} {ds.year}', f'{MIES_W[ds.month - 1]} {ds.year}'
+    akt = lambda o: not (o.get('koniec') and o['koniec'] < dzis)
+    of = d['oferty']
+
+    # ---------- lokaty ----------
+    lok = [o for o in of['lokaty'] if akt(o) and o.get('proc') is not None and not re.search('fundusz', o.get('nazwa') or '', re.I)]
+    lok.sort(key=lambda o: (-o['proc'], bool(o.get('spec')), o['bank']))
+    best = lok[0]
+    banki_lok = len({o['bank'] for o in lok})
+    grupy = [('do 3 miesięcy', 1, 3), ('od 4 do 6 miesięcy', 4, 6), ('od 7 do 12 miesięcy', 7, 12), ('powyżej roku', 13, 999)]
+    t = [f'<div class="top3">' + ''.join(
+        f'<div class="box"><div class="note">{e(n)}</div>' + (lambda L: f'<div class="bank">{e(L[0]["bank"])}</div>'
+        f'<div class="big" style="text-align:left">{pct(L[0]["proc"])}</div><div class="note">{e(L[0].get("nazwa"))}</div>'
+        if L else '<div class="note">brak ofert</div>')([o for o in lok if a_ <= (o.get('okres_mies') or 0) <= b_]) + '</div>'
+        for n, a_, b_ in grupy) + '</div>']
+    t.append(f'<h2>Ranking lokat – {e(mies)} (top 15)</h2>')
+    t.append(lista(lok[:15], karta_lokaty))
+    for n, a_, b_ in grupy:
+        L = [o for o in lok if a_ <= (o.get('okres_mies') or 0) <= b_][:5]
+        if L:
+            t.append(f'<h2>Najlepsze lokaty {e(n)}</h2>' + lista(L, karta_lokaty))
+    bez = [o for o in lok if not o.get('spec')][:5]
+    if bez:
+        t.append('<h2>Bez specjalnych warunków</h2><p class="note">Lokaty dostępne bez nowych środków, zakładania konta czy innych dodatkowych wymagań banku.</p>'
+                 + lista(bez, karta_lokaty))
+    t.append(f'<p class="note">Zysk na rękę liczymy dla {zl(KWOTA_LOK)} (albo maksymalnej kwoty lokaty, jeśli jest niższa), po podatku Belki 19% '
+             '(25%, gdy bank podaje podatek austriacki), z kapitalizacją podaną przez bank. Zakończone promocje i lokaty z funduszem inwestycyjnym pomijamy.</p>')
+    l12 = sorted([o for o in lok if 11 <= (o.get('okres_mies') or 0) <= 13], key=lambda o: -o['proc'])
+    faq = [(f'Która lokata ma najwyższe oprocentowanie w {mies_w}?',
+            f'Według danych ze stron banków z {stan} najwyżej oprocentowana jest {e(best.get("nazwa"))} w {e(best["bank"])}: '
+            f'{pct(best["proc"])} na {okres(best.get("okres_mies"))}.' + (f' Warunki: {e(best.get("warunki"))}' if best.get('spec') else ''))]
+    if l12:
+        z = zysk_lokaty(l12[0])
+        faq.append(('Ile można zarobić na lokacie rocznej?',
+                    f'Najlepsza lokata na około rok to {e(l12[0].get("nazwa"))} w {e(l12[0]["bank"])} ({pct(l12[0]["proc"])}).'
+                    + (f' Z {zl(KWOTA_LOK)} zostaje po podatku Belki ok. {zl(z, True)} zysku.' if z is not None else '')))
+    faq += [('Czy od zysku z lokaty płaci się podatek?',
+             'Tak. Bank sam pobiera podatek od zysków kapitałowych (podatek Belki) w wysokości 19% odsetek. '
+             'Przy części lokat Raiffeisen Digital Bank (oddziału banku austriackiego) bank podaje podatek austriacki 25%, chyba że złożysz zaświadczenie o rezydencji podatkowej.'),
+            ('Skąd pochodzą dane?', f'Z oficjalnych stron {banki_lok} banków. Automat sprawdza je co tydzień; ostatnio {stan}. '
+             'Każda liczba musi dosłownie występować na stronie banku, inaczej oferta nie trafia do rankingu.')]
+    desc = (f'Najlepsze lokaty – {mies}: ranking {len(lok)} ofert z {banki_lok} banków. Najwyżej {pct(best["proc"])} '
+            f'({best["bank"]}). Zysk na rękę po podatku Belki, warunki i daty końca promocji.')
+    strony = {'najlepsze-lokaty': szablon('najlepsze-lokaty', f'Najlepsze lokaty – {mies} | ranking | kapitał', desc,
+                                          f'Najlepsze lokaty – {mies}',
+                                          f'Ranking {len(lok)} aktualnych lokat z {banki_lok} banków, uporządkowany według oprocentowania. '
+                                          f'Przy każdej lokacie: zysk na rękę po podatku, warunki i koniec promocji.', stan, '\n'.join(t), faq, d)}
+
+    # ---------- kredyty ----------
+    for slug, kind, hip, nazwa, nazwa_d in (('kredyty-gotowkowe', 'gotowkowe', False, 'Najtańsze kredyty gotówkowe', 'kredyt gotówkowy'),
+                                           ('kredyty-hipoteczne', 'hipoteczne', True, 'Najtańsze kredyty hipoteczne', 'kredyt hipoteczny')):
+        L = [o for o in of[kind] if akt(o) and o.get('rrso') is not None]
+        L.sort(key=lambda o: (o['rrso'], o['bank']))
+        if not L:
+            continue
+        nb = len({o['bank'] for o in L}); b0 = L[0]
+        t = [f'<h2>Ranking według RRSO – {e(mies)}</h2>', lista(L[:20], lambda i, o: karta_kredytu(i, o, hip))]
+        t.append('<p class="note">RRSO (rzeczywista roczna stopa oprocentowania) obejmuje odsetki, prowizję, ubezpieczenia i inne opłaty, '
+                 'dlatego najlepiej nadaje się do porównań. Banki podają jednak przykłady dla różnych kwot i okresów, więc traktuj ranking orientacyjnie '
+                 'i przelicz swój wariant w kalkulatorze.' + (' Przy hipotekach RRSO mocno zależy od ubezpieczeń, wkładu własnego i daty przykładu.' if hip else '') + '</p>')
+        faq = [(f'Który {nazwa_d} ma najniższe RRSO w {mies_w}?',
+                f'Według danych ze stron banków z {stan} najniższe RRSO ma {e(b0.get("nazwa"))} w {e(b0["bank"])}: {pct(b0["rrso"])}'
+                + (f' (przykład: {zl(b0["kwota"])} na {okres(b0.get("okres_mies"))}).' if b0.get('kwota') else '.')),
+               ('Co to jest RRSO?', 'Rzeczywista roczna stopa oprocentowania: całkowity koszt kredytu (odsetki, prowizje, ubezpieczenia, opłaty) '
+                'wyrażony jako procent w skali roku. Banki muszą ją podawać, więc pozwala porównać oferty lepiej niż samo oprocentowanie.'),
+               ('Skąd pochodzą dane?', f'Z oficjalnych stron {nb} banków, z przykładów reprezentatywnych. Automat sprawdza je co tydzień; ostatnio {stan}.')]
+        if hip:
+            faq.insert(1, ('Stałe czy zmienne oprocentowanie?', 'Stałe chroni ratę przed wzrostem stóp przez kilka lat, zmienne zależy od wskaźnika '
+                           f'(np. WIBOR, POLSTR) i stopy referencyjnej NBP, która od {data_pl(d["nbp"]["stopa_ref"]["od_kiedy"])} wynosi '
+                           f'{pct(d["nbp"]["stopa_ref"]["wartosc"])}. Oba warianty możesz porównać w kalkulatorze „Stała czy zmienna”.'))
+        desc = (f'{nazwa} – {mies}: ranking {len(L)} ofert z {nb} banków według RRSO. Najniżej {pct(b0["rrso"])} ({b0["bank"]}). '
+                'Oprocentowanie, prowizja, przykład i koszt całkowity.')
+        strony[slug] = szablon(slug, f'{nazwa} – {mies} | ranking RRSO | kapitał', desc, f'{nazwa} – {mies}',
+                               f'Ranking {len(L)} aktualnych ofert z {nb} banków, od najniższego RRSO. Przy każdej ofercie: oprocentowanie, '
+                               f'prowizja, przykład z banku i całkowita kwota do zapłaty.', stan, '\n'.join(t), faq, d)
+
+    for slug, tresc in strony.items():
+        os.makedirs(os.path.join(root, slug), exist_ok=True)
+        open(os.path.join(root, slug, 'index.html'), 'w', encoding='utf-8').write(tresc)
+    lastmod = ds.isoformat()
+    sm = ''.join(f'<url><loc>{SITE}{s + "/" if s else ""}</loc><lastmod>{lastmod}</lastmod></url>' for s in [''] + list(strony))
+    open(os.path.join(root, 'sitemap.xml'), 'w', encoding='utf-8').write(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
+    open(os.path.join(root, 'robots.txt'), 'w', encoding='utf-8').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n')
+    print('rankingi:', ', '.join(f'{s}/' for s in strony), '+ sitemap.xml, robots.txt')
+
+
+if __name__ == '__main__':
+    main()

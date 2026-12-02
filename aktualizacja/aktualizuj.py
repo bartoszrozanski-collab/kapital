@@ -96,6 +96,7 @@ def main():
     if uwagi:
         md += ['### Uwagi z pobierania (m.in. odrzucone liczby)', *[f'- {u}' for u in uwagi[:60]], '']
     md += ['Sprawdź zmiany i zatwierdź (Merge), żeby trafiły na stronę.']
+    py(os.path.join(TU, 'rankingi.py'), page)  # podstrony z rankingami + sitemap.xml
     open('podsumowanie.md', 'w', encoding='utf-8').write('\n'.join(md))
     print('\n'.join(md))
 

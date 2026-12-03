@@ -9,9 +9,9 @@
 # email:  adres do kontaktu, reklamacji i spraw RODO (najlepiej osobny, nie prywatny)
 # nip, regon, krs: tylko dla firmy (zostaw puste, jeśli nie dotyczy)
 
-nazwa:
+nazwa:Bartosz Różański
 adres:
-email:
+email:kontakt@kapitalnie.eu
 nip:
 regon:
 krs:

@@ -12,7 +12,7 @@ Nazwy menu w Brevo mogą się nieco różnić od opisanych.
 ## 1. Konto i nadawca w Brevo
 1. Załóż darmowe konto na **brevo.com**.
 2. Wejdź w **Ustawienia → Nadawcy, domeny** i dodaj adres, z którego będą wychodzić alerty. Potwierdź go kodem z e-maila.
-   Najlepiej adres we własnej domenie (np. alerty@twojadomena.pl), bo wiadomości z adresów gmail.com czy wp.pl częściej trafiają do spamu.
+   Najlepiej adres we własnej domenie (np. alerty@kapitalnie.eu), bo wiadomości z adresów gmail.com czy wp.pl częściej trafiają do spamu.
 
 ## 2. Lista i pola
 1. **Kontakty → Listy → Utwórz listę**, np. „Alerty kapitał”. Zapisz jej **numer (ID)**.
@@ -29,7 +29,7 @@ Nazwy menu w Brevo mogą się nieco różnić od opisanych.
    - PROG_KONTO, z etykietą np. „Powiadom mnie o koncie oszczędnościowym od … %” (niewymagane);
    - OBLIGACJE, z etykietą np. „Powiadamiaj mnie o zmianie oprocentowania obligacji skarbowych”.
 2. Dodaj **pole zgody (checkbox, wymagane)**, np.:
-   > Chcę otrzymywać alerty e-mail o stawkach z serwisu kapitał. Mogę wypisać się w każdej chwili. Zasady przetwarzania danych: [polityka prywatności](https://bartoszrozanski-collab.github.io/kapital/polityka-prywatnosci/).
+   > Chcę otrzymywać alerty e-mail o stawkach z serwisu kapitał. Mogę wypisać się w każdej chwili. Zasady przetwarzania danych: [polityka prywatności](https://kapitalnie.eu/polityka-prywatnosci/).
 3. Ustaw zapis do listy „Alerty kapitał” i **włącz podwójne potwierdzenie (double opt-in)**.
 4. Opublikuj formularz i skopiuj **link do formularza**.
 5. (Opcjonalnie) Utwórz też **formularz wypisania** i skopiuj jego link.
@@ -47,7 +47,7 @@ Na GitHubie otwórz `alerty.txt` (ikona ołówka) i wpisz:
 ```
 formularz: https://…            (link z kroku 3)
 lista: 3                        (numer listy z kroku 2)
-nadawca: alerty@twojadomena.pl  (adres z kroku 1)
+nadawca: alerty@kapitalnie.eu  (adres z kroku 1)
 wypisanie: https://…            (opcjonalnie)
 ```
 Kliknij **Commit changes**.

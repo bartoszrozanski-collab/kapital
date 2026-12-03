@@ -16,7 +16,9 @@ import prawne  # noqa: E402
 
 API = 'https://api.brevo.com/v3'
 LIMIT_DZIENNY = 280  # darmowy plan Brevo: 300 e-maili dziennie, zostawiamy zapas
-SITE = (os.environ.get('SITE_URL') or 'https://bartoszrozanski-collab.github.io/kapital/').rstrip('/') + '/'
+_CNAME = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'CNAME')
+_DOMENA = open(_CNAME, encoding='utf-8').read().strip() if os.path.exists(_CNAME) else ''
+SITE = (os.environ.get('SITE_URL') or (f'https://{_DOMENA}/' if _DOMENA else 'https://bartoszrozanski-collab.github.io/kapital/')).rstrip('/') + '/'
 MARK = 'id="dane-ofert" type="application/json">'
 DZIS = datetime.date.today().isoformat()
 e = lambda s: html.escape(str(s if s is not None else ''), quote=True)

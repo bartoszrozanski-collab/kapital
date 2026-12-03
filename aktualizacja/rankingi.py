@@ -191,7 +191,7 @@ def stopka(b, brak=''):
     return f"""<footer>
 <div class="fcols">
 <div class="fbrand"><b>kapitał</b><p class="fnote">Niezależne porównanie lokat, kont, obligacji i kredytów. Bez prowizji od banków: stawki prosto z ich stron, sprawdzane co tydzień.</p></div>
-<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}test-zdolnosci-kredytowej/">Test zdolności kredytowej</a><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}#lokata">Lokata</a><a href="{b}#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="{b}#oferty">Oferty banków</a></nav>
+<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}#oferty">Lokata, konto czy obligacje?</a><a href="{b}#lokata">Lokata</a><a href="{b}#nadplata-czy-lokata">Nadpłacić czy oszczędzać?</a><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}test-zdolnosci-kredytowej/">Test zdolności kredytowej</a></nav>
 <nav aria-label="Rankingi"><b>Rankingi miesiąca</b>{rank}</nav>
 <nav aria-label="Informacje"><b>Informacje</b><a href="{b}poradniki/">Poradniki</a><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}nota-prawna/">Nota prawna</a><a href="{b}regulamin/">Regulamin</a><a href="{b}polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="{b}licencje/">Licencje</a></nav>
 </div>

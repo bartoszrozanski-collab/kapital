@@ -277,6 +277,9 @@ def obligacja_ze_strony(tekst):
 
 PROGRES = re.compile(r'progres|dynamiczn|rosn\w*\s+(?:co|z każdym)\s+miesi|w kolejnych miesiącach', re.I)
 SREDNIO = re.compile(r'średni\w*\s+(?:oprocentowanie\s+)?(?:wynosi\s+)?(\d+(?:,\d+)?)\s*%', re.I)
+# konta: stawka po promocji i limit kwoty promocji podane wprost w warunkach (tekst banku ma pierwszeństwo przed odczytem modelu)
+STANDARD = re.compile(r'standardow\w*(?:\s+oprocentowanie)?\s*(?:wynosi\s*)?:?\s*(\d+(?:,\d+)?)\s*%', re.I)
+LIMIT_PROMO = re.compile(r'promocy?j\w*[^.;]{0,60}?\bdo\s+(\d{1,3}(?:[\s\u00a0]\d{3})+|\d+)\s*(tys\.?\s*)?zł', re.I)
 
 
 LICZBOWE = {'proc', 'rrso', 'marza', 'prowizja', 'kwota', 'do_zaplaty', 'min', 'max', 'okres_mies', 'proc_po',
@@ -331,6 +334,19 @@ def kontrola(kind, o, tekst, odrzucone, bank, url):
         o['proc'] = liczba(sr.group(1)); o['progresywna'] = True
     if kind == 'lokaty':
         o['nazwa'] = nazwa_z_okresem(o.get('nazwa'), o.get('okres_mies'))
+    if kind == 'konta':
+        w = o.get('warunki') or ''
+        st = STANDARD.search(w)
+        if st and o.get('proc_po') is not None and abs(liczba(st.group(1)) - float(o['proc_po'])) > 0.001:
+            odrzucone.append(f'{bank}: „{o.get("nazwa")}” stawka po promocji {o["proc_po"]}% poprawiona na {st.group(1)}% (wg warunków banku)')
+            o['proc_po'] = liczba(st.group(1))
+        lp = LIMIT_PROMO.search(w)
+        if lp:
+            lim = liczba(re.sub(r'[\s\u00a0]', '', lp.group(1))) * (1000 if lp.group(2) else 1)
+            if lim and (o.get('max') is None or o['max'] > lim):
+                if o.get('max') is not None:
+                    odrzucone.append(f'{bank}: „{o.get("nazwa")}” limit promocji {o["max"]} zł poprawiony na {lim:.0f} zł (wg warunków banku)')
+                o['max'] = lim
     for f in SPRAWDZANE[kind]:
         v = o.get(f)
         if v is None:

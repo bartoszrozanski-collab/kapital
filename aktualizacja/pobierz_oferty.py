@@ -222,6 +222,16 @@ def nazwa_z_okresem(nazwa, m):
     return f'{nazwa} ({m // 12 if m % 12 == 0 and m >= 12 else m} {("rok" if m == 12 else "lata" if m in (24, 36, 48) else "lat") if m % 12 == 0 and m >= 12 else "mies."})'
 
 
+def nazwa_bez_okresu(n, bank=''):
+    """Nazwa bez okresu i waluty, ale z pozostałymi dopiskami (np. kanał, wariant), do wykrywania sprzecznych stawek."""
+    n = re.sub(r'\((?:[^)]*\d+\s*(?:mies|m-c|mc|dni|dzie|lat|rok|tyg)[^)]*)\)', ' ', (n or '').lower())
+    n = re.sub(r'\b(pln|zł|zl)\b', ' ', n)
+    n = re.sub(r'\b\d+\s*(mies\w*|m-c|mc|dni|dzie\w*|lat\w*|rok\w*|tyg\w*)\.?', ' ', n)
+    for w in (bank or '').lower().split()[:1]:  # nazwa banku w nazwie produktu (np. „Nest Konto”) nie różnicuje oferty
+        n = re.sub(r'\b' + re.escape(w) + r'\b', ' ', n)
+    return re.sub(r'[\W_]+', ' ', n).strip()
+
+
 def rdzen_nazwy(n):
     """Nazwa bez okresu w nawiasie, waluty i znaków przestankowych, do wykrywania duplikatów."""
     n = re.sub(r'\([^)]*\)', ' ', (n or '').lower())
@@ -286,6 +296,11 @@ def liczba(v):
     return float(m.group(0).replace(',', '.')) if m else None
 
 
+def wycofana(o, url):
+    return bool('produkty-wycofane' in (url or '') or re.search(r'wycofan\w* (?:z|ze) (?:oferty|sprzedaży)',
+                                                                f"{o.get('nazwa')} {o.get('warunki') or ''}", re.I))
+
+
 def kontrola(kind, o, tekst, odrzucone, bank, url):
     o = {k: o.get(k) for k in POLA[kind]}
     o['bank'] = bank; o['url'] = url
@@ -299,6 +314,8 @@ def kontrola(kind, o, tekst, odrzucone, bank, url):
             o[f] = str(o[f])
     if not (o.get('nazwa') or '').strip():
         odrzucone.append(f'{bank}: oferta bez nazwy odrzucona'); return None
+    if wycofana(o, url):
+        odrzucone.append(f'{bank}: „{o.get("nazwa")}” pominięta: produkt wycofany ze sprzedaży'); return None
     if kind in ('lokaty', 'konta'):
         try:
             if o.get('proc') is not None and float(o['proc']) < 0.1:
@@ -380,6 +397,7 @@ def main():
                 nowe_tu = {(o.get('okres_mies'), o.get(f)) for o in wynik[k] if o['bank'] == bank and o['url'] == url}
                 for o in poprz[k]:
                     if (o.get(f) is not None and (o.get('okres_mies'), o.get(f)) not in nowe_tu and jest_w_tekscie(o[f], tekst)
+                            and not wycofana(o, url)
                             and not (k == 'lokaty' and PROGRES.search(f"{o.get('nazwa') or ''} {o.get('warunki') or ''}"))):
                         do_zachowania.append((k, url, {**{x: o.get(x) for x in POLA[k]}, 'bank': bank, 'url': url}))
             print(f'    przyjęto {znalezione - przed_s}, odrzucono {len(odrzucone) - odrz_s}')
@@ -417,6 +435,8 @@ def main():
         seen, uniq = {}, []
         for o in wynik[k]:
             key = (o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies'), o.get('proc'), o.get('rrso'))
+            if k == 'konta':
+                key = (o['bank'], nazwa_bez_okresu(o.get('nazwa'), o['bank']), o.get('proc'))
             if key not in seen:
                 seen[key] = len(uniq); uniq.append(o)
             elif o.get('nazwa') in stare_nazwy and uniq[seen[key]].get('nazwa') not in stare_nazwy:
@@ -429,10 +449,10 @@ def main():
             if stara:
                 o['nazwa'] = stara
         if k == 'lokaty':
-            poprz_st = {(o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies')): o.get('proc') for o in d['oferty'].get(k, [])}
+            poprz_st = {(o['bank'], nazwa_bez_okresu(o.get('nazwa'), o['bank']), o.get('okres_mies')): o.get('proc') for o in d['oferty'].get(k, [])}
             grupy = {}
             for o in uniq:
-                grupy.setdefault((o['bank'], rdzen_nazwy(o.get('nazwa')), o.get('okres_mies')), []).append(o)
+                grupy.setdefault((o['bank'], nazwa_bez_okresu(o.get('nazwa'), o['bank']), o.get('okres_mies')), []).append(o)
             for kl, L in grupy.items():
                 if len({o.get('proc') for o in L}) > 1:
                     zost = next((o for o in L if o.get('proc') == poprz_st.get(kl)), L[0])

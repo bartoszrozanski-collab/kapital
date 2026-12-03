@@ -12,9 +12,10 @@ POLA = ('nazwa', 'adres', 'email', 'nip', 'regon', 'krs')
 WERSJA_REG = '2 grudnia 2026'  # zmień przy każdej zmianie treści regulaminu lub polityki
 
 
-def wczytaj_operatora(root):
-    dane = {k: '' for k in POLA}
-    p = os.path.join(root, 'dane-operatora.txt')
+def wczytaj_plik(root, nazwa, pola):
+    """Czyta prosty plik „klucz: wartość” (komentarze od #). Brakujące pola są puste."""
+    dane = {k: '' for k in pola}
+    p = os.path.join(root, nazwa)
     if os.path.exists(p):
         for linia in open(p, encoding='utf-8'):
             linia = linia.strip()
@@ -24,6 +25,20 @@ def wczytaj_operatora(root):
             if k.strip().lower() in dane:
                 dane[k.strip().lower()] = v.strip()
     return dane
+
+
+def wczytaj_operatora(root):
+    return wczytaj_plik(root, 'dane-operatora.txt', POLA)
+
+
+POLA_ALERTOW = ('formularz', 'lista', 'nadawca', 'wypisanie')
+
+
+def wczytaj_alerty(root):
+    a = wczytaj_plik(root, 'alerty.txt', POLA_ALERTOW)
+    if not a['formularz'].startswith('https://'):
+        a['formularz'] = ''
+    return a
 
 
 def _pole(op, k, opis):
@@ -79,7 +94,14 @@ def _strona(slug, title, desc, h1, tresc, op, ld_typ='WebPage'):
 """
 
 
-def regulamin(op):
+ALERT_USLUGA = ('<li>alerty e-mail: bezpłatne powiadomienia o nowych lub wyższych stawkach lokat i kont oszczędnościowych powyżej progu wskazanego przez Użytkownika '
+                'oraz o zmianie oprocentowania obligacji skarbowych.</li>')
+ALERT_UMOWA = ('<li>Umowa o świadczenie usługi alertów e-mail zostaje zawarta z chwilą potwierdzenia zapisu (kliknięcia linku w wiadomości potwierdzającej) '
+               'i jest zawarta na czas nieoznaczony. Użytkownik może ją w każdej chwili rozwiązać, bez kosztów, klikając link do wypisania w każdym alercie '
+               'albo pisząc do Operatora. Alerty są wysyłane po cotygodniowej aktualizacji danych i tylko wtedy, gdy pojawi się oferta spełniająca warunki Użytkownika.</li>')
+
+
+def regulamin(op, alerty=False):
     REPO = R.REPO
     t = f"""<p class="wersja">Obowiązuje od {WERSJA_REG}.</p>
 <p class="toc"><a href="#s1">Postanowienia ogólne</a><a href="#s2">Usługi</a><a href="#s3">Wymagania techniczne</a><a href="#s4">Zasady korzystania</a>
@@ -98,11 +120,11 @@ Regulamin jest regulaminem, o którym mowa w art. 8 ustawy z dnia 18 lipca 2002 
 <ul><li>kalkulatory: raty, kosztu całkowitego i RRSO kredytu, zysku z lokaty, maksymalnej kwoty kredytu,</li>
 <li>test zdolności kredytowej i wskaźnik wiarygodności kredytowej (samoocena),</li>
 <li>zestawienia i rankingi ofert banków i obligacji skarbowych, opracowane na podstawie informacji publikowanych na oficjalnych stronach banków i Ministerstwa Finansów,</li>
-<li>artykuły i poradniki o produktach finansowych.</li></ul></li>
-<li>Korzystanie z Serwisu nie wymaga rejestracji, zakładania konta ani podawania danych osobowych.</li>
+<li>artykuły i poradniki o produktach finansowych{';' if alerty else '.'}</li>{ALERT_USLUGA if alerty else ''}</ul></li>
+<li>Korzystanie z Serwisu nie wymaga rejestracji, zakładania konta ani podawania danych osobowych{', z wyjątkiem alertów e-mail, do których potrzebny jest adres e-mail' if alerty else ''}.</li>
 <li>Obliczenia w kalkulatorach i teście zdolności kredytowej wykonuje przeglądarka Użytkownika. Wpisane wartości nie są przesyłane do Operatora ani osób trzecich.</li>
 <li>Umowa o świadczenie usług zostaje zawarta z chwilą otwarcia dowolnej strony Serwisu, na czas korzystania z niego,
-i ulega rozwiązaniu z chwilą jego opuszczenia (zamknięcia strony). Użytkownik może w każdej chwili zakończyć korzystanie z Serwisu bez podawania przyczyny i bez kosztów.</li>
+i ulega rozwiązaniu z chwilą jego opuszczenia (zamknięcia strony). Użytkownik może w każdej chwili zakończyć korzystanie z Serwisu bez podawania przyczyny i bez kosztów.</li>{ALERT_UMOWA if alerty else ''}
 </ol>
 <h2 id="s3">§ 3. Wymagania techniczne</h2>
 <p>Do korzystania z Serwisu potrzebne są: urządzenie z dostępem do internetu oraz aktualna przeglądarka internetowa (np. Chrome, Firefox, Safari, Edge) z włączoną obsługą JavaScript.
@@ -159,10 +181,19 @@ korzystanie z Serwisu przed tą datą podlega dotychczasowej wersji.</li>
                    'Regulamin serwisu', t, op)
 
 
-def polityka(op):
+ALERT_DANE = ('<li><b>Alerty e-mail.</b> Jeśli zapiszesz się na alerty, przetwarzamy Twój adres e-mail, wybrane progi oprocentowania i ustawienia alertów '
+              'oraz datę zapisu i jego potwierdzenia, aby wysyłać Ci powiadomienia. Podstawa prawna: art. 6 ust. 1 lit. b RODO (świadczenie usługi, o którą prosisz). '
+              'Dane przechowujemy do czasu wypisania się. Potem adres może pozostać na liście wypisanych, wyłącznie po to, by nie wysyłać na niego wiadomości '
+              '(art. 6 ust. 1 lit. f RODO). Podanie adresu jest dobrowolne, ale bez niego nie możemy wysyłać alertów. Wypisać się możesz w każdej chwili linkiem w każdym alercie.</li>')
+ALERT_ODBIORCA = (' Listę osób zapisanych na alerty i wysyłkę wiadomości obsługuje na nasze zlecenie Brevo SAS (Paryż, Francja), jako podmiot przetwarzający, '
+                  'zgodnie z <a href="https://www.brevo.com/legal/privacypolicy/" rel="noopener">zasadami prywatności Brevo</a>. '
+                  'Formularz zapisu jest wyświetlany na stronie Brevo i tam obowiązują zasady Brevo dotyczące plików cookie.')
+
+
+def polityka(op, alerty=False):
     t = f"""<p class="wersja">Obowiązuje od {WERSJA_REG}.</p>
 <p class="lead">W skrócie: z Serwisu korzystasz anonimowo. Nie używamy plików cookie, analityki ani reklam, a kwoty wpisane w kalkulatorach nie opuszczają Twojej przeglądarki.
-Dane osobowe przetwarzamy tylko wtedy, gdy sam się z nami skontaktujesz.</p>
+Dane osobowe przetwarzamy tylko wtedy, gdy sam się z nami skontaktujesz{' albo zapiszesz się na alerty e-mail' if alerty else ''}.</p>
 <p class="toc"><a href="#administrator">Administrator</a><a href="#zakres">Jakie dane</a><a href="#odbiorcy">Odbiorcy</a><a href="#prawa">Twoje prawa</a><a href="#cookies">Cookies i pamięć przeglądarki</a><a href="#zmiany">Zmiany</a></p>
 <p>Ta polityka wypełnia obowiązek informacyjny z art. 13 rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 (RODO).</p>
 <h2 id="administrator">1. Administrator danych</h2>
@@ -176,7 +207,7 @@ Nie są wysyłane do Administratora ani nikogo innego i nie są zapisywane. Admi
 aby odpowiedzieć i rozpatrzyć sprawę. Podstawa prawna: art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes, czyli prowadzenie korespondencji),
 a przy reklamacjach art. 6 ust. 1 lit. b i c RODO. Dane przechowujemy do zakończenia sprawy, a potem do upływu terminu przedawnienia ewentualnych roszczeń.
 Podanie danych jest dobrowolne, ale bez adresu e-mail nie możemy odpowiedzieć.</li>
-<li><b>Zgłoszenia na GitHubie.</b> Zgłoszenia w repozytorium projektu są publiczne i podlegają <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">zasadom prywatności GitHub</a>.
+{ALERT_DANE if alerty else ''}<li><b>Zgłoszenia na GitHubie.</b> Zgłoszenia w repozytorium projektu są publiczne i podlegają <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">zasadom prywatności GitHub</a>.
 Nie umieszczaj w nich danych, których nie chcesz ujawniać.</li>
 <li><b>Dane techniczne połączenia.</b> Serwis działa na platformie GitHub Pages. Przy każdym wejściu na stronę GitHub, Inc. zapisuje techniczne dane połączenia,
 w tym adres IP, w celu zapewnienia bezpieczeństwa usługi, zgodnie ze swoim <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">oświadczeniem o prywatności</a>.
@@ -184,7 +215,7 @@ Administrator nie otrzymuje tych danych i nie korzysta z nich.</li>
 </ul>
 <p>Nie podejmujemy decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, w tym profilowaniu (art. 22 RODO). Wynik testu zdolności kredytowej widzisz tylko Ty.</p>
 <h2 id="odbiorcy">3. Odbiorcy danych i przekazywanie poza EOG</h2>
-<p>Dane z korespondencji mogą być przetwarzane przez dostawcę poczty elektronicznej Administratora, a dane techniczne połączenia przez GitHub, Inc. (USA).
+<p>Dane z korespondencji mogą być przetwarzane przez dostawcę poczty elektronicznej Administratora, a dane techniczne połączenia przez GitHub, Inc. (USA).{ALERT_ODBIORCA if alerty else ''}
 Przekazanie danych do USA odbywa się na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework)
 albo standardowych klauzul umownych, zgodnie z zasadami GitHub. Nie sprzedajemy danych i nie udostępniamy ich w celach marketingowych.</p>
 <p>Linki do banków prowadzą do ich stron. Po przejściu na stronę banku obowiązuje polityka prywatności banku.</p>
@@ -265,7 +296,8 @@ i aktualizowane przez GitHub Actions. Do odczytu ofert z plików PDF służy pak
 
 def generuj(root):
     op = wczytaj_operatora(root)
+    al = bool(wczytaj_alerty(root)['formularz'])
     if braki(op):
         print('UWAGA: w pliku dane-operatora.txt brakuje pól: ' + ', '.join(braki(op)) +
               ' (regulamin i polityka prywatności pokazują je jako „do uzupełnienia”)', file=sys.stderr)
-    return op, {'regulamin': regulamin(op), 'polityka-prywatnosci': polityka(op), 'nota-prawna': nota(op), 'licencje': licencje(op)}
+    return op, {'regulamin': regulamin(op, al), 'polityka-prywatnosci': polityka(op, al), 'nota-prawna': nota(op), 'licencje': licencje(op)}

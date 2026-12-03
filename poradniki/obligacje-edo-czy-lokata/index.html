@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obligacje EDO czy lokata: co się bardziej opłaca? | kapitał</title>
+<meta name="description" content="EDO czy lokata? Porównanie na aktualnych stawkach: zysk po roku i po 10 latach dla 10 000 zł, opłata za wcześniejszy wykup, inflacja i podatek Belki.">
+<link rel="canonical" href="https://bartoszrozanski-collab.github.io/kapital/poradniki/obligacje-edo-czy-lokata/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Obligacje EDO czy lokata: co się bardziej opłaca? | kapitał">
+<meta property="og:description" content="EDO czy lokata? Porównanie na aktualnych stawkach: zysk po roku i po 10 latach dla 10 000 zł, opłata za wcześniejszy wykup, inflacja i podatek Belki.">
+<meta property="og:url" content="https://bartoszrozanski-collab.github.io/kapital/poradniki/obligacje-edo-czy-lokata/">
+<meta property="og:image" content="https://bartoszrozanski-collab.github.io/kapital/logo/kapital-udostepnianie-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12235a">
+<link rel="icon" href="../../logo/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../logo/kapital-ikona-180px.png">
+<link rel="preload" href="../../fonts/Manrope-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<script>try{var t=localStorage.getItem('kapital-motyw');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#eef2f8;--surface:#fff;--fg:#0f1b3d;--muted:#4a5675;--line:#d9e0ec;--accent:#12235a;--soft:#e3e9f5;
+--hero:#12235a;--mint:#3ee0b0;--gold:#f2b705;--good:#0f9d6b;--warn:#b45309;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1226;--surface:#131d3a;--fg:#e7ecf7;--muted:#9aa6c4;
+--line:#26335a;--accent:#8fb4ff;--soft:#1c2b55;--hero:#0a1430;--good:#3ee0b0;--warn:#f5a524;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1226;--surface:#131d3a;--fg:#e7ecf7;--muted:#9aa6c4;--line:#26335a;--accent:#8fb4ff;
+--soft:#1c2b55;--hero:#0a1430;--good:#3ee0b0;--warn:#f5a524;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Manrope,system-ui,sans-serif}
+a{color:var(--accent)}
+.top{background:var(--hero);color:#fff}
+.top .in{max-width:980px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.wm{color:#fff;text-decoration:none;font-size:26px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center}
+.kmark{width:1.46em;height:1.46em;margin-right:.18em;overflow:visible}
+.wm b{font-family:Unbounded,Manrope,sans-serif;font-weight:700;text-transform:uppercase;font-size:.76em;letter-spacing:.02em}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+@media (max-width:700px){.top nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;padding-bottom:2px}.top nav::-webkit-scrollbar{display:none}}
+.top nav a{color:#c7d0ea;text-decoration:none}.top nav a:hover,.top nav a[aria-current]{color:#fff;text-decoration:underline}
+main{max-width:980px;margin:0 auto;padding:22px 16px 48px}
+.crumb{font-size:14px;color:var(--muted)}.crumb a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:8px 0 10px}
+h2{font-size:22px;margin:34px 0 12px}
+.lead{font-size:17px;color:var(--muted);max-width:70ch;margin:0 0 6px}
+.stamp{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 12px;font-size:14px;margin:8px 0 4px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.top3 .box{margin:0}
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;
+grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
+.nr{font:700 15px "JetBrains Mono",monospace;color:var(--muted);padding-top:3px}
+.bank{font-weight:800}.name{color:var(--muted);font-size:15px}
+.big{font:700 24px "JetBrains Mono",monospace;color:var(--good);text-align:right;white-space:nowrap}
+.big small{display:block;font:600 12px Manrope,sans-serif;color:var(--muted)}
+.meta{grid-column:2/4;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;column-gap:6px}
+.meta span+span:before{content:"· ";margin-right:0}
+.cond{grid-column:2/4;font-size:14px;margin:2px 0 0}
+.warn{color:var(--warn)}
+.links{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:4px}
+@media (max-width:560px){.card{grid-template-columns:auto 1fr}.big{grid-column:2;text-align:left}
+.meta,.cond,.links{grid-column:1/3}}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+.note{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:22px;font-size:14px;color:var(--muted)}
+.fcols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px;margin-bottom:16px}
+.fcols b{display:block;color:var(--fg);margin-bottom:6px}
+.fcols nav{display:flex;flex-direction:column;gap:5px}
+.fcols a{color:var(--muted);text-decoration:none}.fcols a:hover{color:var(--accent);text-decoration:underline}
+.fbrand b{font-family:Unbounded,Manrope,sans-serif;text-transform:uppercase;letter-spacing:.02em;font-size:14px}
+.fnote{font-size:13px;margin:0}
+@media (max-width:760px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
+.prose{max-width:72ch}.prose p,.prose li{margin:0 0 10px}.prose h2{scroll-margin-top:16px}
+.cta{display:inline-block;background:var(--hero);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px;margin-top:8px}
+</style>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Obligacje EDO czy lokata: co się bardziej opłaca?", "description": "EDO czy lokata? Porównanie na aktualnych stawkach: zysk po roku i po 10 latach dla 10 000 zł, opłata za wcześniejszy wykup, inflacja i podatek Belki.", "inLanguage": "pl", "datePublished": "2026-12-02", "dateModified": "2026-12-03", "mainEntityOfPage": "https://bartoszrozanski-collab.github.io/kapital/poradniki/obligacje-edo-czy-lokata/", "image": "https://bartoszrozanski-collab.github.io/kapital/logo/kapital-udostepnianie-1200x630.png", "author": {"@type": "Organization", "name": "kapitał", "url": "https://bartoszrozanski-collab.github.io/kapital/"}, "publisher": {"@type": "Organization", "name": "kapitał", "url": "https://bartoszrozanski-collab.github.io/kapital/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Kapitał", "item": "https://bartoszrozanski-collab.github.io/kapital/"}, {"@type": "ListItem", "position": 2, "name": "Poradniki", "item": "https://bartoszrozanski-collab.github.io/kapital/poradniki/"}, {"@type": "ListItem", "position": 3, "name": "Obligacje EDO czy lokata: co się bardziej opłaca?", "item": "https://bartoszrozanski-collab.github.io/kapital/poradniki/obligacje-edo-czy-lokata/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Czy EDO opłaca się na rok?", "acceptedAnswer": {"@type": "Answer", "text": "Zwykle nie. Przy wykupie przed terminem płacisz opłatę od każdej obligacji, która zmniejsza odsetki. Na rok lepsza bywa lokata albo konto oszczędnościowe."}}, {"@type": "Question", "name": "Czy na EDO można stracić?", "acceptedAnswer": {"@type": "Answer", "text": "Przy wcześniejszym wykupie opłata jest pobierana najwyżej do wysokości naliczonych odsetek, więc wpłaconych pieniędzy nie tracisz. Wartość realna zależy od inflacji."}}]}]</script>
+<style>
+.wzor{font:600 18px "JetBrains Mono",monospace;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto}
+.tbl{overflow-x:auto;margin:12px 0}
+.tbl table{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:15px}
+.tbl th,.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+.tbl td+td,.tbl th+th{text-align:right;font-variant-numeric:tabular-nums}
+.meta-art{font-size:14px;color:var(--muted);margin:4px 0 0}
+.artlist{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.artlist a{display:block;height:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--fg)}
+.artlist a:hover{border-color:var(--accent)}
+.artlist small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.artlist b{display:block;margin:4px 0}
+.artlist span{color:var(--muted);font-size:14px}
+.related{margin-top:28px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<a class="wm" href="../../" aria-label="kapitał – strona główna"><svg class="kmark" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-2 0)"><rect x="20" y="12" width="14" height="76" rx="2" fill="currentColor"/><path d="M37 39 V30 H46 V21 H55 V12 H84 L37 59 Z" fill="var(--mint)"/><path d="M37 59 L46 50 L84 88 H55 V79 H46 V70 H37 Z" fill="var(--gold)"/></g></svg><b>kapitał</b></a>
+<nav aria-label="Menu"><a href="../../">Kalkulatory</a><a href="../../#oferty">Oferty banków</a><a href="../../rankingi/">Rankingi</a><a href="../../test-zdolnosci-kredytowej/">Test zdolności</a><a href="../../poradniki/" aria-current="page">Poradniki</a><a href="../../o-serwisie/">O serwisie</a></nav>
+</div></header>
+<main>
+<div class="crumb"><a href="../../">Kapitał</a> › <a href="../">Poradniki</a> › Oszczędzanie</div>
+<article class="prose">
+<h1>Obligacje EDO czy lokata: co się bardziej opłaca?</h1>
+<p class="lead">Obligacje EDO dają ochronę przed inflacją na 10 lat, a lokata elastyczność. Policzyliśmy, co daje więcej na rękę po roku i po 10 latach, na dzisiejszych stawkach.</p>
+<p class="meta-art">Aktualizacja: 03.12.2026 · przykłady wyliczone kalkulatorem kapitał</p>
+
+<h2>Aktualne stawki</h2>
+<ul>
+<li><b>Obligacje 10-letnie EDO</b> (seria EDO1236): 5,35% w pierwszym roku, potem inflacja + 2,00%. Odsetki kapitalizowane co rok, wypłata po 10 latach. Opłata za wcześniejszy wykup: 3,00 zł od obligacji (100 zł).</li>
+<li><b>Obligacje 4-letnie COI</b>: 4,75% w pierwszym roku, potem inflacja + 1,50%, odsetki wypłacane co roku.</li>
+<li><b>Najlepsza lokata roczna bez specjalnych warunków</b>: Lokata Standard 12 mies. w Toyota Bank: 4,30% na 1 rok.</li>
+</ul>
+<h2>Na rok: 10 000,00 zł</h2>
+<div class="tbl"><table>
+<tr><th></th><th>Na rękę po roku</th></tr>
+<tr><td>Lokata roczna 4,30%</td><td>348,30 zł</td></tr>
+<tr><td>EDO wykupione po roku (minus opłata 300,00 zł)</td><td>190,35 zł</td></tr>
+</table></div>
+<p>Na krótko EDO zwykle przegrywa: opłata za wcześniejszy wykup zjada część odsetek. Jeśli pieniądze mogą być potrzebne w ciągu roku lub dwóch,
+lepsza jest lokata, konto oszczędnościowe albo krótkie obligacje.</p>
+<h2>Na 10 lat: 10 000,00 zł</h2>
+<p>Tu wynik zależy od inflacji, której nikt nie zna z góry. Poniżej trzy <b>przykładowe założenia</b> (to nie prognoza). Dla lokaty zakładamy,
+że przez 10 lat odnawiasz ją na obecnych warunkach (4,30%), co w praktyce jest mało prawdopodobne: oprocentowanie lokat zmienia się razem ze stopami NBP.</p>
+<div class="tbl"><table>
+<tr><th>Założenie</th><th>EDO na rękę</th><th>Lokata na rękę</th></tr>
+<tr><td>inflacja 2,00% rocznie</td><td>4 045,62 zł</td><td>4 082,85 zł</td></tr><tr><td>inflacja 3,00% rocznie</td><td>5 138,03 zł</td><td>4 082,85 zł</td></tr><tr><td>inflacja 5,00% rocznie</td><td>7 588,22 zł</td><td>4 082,85 zł</td></tr>
+</table></div>
+<p>EDO chroni przed inflacją: im wyższa inflacja, tym wyższe odsetki. Przy lokacie realna wartość oszczędności może spadać, gdy inflacja jest wyższa niż oprocentowanie.</p>
+<h2>Co wybrać</h2>
+<ul>
+<li><b>Pieniądze na 1–2 lata</b> albo poduszka finansowa: lokata, konto oszczędnościowe lub krótkie obligacje (OTS, ROR, DOR).</li>
+<li><b>Oszczędności na wiele lat</b> i obawa przed inflacją: obligacje indeksowane inflacją (EDO, COI).</li>
+<li><b>Najrozsądniej często pół na pół</b>: część elastycznie, część długoterminowo.</li>
+<li>EDO można kupić w ramach <b>IKE</b>, wtedy przy spełnieniu warunków nie płacisz podatku Belki.</li>
+</ul>
+<p>Porównaj na żywo dla własnej kwoty: <a href="../../#oferty">lokata, konto czy obligacje</a>, a także <a href="../../obligacje-skarbowe/">obligacje skarbowe</a> i <a href="../../najlepsze-lokaty/">najlepsze lokaty</a>.</p>
+<p><a class="cta" href="../../#oferty">Porównaj dla swojej kwoty</a></p>
+<h2>Najczęstsze pytania</h2>
+<details><summary>Czy EDO opłaca się na rok?</summary><p>Zwykle nie. Przy wykupie przed terminem płacisz opłatę od każdej obligacji, która zmniejsza odsetki. Na rok lepsza bywa lokata albo konto oszczędnościowe.</p></details><details><summary>Czy na EDO można stracić?</summary><p>Przy wcześniejszym wykupie opłata jest pobierana najwyżej do wysokości naliczonych odsetek, więc wpłaconych pieniędzy nie tracisz. Wartość realna zależy od inflacji.</p></details>
+</article>
+<section class="related"><h2>Przeczytaj też</h2><ul class="artlist"><li><a href="../kapitalizacja-odsetek/"><small>Oszczędzanie</small><b>Kapitalizacja odsetek: miesięczna, kwartalna czy roczna?</b><span>Czym jest kapitalizacja odsetek na lokacie i koncie oszczędnościowym, ile daje kapitalizacja miesięczna w poró…</span></a></li><li><a href="../podatek-belki/"><small>Oszczędzanie</small><b>Podatek Belki: ile wynosi i jak go policzyć</b><span>Podatek Belki od lokat i kont oszczędnościowych: stawka 19%, kto go pobiera, jak policzyć zysk na rękę i kiedy…</span></a></li><li><a href="../jak-wybrac-lokate/"><small>Oszczędzanie</small><b>Jak wybrać dobrą lokatę: 7 rzeczy do sprawdzenia</b><span>Na co patrzeć, wybierając lokatę: oprocentowanie po podatku, limit kwoty, warunki promocji, nowe środki, zerwa…</span></a></li></ul></section>
+<p class="note">Artykuł ma charakter informacyjny i nie jest poradą finansową. Szczegóły zawsze sprawdzaj w umowie i na stronie banku.</p>
+<footer>
+<div class="fcols">
+<div class="fbrand"><b>kapitał</b><p class="fnote">Niezależne porównanie lokat, kont, obligacji i kredytów. Bez prowizji od banków: stawki prosto z ich stron, sprawdzane co tydzień.</p></div>
+<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="../../test-zdolnosci-kredytowej/">Test zdolności kredytowej</a><a href="../../#kredyt">Rata, koszt i RRSO</a><a href="../../#lokata">Lokata</a><a href="../../#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="../../#oferty">Oferty banków</a></nav>
+<nav aria-label="Rankingi"><b>Rankingi miesiąca</b><a href="../../najlepsze-lokaty/">Najlepsze lokaty</a><a href="../../najlepsze-konta-oszczednosciowe/">Konta oszczędnościowe</a><a href="../../obligacje-skarbowe/">Obligacje skarbowe</a><a href="../../kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="../../kredyty-hipoteczne/">Kredyty hipoteczne</a><a href="../../kredyty-konsolidacyjne/">Kredyty konsolidacyjne</a></nav>
+<nav aria-label="Informacje"><b>Informacje</b><a href="../../poradniki/">Poradniki</a><a href="../../o-serwisie/">O serwisie i metodologia</a><a href="../../nota-prawna/">Nota prawna</a><a href="../../regulamin/">Regulamin</a><a href="../../polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="../../licencje/">Licencje</a></nav>
+</div>
+<p class="fnote">Dane pochodzą z oficjalnych stron banków i są sprawdzane automatycznie co tydzień. Rankingi i wyliczenia nie są poradą ani rekomendacją:
+przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci. © 2026 kapitał. Wszelkie prawa zastrzeżone.</p>
+</footer>
+</main>
+</body>
+</html>

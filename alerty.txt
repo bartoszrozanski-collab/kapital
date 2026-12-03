@@ -1,0 +1,14 @@
+# Alerty e-mail o stawkach (usługa Brevo, darmowy plan: do 300 e-maili dziennie)
+#
+# Dopóki pole "formularz" jest puste, na stronie nie ma przycisku zapisu i nic nie jest wysyłane.
+# Instrukcja krok po kroku jest w pliku ALERTY-INSTRUKCJA.md.
+#
+# formularz:  link do formularza zapisu w Brevo (Kontakty → Formularze → Udostępnij → link do formularza)
+# lista:      numer (ID) listy kontaktów w Brevo, do której zapisuje formularz
+# nadawca:    adres e-mail nadawcy zweryfikowany w Brevo (Ustawienia → Nadawcy)
+# wypisanie:  link do formularza wypisania z Brevo (jeśli puste, w e-mailu będzie prośba o kontakt na adres operatora)
+
+formularz:
+lista:
+nadawca:
+wypisanie:

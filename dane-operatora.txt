@@ -9,9 +9,9 @@
 # email:  adres do kontaktu, reklamacji i spraw RODO (najlepiej osobny, nie prywatny)
 # nip, regon, krs: tylko dla firmy (zostaw puste, jeśli nie dotyczy)
 
-nazwa: Bartosz Różański
-adres: 75-372 Koszalin, ul. Młodości 3
-email: kontakt@kapitalnie.eu
+nazwa:
+adres:
+email:
 nip:
 regon:
 krs:

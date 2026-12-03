@@ -6,17 +6,17 @@
 <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="logo/favicon-32px.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="logo/kapital-ikona-180px.png">
-<meta property="og:image" content="https://kapitalnie.eu/logo/kapital-udostepnianie-1200x630.png">
+<meta property="og:image" content="https://bartoszrozanski-collab.github.io/kapital/logo/kapital-udostepnianie-1200x630.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>kapitał – kalkulator kredytów i lokat, oferty 17 banków</title>
-<link rel="canonical" href="https://kapitalnie.eu/">
-<meta property="og:url" content="https://kapitalnie.eu/">
+<title>kapitał – niezależne porównanie lokat, kont, obligacji i kredytów</title>
+<link rel="canonical" href="https://bartoszrozanski-collab.github.io/kapital/">
+<meta property="og:url" content="https://bartoszrozanski-collab.github.io/kapital/">
 <meta name="theme-color" content="#12235a">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Bezpłatny kalkulator kredytów i lokat: rata, RRSO, harmonogram, nadpłaty, refinansowanie, stała czy zmienna stopa, raty 0%, inflacja oraz aktualne oferty lokat i kredytów ze stron 17 banków.">
-<meta property="og:title" content="kapitał – kalkulator kredytów i lokat">
-<meta property="og:description" content="Policz ratę, RRSO i zysk z lokaty, porównaj oferty banków i sprawdź, czy opłaca się nadpłacić kredyt.">
+<meta name="description" content="Lokata, konto oszczędnościowe czy obligacje skarbowe? Niezależne porównanie bez prowizji od banków: stawki prosto ze stron 17 banków i MF, zysk na rękę po podatku, kalkulatory kredytów i RRSO.">
+<meta property="og:title" content="kapitał – niezależne porównanie lokat, kont i obligacji">
+<meta property="og:description" content="Sprawdź, co da Ci więcej na rękę: lokata, konto czy obligacje. Bez prowizji od banków, stawki prosto ze stron banków, sprawdzane co tydzień.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pl_PL">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"kapitał – kalkulator kredytów i lokat","applicationCategory":"FinanceApplication","operatingSystem":"Dowolny (przeglądarka)","inLanguage":"pl","isAccessibleForFree":true,"description":"Kalkulator raty, RRSO, harmonogramu, nadpłat, refinansowania i lokat oraz porównanie ofert banków w Polsce.","offers":{"@type":"Offer","price":"0","priceCurrency":"PLN"}}</script>
@@ -191,6 +191,22 @@ td a{color:var(--accent)}
 .capkv{font-size:13px;gap:4px 10px}
 .capcard .btn{margin-top:4px}
 .oflist{display:flex;flex-direction:column;gap:10px}
+.hero{background:var(--hero);color:var(--hero-fg);border-radius:12px;padding:22px 22px 18px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.hero-k{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:var(--hero-2)}
+.hero-h{margin:0;font-size:clamp(21px,2.6vw,28px);line-height:1.2;color:var(--hero-fg)}
+.hero-p{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--side-muted)}
+.hero-p li::before{content:"✓ ";color:var(--hero-2);font-weight:700}
+.gdzie{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.gdzie .field{flex:0 1 200px;min-width:140px}.gdzie .field>span{font-size:13px;color:var(--side-muted)}
+.gdzie input,.gdzie select{background:#fff;color:#0f1b3d}
+.gdzie-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.gcard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;color:var(--hero-fg)}
+.gcard.win{background:#fff;color:#0f1b3d;border-color:var(--hero-2);box-shadow:0 0 0 2px var(--hero-2)}
+.gcard small{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;opacity:.8}
+.gcard b{font:600 24px var(--f-num)}.gcard span{font-size:13px;opacity:.9}
+.gcard a{color:inherit;font-size:13px}.gcard em{font-style:normal;font-size:12px;font-weight:700;color:#0f9d6b}
+.hero-n{margin:0;font-size:12px;color:var(--side-muted)}
+@media print{.hero{display:none}}
 .ofcard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:10px 18px;align-items:center}
 .ofname{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ofname span{font-size:13px;color:var(--muted)}
@@ -344,7 +360,7 @@ footer{font-size:12.5px;color:var(--muted)}
     <span class="crumb" id="view-group"></span>
     <h1 id="view-title">Kalkulator kredytów i lokat</h1>
     <p class="lead" id="view-lead">Policz zysk z lokaty przy różnej kapitalizacji odsetek albo ratę, całkowity koszt i RRSO kredytu. Wykresy pokazują, ile już spłaciłeś, ile zostało i jak rosną odsetki. Pola mają przykładowe dane, wpisz własne, a wszystko przeliczy się od razu.</p>
-    <div class="viewtools" id="viewtools" hidden><button class="btn ghost" type="button" id="dl-html">Pobierz raport do druku</button><button class="btn ghost" type="button" id="dl-csv" hidden>Pobierz harmonogram (CSV)</button></div>
+    <div class="viewtools" id="viewtools" hidden><button class="btn ghost" type="button" id="dl-html">Raport PDF</button><button class="btn ghost" type="button" id="dl-csv" hidden>Pobierz harmonogram (CSV)</button></div>
   </header>
 
   <!-- ===================== KREDYT ===================== -->
@@ -760,9 +776,26 @@ footer{font-size:12.5px;color:var(--muted)}
 
   <!-- ===================== OFERTY ===================== -->
   <section id="p-of" class="sec view" hidden>
+    <div class="hero">
+      <p class="hero-k">Niezależna porównywarka dla oszczędzających</p>
+      <h2 class="hero-h">Lokata, konto czy obligacje? Sprawdź, co da Ci więcej na rękę.</h2>
+      <ul class="hero-p">
+        <li>Nikt nie płaci za miejsce w rankingu</li>
+        <li>Stawki prosto ze stron banków i MF, sprawdzane co tydzień</li>
+        <li>Lokaty, konta i obligacje obok siebie, po podatku</li>
+        <li>Bez cookies, reklam i śledzenia</li>
+      </ul>
+      <form class="gdzie" id="gdzie" onsubmit="return false">
+        <label class="field"><span>Mam</span><div class="unit"><input id="g-k" type="number" min="100" step="1000" value="20000" inputmode="numeric"><span>zł</span></div></label>
+        <label class="field"><span>na</span><select id="g-n"><option value="3">3 miesiące</option><option value="6">6 miesięcy</option><option value="12" selected>12 miesięcy</option></select></label>
+      </form>
+      <div class="gdzie-out" id="gdzie-out" aria-live="polite"></div>
+      <p class="hero-n">Zysk na rękę po podatku Belki 19% (przy obligacjach: po opłacie za wcześniejszy wykup, jeśli trzeba je oddać przed terminem). Promocje mogą wymagać spełnienia warunków, sprawdź je przy ofercie.</p>
+    </div>
     <div class="panel">
       <div class="sliderhead"><h2>Oferty prosto ze stron banków</h2><span class="stamp" id="of-stamp"></span></div>
       <p class="hint" id="of-intro"></p>
+      <p class="hint alertbox" id="alertbox" hidden></p>
       <div class="ofbar">
         <div class="seg segwide" id="of-kind">
           <label><input type="radio" name="ofk" value="lokaty" checked>Lokaty</label>
@@ -827,7 +860,7 @@ footer{font-size:12.5px;color:var(--muted)}
   <p class="hint">Kwoty zaokrąglane do grosza przy każdym naliczeniu, tak jak w banku. Najedź na wykres (albo przeciągnij po nim palcem), żeby zobaczyć dokładne wartości.</p>
   <footer class="sitefoot">
     <div class="fcols">
-      <div class="fbrand"><b>kapitał</b><p>Bezpłatne kalkulatory kredytów i lokat oraz aktualne oferty 17 banków, pobierane bezpośrednio z ich stron.</p></div>
+      <div class="fbrand"><b>kapitał</b><p>Niezależne porównanie lokat, kont, obligacji i kredytów. Bez prowizji od banków: stawki prosto z ich stron, sprawdzane co tydzień.</p></div>
       <nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="test-zdolnosci-kredytowej/">Test zdolności kredytowej</a><a href="#kredyt">Rata, koszt i RRSO</a><a href="#lokata">Lokata</a><a href="#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="#nadplata-czy-lokata">Nadpłacić czy oszczędzać?</a></nav>
       <nav aria-label="Rankingi"><b>Rankingi miesiąca</b><a href="najlepsze-lokaty/">Najlepsze lokaty</a><a href="najlepsze-konta-oszczednosciowe/">Konta oszczędnościowe</a><a href="obligacje-skarbowe/">Obligacje skarbowe</a><a href="kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="kredyty-hipoteczne/">Kredyty hipoteczne</a><a href="kredyty-konsolidacyjne/">Kredyty konsolidacyjne</a></nav>
       <nav aria-label="Informacje"><b>Informacje</b><a href="poradniki/">Poradniki</a><a href="o-serwisie/">O serwisie i metodologia</a><a href="nota-prawna/">Nota prawna</a><a href="regulamin/">Regulamin</a><a href="polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="licencje/">Licencje</a></nav>
@@ -1476,17 +1509,40 @@ function raportHTML(){const v=CUR,src=$(v.sec),sec=src.cloneNode(true);sec.hidde
   const guide=GUIDES[v.h]?`<section class="panel"><h2>Poradnik: ${GUIDES[v.h][0]}</h2><ul>${GUIDES[v.h][1].map(x=>`<li>${x}</li>`).join('')}</ul></section>`:'';
   return `<!doctype html><html lang="pl" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>kapitał – ${esc(v.title||v.t)} – ${DZIS}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@700&display=swap">
+<base href="${esc(location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''))}"><link rel="stylesheet" href="fonts/fonts.css">
 <style>${css}
-body{background:#fff;padding:0}.wrap{max-width:1000px;padding:24px}.val{font-family:var(--f-num);font-weight:500;background:var(--accent-soft);padding:2px 8px;border-radius:6px;display:inline-block}
+body{background:#fff;padding:0}.wrap{max-width:1000px;padding:24px}.tblwrap{max-height:none!important;overflow:visible!important}.val{font-family:var(--f-num);font-weight:500;background:var(--accent-soft);padding:2px 8px;border-radius:6px;display:inline-block}
 .rhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:2px solid var(--accent);padding-bottom:10px}
 @media print{.wrap{padding:0}.panel,.tile,.capcard,.ofcard,.bcard,.brow{break-inside:avoid}.tblwrap{max-height:none!important;overflow:visible!important}@page{margin:14mm}}
 </style></head><body><div class="wrap">
 <div class="rhead"><b style="font-size:22px;line-height:1;white-space:nowrap"><svg viewBox="0 0 100 100" aria-hidden="true" style="overflow:visible;width:1.46em;height:1.46em;vertical-align:-0.176em;margin-right:calc(12px - .262em)"><g transform="translate(-2 0)"><rect x="20" y="12" width="14" height="76" rx="2" fill="#12235a"/><path d="M37 39 V30 H46 V21 H55 V12 H84 L37 59 Z" fill="#0f9d6b"/><path d="M37 59 L46 50 L84 88 H55 V79 H46 V70 H37 Z" fill="#c99400"/></g></svg><span style="font-family:'Unbounded',Manrope,sans-serif;font-weight:700;text-transform:uppercase;font-size:.76em;letter-spacing:.02em">kapitał</span></b><span class="hint">Raport z ${DZIS.split('-').reverse().join('.')} · ${esc(v.g||'')}</span></div>
 <header class="pagehead"><h1>${esc(v.title||v.t)}</h1><p class="lead">${esc(v.d)}</p></header>
-${sec.outerHTML}${guide}
-<p class="hint">Wyliczenia poglądowe. To nie jest doradztwo finansowe ani oferta. Oferty pochodzą ze stron banków i mogły się zmienić. Aby wydrukować lub zapisać jako PDF, użyj w przeglądarce polecenia Drukuj (Ctrl+P / Cmd+P).</p>
+${sec.outerHTML}${raportOferty()}${guide}
+<p class="hint">Wyliczenia poglądowe. To nie jest doradztwo finansowe ani oferta. Oferty pochodzą ze stron banków i mogły się zmienić. Aby zapisać jako PDF, wybierz w oknie drukowania „Zapisz jako PDF” (Ctrl+P / Cmd+P).</p>
 </div></body></html>`;}
+/* raport: najlepsze aktualne oferty dla kwoty z kalkulatora */
+function raportOferty(){
+  const akt=o=>!(o.koniec&&o.koniec<DZIS)&&!/fundusz/i.test(o.nazwa||''),pc=v=>v==null?'—':Number(v).toLocaleString('pl-PL',{maximumFractionDigits:2})+' %';
+  const tab=(head,rows)=>`<div class="tblwrap"><table><thead><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  const nz=o=>`${esc(o.bank)}<br><small>${esc(o.nazwa)}</small>`;
+  let h='';
+  if(CUR.sec==='p-kre'){const K=+$('k-p').value||0,n=Math.round(+$('k-n').value||0);if(!K||!n)return '';
+    const kind=(K>=150000||n>120)?'hipoteczne':'gotowkowe';
+    const L=(OF[kind]||[]).filter(o=>akt(o)&&o.rrso!=null).sort((a,b)=>a.rrso-b.rrso).slice(0,8);if(!L.length)return '';
+    h=`<h2>Najniższe RRSO wśród ${KIND_T[kind]}</h2><p class="hint">Rata dla Twojej kwoty (${money(K)}, ${n} mies.) wyliczona z oprocentowania banku, bez prowizji i ubezpieczeń. Przykład reprezentatywny banku może dotyczyć innej kwoty i okresu.</p>`
+      +tab(['Bank i oferta','RRSO','Oprocentowanie','Prowizja','Rata dla Ciebie'],L.map(o=>`<tr><td>${nz(o)}</td><td>${pc(o.rrso)}</td><td>${pc(o.proc)}</td><td>${pc(o.prowizja)}</td><td>${o.proc!=null?zl.format(annu(K,o.proc/1200,n)):'—'}</td></tr>`));}
+  else if(CUR.sec==='p-lok'){const K=+$('l-k').value||0;if(!K)return '';
+    const opis={lokaty:'zysk za cały okres lokaty',konta:'zysk przez 12 miesięcy',obligacje:'zysk w pierwszym roku'};
+    for(const kind of ['lokaty','konta','obligacje']){
+      const L=(OF[kind]||[]).filter(akt).map(o=>({o,z:zyskOf(kind,o,K)})).filter(x=>x.z!=null).sort((a,b)=>b.z-a.z).slice(0,5);if(!L.length)continue;
+      h+=`<h2>Najlepsze ${KIND_T[kind].replace('kont oszczędnościowych','konta oszczędnościowe').replace('lokat','lokaty')} dla ${money(K)}</h2>`
+        +tab(['Bank i oferta','Oprocentowanie','Okres','Na rękę ('+opis[kind]+')'],L.map(({o,z})=>`<tr><td>${nz(o)}</td><td>${pc(o.proc)}</td><td>${o.okres_mies?esc(String(o.okres_mies).replace('.',','))+' mies.':'bez terminu'}</td><td>${money(z)}</td></tr>`));}
+    if(!h)return '';h+='<p class="hint">Po podatku Belki. Promocje mogą wymagać spełnienia warunków (np. nowe środki, konto osobiste): sprawdź je na stronie banku.</p>';}
+  else return '';
+  return `<section class="panel"><p class="hint">Oferty z oficjalnych stron banków i Ministerstwa Finansów, dane z dnia ${esc(STAN)}.</p>${h}</section>`;}
+function drukujRaport(){const h=raportHTML(),w=window.open('','_blank');
+  if(!w){zapisz(`kapital-${CUR.h}-${DZIS}.html`,h);return;}
+  w.document.open();w.document.write(h.replace('</body>','<script>window.addEventListener("load",()=>setTimeout(()=>window.print(),400))<\/script></body>'));w.document.close();}
 const csvNum=v=>String(r2(v)).replace('.',',');
 function harmonogramCSV(){
   if(CUR.sec==='p-kre'&&KR){return '﻿Nr raty;Oprocentowanie %;Rata;Kapitał;Odsetki;Nadpłata;Pozostało do spłaty\n'+KR.rows.map(x=>[x.k,csvNum(x.proc*100),csvNum(x.rata),csvNum(x.kap),csvNum(x.ods),csvNum(x.nad),csvNum(x.saldo)].join(';')).join('\n');}
@@ -1544,7 +1600,7 @@ function showView(h,push){const v=VIEW[h]||VIEW.oferty;
   CUR=v;renderGuide(v.h);syncTools();
   $('view-group').textContent=v.g||'';$('view-group').hidden=!v.g;$('view-title').textContent=v.title||v.t;$('view-lead').textContent=v.d;
   $('menubtn-l').textContent=v.t;zamknijMenu();
-  document.title=(v.h==='oferty'?'Oferty banków: lokaty i kredyty':(v.title||v.t))+' – kapitał';
+  document.title=(v.h==='oferty'?'Lokata, konto czy obligacje? Niezależne porównanie':(v.title||v.t))+' – kapitał';
   if(push&&location.hash!=='#'+v.h){try{history.pushState(null,'','#'+v.h);}catch(e){location.hash=v.h;}}
 }
 function showTab(id){showView({'t-lok':'lokata','t-kre':'kredyt','t-of':'oferty'}[id]||'oferty',true);}
@@ -1558,14 +1614,37 @@ const OSZCZ=new Set(['lokaty','konta','obligacje']);
 const KIND_T={lokaty:'lokat',konta:'kont oszczędnościowych',obligacje:'obligacji',hipoteczne:'kredytów hipotecznych',gotowkowe:'kredytów gotówkowych',konsolidacyjne:'kredytów konsolidacyjnych'};
 const belkaOf=o=>/austriack/i.test(o.warunki||'')?0.25:0.19;
 /* konto oszczędnościowe: zysk na rękę przez 12 miesięcy; promocyjna stawka do limitu i przez okres promocji, poza tym stawka standardowa (0, gdy bank jej nie podaje) */
+/* liczba miesięcy promocji: podana przez bank albo (gdy jej brak) do daty końca promocji */
+function promoMies(o,N){if(o.okres_promocji_mies)return Math.round(o.okres_promocji_mies);
+  if(o.koniec){const k=new Date(o.koniec+'T00:00:00'),d=new Date(DZIS+'T00:00:00');return Math.max(0,Math.floor((k-d)/(30.44*864e5)));}return N;}
 function zyskKonto(o,K){if(o.proc==null)return null;if(o.min&&K<o.min)return null;
-  const lim=o.max?Math.min(K,o.max):K,p=o.okres_promocji_mies?Math.min(12,Math.round(o.okres_promocji_mies)):12,po=o.proc_po||0,b=belkaOf(o);
+  const lim=o.max?Math.min(K,o.max):K,p=Math.min(12,promoMies(o,12)),po=o.proc_po||0,b=belkaOf(o);
   let s1=lim,s2=K-lim;
   for(let m=1;m<=12;m++){const o1=r2(s1*(m<=p?o.proc:po)/1200),o2=r2(s2*po/1200);s1=r2(s1+o1-r2(o1*b));s2=r2(s2+o2-r2(o2*b));}
   return r2(s1+s2-K);}
 /* obligacje: zysk na rękę w pierwszym roku (albo do wykupu, gdy krócej); obligacja kosztuje 100 zł */
 function zyskObl(o,K){if(o.proc==null||!o.okres_mies)return null;const k=Math.floor(K/100)*100;if(!k)return null;
   const ods=r2(k*o.proc/100*Math.min(12,o.okres_mies)/12);return r2(ods-r2(ods*0.19));}
+/* porównywarka „Mam X zł na N miesięcy”: najlepsza lokata, konto i obligacje w złotówkach na rękę */
+function zyskKontoN(o,K,N){if(o.proc==null)return null;if(o.min&&K<o.min)return null;
+  const lim=o.max?Math.min(K,o.max):K,p=promoMies(o,N),po=o.proc_po||0,b=belkaOf(o);let s1=lim,s2=K-lim;
+  for(let m=1;m<=N;m++){const o1=r2(s1*(m<=p?o.proc:po)/1200),o2=r2(s2*po/1200);s1=r2(s1+o1-r2(o1*b));s2=r2(s2+o2-r2(o2*b));}return r2(s1+s2-K);}
+function zyskOblN(o,K,N){if(o.proc==null||!o.okres_mies||o.okres_mies<N)return null;const szt=Math.floor(K/100);if(!szt)return null;
+  if(N>12&&o.okres_mies>N)return null;const ods=r2(szt*100*o.proc/100*N/12),opl=o.okres_mies>N?r2(Math.min(ods,szt*(o.oplata||0))):0;
+  if(o.okres_mies>N&&o.oplata==null)return null;const net=ods-opl;return r2(net-r2(net*0.19));}
+/* to samo konto zapisane dwa razy (raz bez limitu i okresu promocji): zostaw wpis z pełnymi warunkami, żeby nie zawyżać zysku */
+function kontaPelne(){const L=OF.konta||[],pelny=o=>o.okres_promocji_mies!=null||o.proc_po!=null;
+  return L.filter(o=>pelny(o)||!L.some(q=>q!==o&&q.bank===o.bank&&q.proc===o.proc&&pelny(q)));}
+function gdzie(){const K=+$('g-k').value||0,N=+$('g-n').value,akt=o=>!(o.koniec&&o.koniec<DZIS)&&!/fundusz/i.test(o.nazwa||'');
+  const best=(L,f)=>L.filter(akt).map(o=>({o,z:f(o)})).filter(x=>x.z!=null&&x.z>0).sort((a,b)=>b.z-a.z)[0];
+  const w=[['Lokata','najlepsze-lokaty',best(OF.lokaty||[],o=>Math.abs((o.okres_mies||0)-N)<0.6?zyskLok(o,K):null)],
+    ['Konto oszczędnościowe','najlepsze-konta-oszczednosciowe',best(kontaPelne(),o=>zyskKontoN(o,K,N))],
+    ['Obligacje skarbowe','obligacje-skarbowe',best((OF.obligacje||[]).filter(o=>!/beneficjent|800\+/i.test(o.warunki||'')),o=>zyskOblN(o,K,N))]];
+  const top=Math.max(...w.map(x=>x[2]?x[2].z:-1));
+  $('gdzie-out').innerHTML=K<100?'':w.map(([t,href,x])=>x?`<div class="gcard${x.z===top?' win':''}"><small>${t}</small>${x.z===top?'<em>najwięcej na rękę</em>':''}<b>+${money(x.z)}</b>
+    <span>${esc(x.o.bank==='Skarb Państwa'?x.o.nazwa:x.o.bank+' · '+x.o.nazwa)} · ${String(x.o.proc).replace('.',',')}%${x.o.spec?' · z warunkami':''}</span><a href="${href}/">Ranking i warunki →</a></div>`
+    :`<div class="gcard"><small>${t}</small><span>Brak oferty na ${N} mies. dla tej kwoty.</span><a href="${href}/">Zobacz ranking →</a></div>`).join('');}
+['g-k','g-n'].forEach(id=>$(id).addEventListener('input',gdzie));
 function zyskOf(kind,o,K){return kind==='lokaty'?zyskLok(o,K):kind==='konta'?zyskKonto(o,K):kind==='obligacje'?zyskObl(o,K):null;}
 function ofFiltered(){
   const kind=ofKind(),bank=$('of-bank').value,okr=$('of-okres').value,cond=$('of-cond').checked,osz=OSZCZ.has(kind);
@@ -1683,7 +1762,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelec
  let t='auto';try{t=localStorage.getItem('kapital-motyw')||'auto';}catch(e){}
  const set=x=>{t=T.includes(x)?x:'auto';if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);$('themebtn-l').textContent=L[t];try{localStorage.setItem('kapital-motyw',t);}catch(e){}};
  set(t);$('themebtn').addEventListener('click',()=>set(T[(T.indexOf(t)+1)%3]));}
-$('dl-html').addEventListener('click',()=>zapisz(`kapital-${CUR.h}-${DZIS}.html`,raportHTML()));
+$('dl-html').addEventListener('click',drukujRaport);
 $('dl-csv').addEventListener('click',()=>{const c=harmonogramCSV();if(c)zapisz(`kapital-${CUR.sec==='p-kre'?'harmonogram-kredytu':'przebieg-lokaty'}-${DZIS}.csv`,c);});
 window.addEventListener('hashchange',()=>showView(location.hash.slice(1)));
 window.addEventListener('popstate',()=>showView(location.hash.slice(1)));
@@ -1708,6 +1787,7 @@ $('l-y').addEventListener('input',dlugo);
 $('side-stan').textContent=STAN?'Ostatnia aktualizacja: '+STAN:'';
 calcKre();calcLok();renderOferty();renderNBP();renderBrak();Object.values(TOOLS).forEach(f=>f());
 showView(location.hash.slice(1));
+try{gdzie();}catch(e){}
 $('f-lok').addEventListener('input',renderOferty);
 </script>
 

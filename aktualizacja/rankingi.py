@@ -190,7 +190,7 @@ def stopka(b, brak=''):
     rank = ''.join(f'<a href="{b}{s}/">{e(NAZWY_RANK[s])}</a>' for s, _ in STRONY)
     return f"""<footer>
 <div class="fcols">
-<div class="fbrand"><b>kapitał</b><p class="fnote">Bezpłatne kalkulatory kredytów i lokat oraz aktualne oferty 17 banków, pobierane bezpośrednio z ich stron.</p></div>
+<div class="fbrand"><b>kapitał</b><p class="fnote">Niezależne porównanie lokat, kont, obligacji i kredytów. Bez prowizji od banków: stawki prosto z ich stron, sprawdzane co tydzień.</p></div>
 <nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}test-zdolnosci-kredytowej/">Test zdolności kredytowej</a><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}#lokata">Lokata</a><a href="{b}#ile-moge-pozyczyc">Ile mogę pożyczyć</a><a href="{b}#oferty">Oferty banków</a></nav>
 <nav aria-label="Rankingi"><b>Rankingi miesiąca</b>{rank}</nav>
 <nav aria-label="Informacje"><b>Informacje</b><a href="{b}poradniki/">Poradniki</a><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}nota-prawna/">Nota prawna</a><a href="{b}regulamin/">Regulamin</a><a href="{b}polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="{b}licencje/">Licencje</a></nav>
@@ -235,6 +235,18 @@ def glowa(title, desc, url, b, typ='article', extra=''):
 {extra}</head>"""
 
 
+ALERT_URL = ''  # link do formularza zapisu na alerty (alerty.txt); pusty = brak przycisku
+ALERT_SLUGI = {'najlepsze-lokaty', 'najlepsze-konta-oszczednosciowe', 'obligacje-skarbowe'}
+
+
+def alert_box():
+    if not ALERT_URL:
+        return ''
+    return (f'<p class="box alertbox">🔔 <b>Alert o stawkach</b>: dostaniesz e-mail, gdy pojawi się lokata albo konto powyżej Twojego progu '
+            f'lub zmieni się oprocentowanie obligacji. Za darmo, wypisanie jednym kliknięciem. '
+            f'<a href="{e(ALERT_URL)}" rel="noopener">Zapisz się na alerty</a></p>')
+
+
 def szablon(slug, title, desc, h1, lead, stan, tresc, faq, d):
     url = SITE + slug + '/'
     ld = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -255,6 +267,7 @@ def szablon(slug, title, desc, h1, lead, stan, tresc, faq, d):
 <h1>{e(h1)}</h1>
 <p class="lead">{lead}</p>
 <span class="stamp">Dane ze stron banków z dnia {e(stan)} · ranking odświeżany co tydzień</span>
+{alert_box() if slug in ALERT_SLUGI else ''}
 {tresc}
 {'<h2>Najczęstsze pytania</h2>' + faq_html if faq else ''}
 <p><a class="cta" href="../#oferty">Porównaj wszystkie oferty i przelicz w kalkulatorze</a></p>
@@ -337,7 +350,14 @@ def strona_o_serwisie(d, stan, operator=''):
     brak_html = ('<p>Nie porównujemy:</p><ul>' + ''.join(f'<li><b>{e(b["bank"])}</b>: {e(b.get("powod") or "")}.</li>' for b in brak)
                  + '</ul><p>Zabezpieczeń stron przed automatami nie obchodzimy.</p>') if brak else ''
     tresc = f"""<div class="prose">
-<p class="lead">kapitał to bezpłatne kalkulatory kredytów i lokat oraz porównanie aktualnych ofert polskich banków. Bez rejestracji, bez reklam i bez śledzenia.</p>
+<p class="lead">kapitał to niezależna porównywarka dla oszczędzających i kredytobiorców: lokaty, konta oszczędnościowe, obligacje skarbowe i kredyty w jednym miejscu, policzone w złotówkach na rękę. Bez rejestracji, bez reklam i bez śledzenia.</p>
+<h2 id="dlaczego">Dlaczego kapitał</h2>
+<ul>
+<li><b>Nikt nie płaci za miejsce w rankingu.</b> Nie bierzemy prowizji od banków za klientów ani za wyróżnienie oferty. Kolejność wynika wyłącznie z liczb.</li>
+<li><b>Każdą liczbę da się sprawdzić.</b> Stawki pobieramy tylko z oficjalnych stron banków i Ministerstwa Finansów. Liczba trafia do serwisu, tylko jeśli dosłownie występuje na stronie źródłowej, a przy każdej ofercie jest link do źródła.</li>
+<li><b>Lokata, konto czy obligacje, dla Twojej kwoty.</b> Porównujemy różne sposoby oszczędzania obok siebie, po podatku i z uwzględnieniem limitów, okresów promocji i opłat za wcześniejszy wykup.</li>
+<li><b>Prywatność.</b> Bez plików cookie, analityki i reklam. Obliczenia wykonuje Twoja przeglądarka.</li>
+</ul>
 <h2 id="dane">Skąd pochodzą dane</h2>
 <p>Oferty pobieramy wyłącznie z oficjalnych stron banków (obecnie {len(banki)}: {e(", ".join(banki))}). Dane o obligacjach skarbowych pochodzą z oficjalnego serwisu Ministerstwa Finansów (obligacjeskarbowe.pl). Nie korzystamy z porównywarek ani pośredników.</p>
 <p>Raz w tygodniu automat odwiedza strony z ofertami, a model językowy odczytuje z nich oprocentowanie, RRSO, prowizję, okres i warunki.
@@ -442,6 +462,14 @@ def strona_404():
 """
 
 
+def alert_w_index(h):
+    """Pokazuje (albo chowa) zaproszenie na alerty w widoku ofert, zależnie od alerty.txt."""
+    return re.sub(r'<p class="hint alertbox" id="alertbox"[^>]*>.*?</p>',
+                  lambda m: (f'<p class="hint alertbox" id="alertbox">🔔 Chcesz wiedzieć, gdy pojawi się lepsza stawka? '
+                             f'<a href="{e(ALERT_URL)}" rel="noopener">Zapisz się na darmowy alert e-mail</a></p>') if ALERT_URL
+                  else '<p class="hint alertbox" id="alertbox" hidden></p>', h, count=1, flags=re.S)
+
+
 def adres_w_index(h):
     """Ustawia adres strony (domenę) w meta tagach index.html: canonical, og:url, og:image."""
     h = re.sub(r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + SITE + m.group(2), h, count=1)
@@ -452,9 +480,11 @@ def adres_w_index(h):
 
 
 def main():
-    global SITE
+    global SITE, ALERT_URL
     page = sys.argv[1]
     root = os.path.dirname(os.path.abspath(page))
+    import prawne
+    ALERT_URL = prawne.wczytaj_alerty(root)['formularz']
     cname = os.path.join(root, 'CNAME')  # plik tworzony przez GitHub Pages po podpięciu własnej domeny
     if not os.environ.get('SITE_URL') and os.path.exists(cname):
         dom = open(cname, encoding='utf-8').read().strip().split()[0]
@@ -601,9 +631,9 @@ def main():
             '<p class="box">To zestawienie jest nowe. Dane pojawią się po najbliższej cotygodniowej aktualizacji.</p>', [], d)
 
     strony['rankingi'] = strona_rankingow(d, stan, mies, {s: strony.get(s) is not None for s, _ in STRONY})
-    import artykuly, test_zdolnosci, prawne
+    import artykuly, test_zdolnosci
     prawne.R = sys.modules[__name__]
-    op, prawne_strony = prawne.generuj(os.path.dirname(os.path.abspath(page)))
+    op, prawne_strony = prawne.generuj(root)
     strony['o-serwisie'] = strona_o_serwisie(d, stan, prawne._operator_html(op).replace('<br>', ', '))
     strony.update(prawne_strony)
     test_zdolnosci.R = sys.modules[__name__]
@@ -614,7 +644,7 @@ def main():
         os.makedirs(os.path.join(root, slug), exist_ok=True)
         open(os.path.join(root, slug, 'index.html'), 'w', encoding='utf-8').write(tresc)
     open(os.path.join(root, '404.html'), 'w', encoding='utf-8').write(strona_404())
-    h2 = adres_w_index(h)
+    h2 = alert_w_index(adres_w_index(h))
     if h2 != h:
         open(page, 'w', encoding='utf-8').write(h2)
     lastmod = ds.isoformat()

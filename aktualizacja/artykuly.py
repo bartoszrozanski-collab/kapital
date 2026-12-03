@@ -405,6 +405,69 @@ ale odsetki rosną do {zlg(c72)}, czyli więcej niż przy obecnych kredytach.</p
         cta=('../../#kredyt', 'Policz ratę i koszt konsolidacji'),
         faq=[('Czy kredyt konsolidacyjny obniża ratę?', 'Zwykle tak, bo bank rozkłada dług na dłuższy okres. Dłuższy okres oznacza jednak zwykle wyższą sumę odsetek.'),
              ('Co można skonsolidować?', 'Najczęściej kredyty gotówkowe, karty kredytowe, limity w koncie i pożyczki ratalne. Część banków pozwala też dobrać dodatkową gotówkę.')]))
+
+    # 12. EDO czy lokata (aktualne stawki; scenariusze inflacji są wyraźnie oznaczone jako założenia)
+    edo = next((o for o in of.get('obligacje', []) if o.get('symbol') == 'EDO' and o.get('proc') is not None), None)
+    coi = next((o for o in of.get('obligacje', []) if o.get('symbol') == 'COI' and o.get('proc') is not None), None)
+    l12 = [o for o in lok12 if not o.get('spec')] or lok12
+    K = 10000
+    if edo and l12:
+        pe, me, fee = edo['proc'] / 100, (edo.get('marza') or 0) / 100, edo.get('oplata') or 0
+        szt = K // 100
+        ods1 = r2(K * pe); opl1 = min(ods1, szt * fee); edo1 = r2((ods1 - opl1) * 0.81)
+        pl = l12[0]['proc'] / 100
+        lok1 = r2(K * pl * 0.81)
+        wiersze = []
+        for inf in (0.02, 0.03, 0.05):
+            v = K * (1 + pe)
+            for _ in range(9):
+                v *= 1 + inf + me
+            edo10 = r2((v - K) * 0.81)
+            vl = K
+            for _ in range(10):
+                vl += r2(vl * pl * 0.81)
+            wiersze.append(f'<tr><td>inflacja {pct(inf * 100)} rocznie</td><td>{zlg(edo10)}</td><td>{zlg(r2(vl - K))}</td></tr>')
+        tresc_edo = f"""
+<h2>Aktualne stawki</h2>
+<ul>
+<li><b>{e(edo["nazwa"])}</b> (seria {e(edo.get("seria") or "")}): {pct(edo["proc"])} w pierwszym roku, potem inflacja + {pct(edo.get("marza") or 0)}. Odsetki kapitalizowane co rok, wypłata po 10 latach. Opłata za wcześniejszy wykup: {zlg(fee)} od obligacji (100 zł).</li>
+{f'<li><b>{e(coi["nazwa"])}</b>: {pct(coi["proc"])} w pierwszym roku, potem inflacja + {pct(coi.get("marza") or 0)}, odsetki wypłacane co roku.</li>' if coi else ''}
+<li><b>Najlepsza lokata roczna bez specjalnych warunków</b>: {lo(l12[0])}.</li>
+</ul>
+<h2>Na rok: {zlg(K)}</h2>
+<div class="tbl"><table>
+<tr><th></th><th>Na rękę po roku</th></tr>
+<tr><td>Lokata roczna {pct(l12[0]["proc"])}</td><td>{zlg(lok1)}</td></tr>
+<tr><td>EDO wykupione po roku (minus opłata {zlg(szt * fee)})</td><td>{zlg(edo1)}</td></tr>
+</table></div>
+<p>Na krótko EDO zwykle przegrywa: opłata za wcześniejszy wykup zjada część odsetek. Jeśli pieniądze mogą być potrzebne w ciągu roku lub dwóch,
+lepsza jest lokata, konto oszczędnościowe albo krótkie obligacje.</p>
+<h2>Na 10 lat: {zlg(K)}</h2>
+<p>Tu wynik zależy od inflacji, której nikt nie zna z góry. Poniżej trzy <b>przykładowe założenia</b> (to nie prognoza). Dla lokaty zakładamy,
+że przez 10 lat odnawiasz ją na obecnych warunkach ({pct(l12[0]["proc"])}), co w praktyce jest mało prawdopodobne: oprocentowanie lokat zmienia się razem ze stopami NBP.</p>
+<div class="tbl"><table>
+<tr><th>Założenie</th><th>EDO na rękę</th><th>Lokata na rękę</th></tr>
+{''.join(wiersze)}
+</table></div>
+<p>EDO chroni przed inflacją: im wyższa inflacja, tym wyższe odsetki. Przy lokacie realna wartość oszczędności może spadać, gdy inflacja jest wyższa niż oprocentowanie.</p>"""
+    else:
+        tresc_edo = '<p>Aktualne zestawienie EDO i lokat pojawi się po najbliższej aktualizacji danych.</p>'
+    A.append(dict(
+        slug='obligacje-edo-czy-lokata', kat='Oszczędzanie', title='Obligacje EDO czy lokata: co się bardziej opłaca?',
+        desc='EDO czy lokata? Porównanie na aktualnych stawkach: zysk po roku i po 10 latach dla 10 000 zł, opłata za wcześniejszy wykup, inflacja i podatek Belki.',
+        lead='Obligacje EDO dają ochronę przed inflacją na 10 lat, a lokata elastyczność. Policzyliśmy, co daje więcej na rękę po roku i po 10 latach, na dzisiejszych stawkach.',
+        body=tresc_edo + """
+<h2>Co wybrać</h2>
+<ul>
+<li><b>Pieniądze na 1–2 lata</b> albo poduszka finansowa: lokata, konto oszczędnościowe lub krótkie obligacje (OTS, ROR, DOR).</li>
+<li><b>Oszczędności na wiele lat</b> i obawa przed inflacją: obligacje indeksowane inflacją (EDO, COI).</li>
+<li><b>Najrozsądniej często pół na pół</b>: część elastycznie, część długoterminowo.</li>
+<li>EDO można kupić w ramach <b>IKE</b>, wtedy przy spełnieniu warunków nie płacisz podatku Belki.</li>
+</ul>
+<p>Porównaj na żywo dla własnej kwoty: <a href="../../#oferty">lokata, konto czy obligacje</a>, a także <a href="../../obligacje-skarbowe/">obligacje skarbowe</a> i <a href="../../najlepsze-lokaty/">najlepsze lokaty</a>.</p>""",
+        cta=('../../#oferty', 'Porównaj dla swojej kwoty'),
+        faq=[('Czy EDO opłaca się na rok?', 'Zwykle nie. Przy wykupie przed terminem płacisz opłatę od każdej obligacji, która zmniejsza odsetki. Na rok lepsza bywa lokata albo konto oszczędnościowe.'),
+             ('Czy na EDO można stracić?', 'Przy wcześniejszym wykupie opłata jest pobierana najwyżej do wysokości naliczonych odsetek, więc wpłaconych pieniędzy nie tracisz. Wartość realna zależy od inflacji.')]))
     return A
 
 

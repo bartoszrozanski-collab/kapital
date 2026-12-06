@@ -247,13 +247,24 @@ def obligacja_ze_strony(tekst):
     """Odczytuje obligację ze strony typu obligacji w serwisie MF (stały układ strony), bez modelu językowego.
     Zwraca None, jeśli strona nie ma tego układu (np. strona zbiorcza)."""
     t = re.sub(r'\s+', ' ', tekst or '')
+    pf = lambda x: float(x.replace(',', '.'))
     m = re.search(r'(\d+,\d+) ?% (Obligacje (\S+) ([A-Z]{3}))\b', t)
     s = re.search(r'Seria: ([A-Z]{3}\d{4})', t)
-    if not m or not s or s.group(1)[:3] != m.group(4) or m.group(3) not in OKRES_OBL:
-        return None
-    pf = lambda x: float(x.replace(',', '.'))
-    o = {'nazwa': m.group(2), 'symbol': m.group(4), 'seria': s.group(1), 'okres_mies': OKRES_OBL.get(m.group(3)), 'proc': pf(m.group(1))}
-    blok = t[m.start():t.find('Charakterystyka obligacji', m.start()) if 'Charakterystyka obligacji' in t else m.start() + 1500]
+    if m and s and s.group(1)[:3] == m.group(4) and m.group(3) in OKRES_OBL:
+        nazwa, symbol, okres, seria, proc, start = m.group(2), m.group(4), m.group(3), s.group(1), m.group(1), m.start()
+    else:
+        # układ serwisu od grudnia 2026: tytuł „Obligacje 10-letnie EDO - Obligacje skarbowe”,
+        # dalej „Seria EDO1236 Zobacz list emisyjny Oprocentowanie 5,35% …”
+        n = re.match(r' ?Obligacje (\S+) ([A-Z]{3}) - Obligacje skarbowe', t)
+        s2 = re.search(r'Seria ([A-Z]{3}\d{4}) Zobacz list emisyjny Oprocentowanie (\d+,\d+) ?%', t)
+        if not n or not s2 or s2.group(1)[:3] != n.group(2):
+            return None
+        okres = 'roczne' if n.group(1) == '1-roczne' else n.group(1)  # nazwa jak dotąd: „Obligacje roczne ROR”
+        if okres not in OKRES_OBL:
+            return None
+        nazwa, symbol, seria, proc, start = f'Obligacje {okres} {n.group(2)}', n.group(2), s2.group(1), s2.group(2), s2.start()
+    o = {'nazwa': nazwa, 'symbol': symbol, 'seria': seria, 'okres_mies': OKRES_OBL[okres], 'proc': pf(proc)}
+    blok = t[start:t.find('Charakterystyka obligacji', start) if 'Charakterystyka obligacji' in t[start:] else start + 1500]
     mi = re.search(r'marża (\d+,\d+) ?% \+ inflacja', blok)
     mn = re.search(r'stopa referencyjna NBP ?\+ ?(\d+,\d+) ?%', blok)
     if mi:
@@ -262,6 +273,8 @@ def obligacja_ze_strony(tekst):
         o['marza'] = pf(mn.group(1)); o['oprocentowanie_dalej'] = f'stopa referencyjna NBP + {mn.group(1)} pp'
     else:
         o['marza'] = None; o['oprocentowanie_dalej'] = 'stałe' if re.search(r'stałe przez cały', blok) else None
+        if o['oprocentowanie_dalej'] == 'stałe' and re.search(r'oprocentowaniu zmiennym|Oprocentowanie jest zmienne', t):
+            o['oprocentowanie_dalej'] = None  # strona sama sobie przeczy (np. DOR w grudniu 2026): nie zgadujemy
     kap = re.search(r'Kapitalizacja odsetek: (\w+)', blok); wyp = re.search(r'Wypłata odsetek: (przy wykupie|co miesiąc|co roku)', blok)
     o['odsetki'] = ', '.join(x for x in [f'kapitalizacja {kap.group(1)}' if kap and kap.group(1) != 'brak' else '',
                                           f'wypłata {wyp.group(1)}' if wyp else ''] if x) or None
@@ -304,6 +317,16 @@ def wycofana(o, url):
                                                                 f"{o.get('nazwa')} {o.get('warunki') or ''}", re.I))
 
 
+OBCE = str.maketrans('áàâäéèêëěíìîïýÿúùûüůčďňřšťžÁÉÍÝÚČĎŇŘŠŤŽ', 'aaaaeeeeeiiiiyyuuuuucdnrstzAEIYUCDNRSTZ')
+
+
+def polskie_litery(t):
+    """Model czasem wstawia czeskie/słowackie znaki (np. „gotówková”). Polskie końcówki -owa/-owy/-owe
+    poprawiamy wprost, resztę obcych znaków diakrytycznych zamieniamy na litery bez ogonków."""
+    t = re.sub(r'ov([áýé])\b', lambda m: 'ow' + {'á': 'a', 'ý': 'y', 'é': 'e'}[m.group(1)], t)
+    return t.translate(OBCE)
+
+
 def kontrola(kind, o, tekst, odrzucone, bank, url):
     o = {k: o.get(k) for k in POLA[kind]}
     o['bank'] = bank; o['url'] = url
@@ -315,6 +338,9 @@ def kontrola(kind, o, tekst, odrzucone, bank, url):
     for f in set(POLA[kind]) - LICZBOWE - {'bank', 'url'}:
         if o.get(f) is not None and not isinstance(o[f], str):
             o[f] = str(o[f])
+    for f in ('nazwa', 'warunki'):
+        if o.get(f):
+            o[f] = polskie_litery(o[f])
     if not (o.get('nazwa') or '').strip():
         odrzucone.append(f'{bank}: oferta bez nazwy odrzucona'); return None
     if wycofana(o, url):
@@ -392,6 +418,10 @@ def main():
             poprz = {k: [o for o in d['oferty'].get(k, []) if o.get('bank') == bank and o.get('url') == url] for k in KINDS}
             if bank == OBL:  # strony MF mają stały układ: odczyt bez modelu (strona zbiorcza nie daje ofert)
                 ob = obligacja_ze_strony(tekst)
+                if ob and ob.get('oprocentowanie_dalej') is None:  # brak opisu dalszego oprocentowania: zostaw dotychczasowy
+                    st = next((o for o in d['oferty'].get('obligacje', []) if o.get('symbol') == ob['symbol']), None)
+                    if st:
+                        ob['marza'], ob['oprocentowanie_dalej'] = st.get('marza'), st.get('oprocentowanie_dalej')
                 odp = {'obligacje': [ob] if ob else []}
             elif MOCK:
                 odp = {k: [{f: o.get(f) for f in POLA[k] if f not in ('bank', 'url')} for o in poprz[k]] for k in KINDS}

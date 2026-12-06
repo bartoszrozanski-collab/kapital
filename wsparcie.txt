@@ -1,0 +1,10 @@
+# Wsparcie serwisu przez czytelników (dobrowolne wpłaty)
+#
+# Wklej po dwukropku linki do swoich profili. Dopóki pole jest puste, przycisk się nie pokazuje.
+# Po zapisaniu zmian uruchom: Actions → Aktualizacja ofert banków → Run workflow.
+#
+# buycoffee:  link do profilu na buycoffee.to, np. https://buycoffee.to/twoja-nazwa
+# patronite:  link do profilu na Patronite, np. https://patronite.pl/twoja-nazwa
+
+buycoffee:
+patronite:

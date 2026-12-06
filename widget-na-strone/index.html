@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Widget porównywarki lokat, kont i obligacji na Twoją stronę | kapitał</title>
+<meta name="description" content="Darmowy widget „Lokata, konto czy obligacje?” do wklejenia na bloga lub stronę: aktualne stawki z oficjalnych stron banków, zysk na rękę po podatku.">
+<link rel="canonical" href="https://kapitalnie.eu/widget-na-strone/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Widget porównywarki lokat, kont i obligacji na Twoją stronę | kapitał">
+<meta property="og:description" content="Darmowy widget „Lokata, konto czy obligacje?” do wklejenia na bloga lub stronę: aktualne stawki z oficjalnych stron banków, zysk na rękę po podatku.">
+<meta property="og:url" content="https://kapitalnie.eu/widget-na-strone/">
+<meta property="og:image" content="https://kapitalnie.eu/logo/kapital-udostepnianie-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12235a">
+<link rel="icon" href="../logo/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo/kapital-ikona-180px.png">
+<link rel="preload" href="../fonts/Manrope-latin-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script>try{var t=localStorage.getItem('kapital-motyw');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+:root{--bg:#eef2f8;--surface:#fff;--fg:#0f1b3d;--muted:#4a5675;--line:#d9e0ec;--accent:#12235a;--soft:#e3e9f5;
+--hero:#12235a;--mint:#3ee0b0;--gold:#f2b705;--good:#0f9d6b;--warn:#b45309;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1226;--surface:#131d3a;--fg:#e7ecf7;--muted:#9aa6c4;
+--line:#26335a;--accent:#8fb4ff;--soft:#1c2b55;--hero:#0a1430;--good:#3ee0b0;--warn:#f5a524;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1226;--surface:#131d3a;--fg:#e7ecf7;--muted:#9aa6c4;--line:#26335a;--accent:#8fb4ff;
+--soft:#1c2b55;--hero:#0a1430;--good:#3ee0b0;--warn:#f5a524;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Manrope,system-ui,sans-serif}
+a{color:var(--accent)}
+.top{background:var(--hero);color:#fff}
+.top .in{max-width:980px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.wm{color:#fff;text-decoration:none;font-size:26px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center}
+.kmark{width:1.46em;height:1.46em;margin-right:.18em;overflow:visible}
+.wm b{font-family:Unbounded,Manrope,sans-serif;font-weight:700;text-transform:uppercase;font-size:.76em;letter-spacing:.02em}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+@media (max-width:700px){.top nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;width:100%;scrollbar-width:none;padding-bottom:2px}.top nav::-webkit-scrollbar{display:none}}
+.top nav a{color:#c7d0ea;text-decoration:none}.top nav a:hover,.top nav a[aria-current]{color:#fff;text-decoration:underline}
+main{max-width:980px;margin:0 auto;padding:22px 16px 48px}
+.crumb{font-size:14px;color:var(--muted)}.crumb a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.15;margin:8px 0 10px}
+h2{font-size:22px;margin:34px 0 12px}
+.lead{font-size:17px;color:var(--muted);max-width:70ch;margin:0 0 6px}
+.stamp{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 12px;font-size:14px;margin:8px 0 4px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.top3 .box{margin:0}
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;
+grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
+.nr{font:700 15px "JetBrains Mono",monospace;color:var(--muted);padding-top:3px}
+.bank{font-weight:800}.name{color:var(--muted);font-size:15px}
+.big{font:700 24px "JetBrains Mono",monospace;color:var(--good);text-align:right;white-space:nowrap}
+.big small{display:block;font:600 12px Manrope,sans-serif;color:var(--muted)}
+.meta{grid-column:2/4;font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;column-gap:6px}
+.meta span+span:before{content:"· ";margin-right:0}
+.cond{grid-column:2/4;font-size:14px;margin:2px 0 0}
+.warn{color:var(--warn)}
+.links{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:4px}
+@media (max-width:560px){.card{grid-template-columns:auto 1fr}.big{grid-column:2;text-align:left}
+.meta,.cond,.links{grid-column:1/3}}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+.note{font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:22px;font-size:14px;color:var(--muted)}
+.fcols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px;margin-bottom:16px}
+.fcols b{display:block;color:var(--fg);margin-bottom:6px}
+.fcols nav{display:flex;flex-direction:column;gap:5px}
+.fcols a{color:var(--muted);text-decoration:none}.fcols a:hover{color:var(--accent);text-decoration:underline}
+.fbrand b{font-family:Unbounded,Manrope,sans-serif;text-transform:uppercase;letter-spacing:.02em;font-size:14px}
+.fnote{font-size:13px;margin:0}
+@media (max-width:760px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
+.prose{max-width:72ch}.prose p,.prose li{margin:0 0 10px}.prose h2{scroll-margin-top:16px}
+.cta{display:inline-block;background:var(--hero);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 16px;margin-top:8px}
+.fsup{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.fsup p{margin:0;flex:1 1 320px;font-size:13.5px}.fsup .sb{display:flex;flex-wrap:wrap;gap:8px}.supbtn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line);color:inherit;background:transparent}.supbtn.kawa{background:#ffdd00;border-color:#ffdd00;color:#1b1b1b}</style>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Kapitał", "item": "https://kapitalnie.eu/"}, {"@type": "ListItem", "position": 2, "name": "Widget na Twoją stronę", "item": "https://kapitalnie.eu/widget-na-strone/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Czy widget jest darmowy?", "acceptedAnswer": {"@type": "Answer", "text": "Tak, również do użytku komercyjnego. Prosimy tylko o pozostawienie linku do kapitalnie.eu pod widgetem."}}, {"@type": "Question", "name": "Jak często widget się aktualizuje?", "acceptedAnswer": {"@type": "Answer", "text": "Razem z serwisem, co tydzień. Ostatnie dane: 06.12.2026."}}, {"@type": "Question", "name": "Czy widget zbiera dane czytelników?", "acceptedAnswer": {"@type": "Answer", "text": "Nie używa cookies ani narzędzi analitycznych. Wpisana kwota nie jest nigdzie wysyłana, wszystko liczy się w przeglądarce czytelnika."}}]}]</script>
+</head>
+<body>
+<header class="top"><div class="in">
+<a class="wm" href="../" aria-label="kapitał – strona główna"><svg class="kmark" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(-2 0)"><rect x="20" y="12" width="14" height="76" rx="2" fill="currentColor"/><path d="M37 39 V30 H46 V21 H55 V12 H84 L37 59 Z" fill="var(--mint)"/><path d="M37 59 L46 50 L84 88 H55 V79 H46 V70 H37 Z" fill="var(--gold)"/></g></svg><b>kapitał</b></a>
+<nav aria-label="Menu"><a href="../">Kalkulatory</a><a href="../#oferty">Oferty banków</a><a href="../rankingi/">Rankingi</a><a href="../test-zdolnosci-kredytowej/">Test zdolności</a><a href="../poradniki/">Poradniki</a><a href="../o-serwisie/">O serwisie</a></nav>
+</div></header>
+<main>
+<div class="crumb"><a href="../">Kapitał</a> › Widget na Twoją stronę</div>
+<h1>Widget na Twoją stronę</h1>
+<p class="lead">Darmowa porównywarka „Lokata, konto czy obligacje?” do wklejenia na bloga albo stronę firmy. Czytelnik wpisuje kwotę i od razu widzi, gdzie dostanie najwięcej na rękę. Dane aktualizują się same co tydzień.</p>
+<span class="stamp">Dane ze stron banków z dnia 06.12.2026 · ranking odświeżany co tydzień</span>
+
+<h2>Podgląd</h2>
+<div class="box" style="padding:0;border:0;background:none"><iframe id="wprev" src="../widget/index.html?kwota=20000&amp;okres=12" title="Podgląd widgetu" width="100%" height="510" style="border:0;max-width:520px"></iframe></div>
+<h2>Ustaw i skopiuj kod</h2>
+<div class="box" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end">
+<label>Domyślna kwota<br><input id="wk" type="number" min="100" step="1000" value="20000" style="font:inherit;padding:6px 8px;width:9em"> zł</label>
+<label>Okres<br><select id="wn" style="font:inherit;padding:6px 8px"><option value="3">3 miesiące</option><option value="6">6 miesięcy</option><option value="12" selected>12 miesięcy</option></select></label>
+<label>Kolory<br><select id="wm" style="font:inherit;padding:6px 8px"><option value="">jak w systemie czytelnika</option><option value="jasny">jasne</option><option value="ciemny">ciemne</option></select></label>
+</div>
+<p><textarea id="wkod" readonly rows="5" style="width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid #ccd3e3;border-radius:8px">&lt;iframe src=&quot;https://kapitalnie.eu/widget/?kwota=20000&amp;amp;okres=12&quot; title=&quot;Porównywarka: lokata, konto czy obligacje&quot; width=&quot;100%&quot; height=&quot;510&quot; style=&quot;border:0;max-width:520px&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
+&lt;p style=&quot;font-size:13px&quot;&gt;Porównanie stawek: &lt;a href=&quot;https://kapitalnie.eu/&quot;&gt;kapitalnie.eu&lt;/a&gt;&lt;/p&gt;</textarea></p>
+<p><button id="wcopy" type="button" class="cta" style="border:0;cursor:pointer;font:inherit">Kopiuj kod</button> <span id="wok" class="note"></span></p>
+<p class="note">Wklej kod w edytorze strony jako blok HTML (w WordPressie: blok „Własny HTML”). Widget sam dopasowuje szerokość, działa na telefonach i aktualizuje się co tydzień razem z serwisem.</p>
+<script>
+(function(){var S="https://kapitalnie.eu/",k=document.getElementById('wk'),n=document.getElementById('wn'),m=document.getElementById('wm'),t=document.getElementById('wkod'),pv=document.getElementById('wprev');
+function q(){return 'kwota='+Math.max(100,Math.round(+k.value||20000))+'&amp;okres='+n.value+(m.value?'&amp;motyw='+m.value:'');}
+function upd(){t.value='<iframe src="'+S+'widget/?'+q()+'" title="Porównywarka: lokata, konto czy obligacje" width="100%" height="510" style="border:0;max-width:520px" loading="lazy"></iframe>\n<p style="font-size:13px">Porównanie stawek: <a href="'+S+'">kapitalnie.eu</a></p>';
+  pv.src='../widget/index.html?'+q().replace(/&amp;/g,'&');}
+[k,n,m].forEach(function(x){x.addEventListener('change',upd);});
+document.getElementById('wcopy').addEventListener('click',function(){t.select();var ok=document.getElementById('wok');
+  (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){ok.textContent='Skopiowano.';},function(){document.execCommand('copy');ok.textContent='Skopiowano.';});});
+})();
+</script>
+<h2>Zasady</h2>
+<ul>
+<li>Widget jest <b>bezpłatny</b>, także na stronach firmowych i blogach z reklamami.</li>
+<li>Zostaw pod widgetem link do kapitalnie.eu (jest w kodzie). Nie zmieniaj treści ani wyników widgetu.</li>
+<li>Dane pochodzą z oficjalnych stron banków i Ministerstwa Finansów i są odświeżane co tydzień. To informacja, a nie porada ani oferta: przed decyzją czytelnik powinien sprawdzić warunki na stronie banku.</li>
+<li>Kolejność wyników zależy wyłącznie od zysku na rękę dla podanej kwoty i okresu. Nikt nie płaci za miejsce w widgecie.</li>
+<li>Widget nie używa cookies, reklam ani narzędzi śledzących. Jak każda strona serwisu jest wyświetlany z GitHub Pages, który technicznie przetwarza adres IP (szczegóły w <a href="../polityka-prywatnosci/">polityce prywatności</a>).</li>
+</ul>
+<h2>Najczęstsze pytania</h2><details><summary>Czy widget jest darmowy?</summary><p>Tak, również do użytku komercyjnego. Prosimy tylko o pozostawienie linku do kapitalnie.eu pod widgetem.</p></details><details><summary>Jak często widget się aktualizuje?</summary><p>Razem z serwisem, co tydzień. Ostatnie dane: 06.12.2026.</p></details><details><summary>Czy widget zbiera dane czytelników?</summary><p>Nie używa cookies ani narzędzi analitycznych. Wpisana kwota nie jest nigdzie wysyłana, wszystko liczy się w przeglądarce czytelnika.</p></details>
+<p><a class="cta" href="../#oferty">Porównaj wszystkie oferty i przelicz w kalkulatorze</a></p>
+<footer>
+<div class="fcols">
+<div class="fbrand"><b>kapitał</b><p class="fnote">Niezależne porównanie lokat, kont, obligacji i kredytów. Bez prowizji od banków: stawki prosto z ich stron, sprawdzane co tydzień.</p></div>
+<nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="../#oferty">Lokata, konto czy obligacje?</a><a href="../#lokata">Lokata</a><a href="../#nadplata-czy-lokata">Nadpłacić czy oszczędzać?</a><a href="../#kredyt">Rata, koszt i RRSO</a><a href="../test-zdolnosci-kredytowej/">Test zdolności kredytowej</a></nav>
+<nav aria-label="Rankingi"><b>Rankingi miesiąca</b><a href="../najlepsze-lokaty/">Najlepsze lokaty</a><a href="../najlepsze-konta-oszczednosciowe/">Konta oszczędnościowe</a><a href="../obligacje-skarbowe/">Obligacje skarbowe</a><a href="../kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="../kredyty-hipoteczne/">Kredyty hipoteczne</a><a href="../kredyty-konsolidacyjne/">Kredyty konsolidacyjne</a></nav>
+<nav aria-label="Informacje"><b>Informacje</b><a href="../poradniki/">Poradniki</a><a href="../o-serwisie/">O serwisie i metodologia</a><a href="../widget-na-strone/">Widget na Twoją stronę</a><a href="../nota-prawna/">Nota prawna</a><a href="../regulamin/">Regulamin</a><a href="../polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="../licencje/">Licencje</a></nav>
+</div>
+
+<p class="fnote">Dane pochodzą z oficjalnych stron banków i są sprawdzane automatycznie co tydzień. Rankingi i wyliczenia nie są poradą ani rekomendacją:
+przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci. Bez danych: ING Bank Śląski, BOŚ Bank, Banki spółdzielcze (SGB, BPS lokalnie). © 2026 kapitał. Wszelkie prawa zastrzeżone.</p>
+</footer>
+</main>
+</body>
+</html>

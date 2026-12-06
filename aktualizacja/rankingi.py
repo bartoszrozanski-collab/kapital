@@ -185,6 +185,32 @@ NAZWY_RANK = {'najlepsze-lokaty': 'Najlepsze lokaty', 'najlepsze-konta-oszczedno
 REPO = 'https://github.com/bartoszrozanski-collab/kapital'
 
 
+WSPARCIE = {}  # linki do buycoffee.to i Patronite (wsparcie.txt); puste = brak przycisków
+SUP_CSS = ('.fsup{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}'
+           '.fsup p{margin:0;flex:1 1 320px;font-size:13.5px}.fsup .sb{display:flex;flex-wrap:wrap;gap:8px}'
+           '.supbtn{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;text-decoration:none;'
+           'border:1px solid var(--line);color:inherit;background:transparent}.supbtn.kawa{background:#ffdd00;border-color:#ffdd00;color:#1b1b1b}')
+CSS += SUP_CSS
+
+
+def wsparcie_html():
+    """Przyciski „Postaw kawę” i „Zostań patronem” (zwykłe linki, bez skryptów i obrazków z zewnątrz)."""
+    b = []
+    if WSPARCIE.get('buycoffee'):
+        b.append(f'<a class="supbtn kawa" href="{e(WSPARCIE["buycoffee"])}" target="_blank" rel="noopener">☕ Postaw kawę</a>')
+    if WSPARCIE.get('patronite'):
+        b.append(f'<a class="supbtn" href="{e(WSPARCIE["patronite"])}" target="_blank" rel="noopener">Zostań patronem</a>')
+    if not b:
+        return ''
+    return ('<div class="fsup"><p><b>Wspieraj niezależność.</b> kapitał nie ma reklam, prowizji od banków ani płatnych miejsc w rankingach. '
+            f'Utrzymuje się z dobrowolnych wpłat czytelników.</p><div class="sb">{"".join(b)}</div></div>')
+
+
+def wsparcie_w_index(h):
+    """Wstawia (albo chowa) przyciski wsparcia w stopce index.html, zależnie od wsparcie.txt."""
+    return re.sub(r'<!--wsparcie-->.*?<!--/wsparcie-->', lambda m: '<!--wsparcie-->' + wsparcie_html() + '<!--/wsparcie-->', h, count=1, flags=re.S)
+
+
 def stopka(b, brak=''):
     """Wspólna stopka; b to prefiks ścieżek do katalogu głównego strony (np. '../')."""
     rank = ''.join(f'<a href="{b}{s}/">{e(NAZWY_RANK[s])}</a>' for s, _ in STRONY)
@@ -193,8 +219,9 @@ def stopka(b, brak=''):
 <div class="fbrand"><b>kapitał</b><p class="fnote">Niezależne porównanie lokat, kont, obligacji i kredytów. Bez prowizji od banków: stawki prosto z ich stron, sprawdzane co tydzień.</p></div>
 <nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}#oferty">Lokata, konto czy obligacje?</a><a href="{b}#lokata">Lokata</a><a href="{b}#nadplata-czy-lokata">Nadpłacić czy oszczędzać?</a><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}test-zdolnosci-kredytowej/">Test zdolności kredytowej</a></nav>
 <nav aria-label="Rankingi"><b>Rankingi miesiąca</b>{rank}</nav>
-<nav aria-label="Informacje"><b>Informacje</b><a href="{b}poradniki/">Poradniki</a><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}nota-prawna/">Nota prawna</a><a href="{b}regulamin/">Regulamin</a><a href="{b}polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="{b}licencje/">Licencje</a></nav>
+<nav aria-label="Informacje"><b>Informacje</b><a href="{b}poradniki/">Poradniki</a><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}widget-na-strone/">Widget na Twoją stronę</a><a href="{b}nota-prawna/">Nota prawna</a><a href="{b}regulamin/">Regulamin</a><a href="{b}polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="{b}licencje/">Licencje</a></nav>
 </div>
+{wsparcie_html()}
 <p class="fnote">Dane pochodzą z oficjalnych stron banków i są sprawdzane automatycznie co tydzień. Rankingi i wyliczenia nie są poradą ani rekomendacją:
 przed decyzją sprawdź aktualne warunki na stronie banku. Kolejność zależy wyłącznie od liczb, nikt za nią nie płaci.{brak} © {datetime.date.today().year} kapitał. Wszelkie prawa zastrzeżone.</p>
 </footer>"""
@@ -380,6 +407,9 @@ Szczegóły i Twoje prawa (RODO) opisuje <a href="../polityka-prywatnosci/">poli
 <p>Wyliczenia mają charakter poglądowy. Serwis nie jest doradcą finansowym ani pośrednikiem kredytowym i nie przedstawia ofert w rozumieniu prawa.
 Ostateczne warunki zależą od banku i Twojej sytuacji: przed podpisaniem umowy sprawdź je u źródła. Więcej w <a href="../nota-prawna/">nocie prawnej</a>
 i <a href="../regulamin/">regulaminie</a>.</p>
+{('<h2 id="wsparcie">Wesprzyj kapitał</h2><p>Serwis nie zarabia na bankach: nie ma reklam, linków partnerskich ani płatnych miejsc w rankingach, '
+  'dzięki czemu kolejność ofert zależy tylko od liczb. Koszty utrzymania (domena, automatyczne pobieranie danych) pokrywają dobrowolne wpłaty czytelników. '
+  'Wpłata nie daje wpływu na treść ani rankingi.</p>' + wsparcie_html()) if wsparcie_html() else ''}
 <h2 id="kontakt">Kontakt i błędy w danych</h2>
 <p>Operator serwisu: {operator}.</p>
 <p>Jeśli zauważysz nieaktualną albo błędną ofertę, napisz do nas albo zgłoś ją w <a href="{REPO}/issues" rel="noopener">zgłoszeniach projektu na GitHubie</a>.
@@ -485,6 +515,7 @@ def main():
     root = os.path.dirname(os.path.abspath(page))
     import prawne
     ALERT_URL = prawne.wczytaj_alerty(root)['formularz']
+    WSPARCIE.clear(); WSPARCIE.update(prawne.wczytaj_wsparcie(root))
     cname = os.path.join(root, 'CNAME')  # plik tworzony przez GitHub Pages po podpięciu własnej domeny
     if not os.environ.get('SITE_URL') and os.path.exists(cname):
         dom = open(cname, encoding='utf-8').read().strip().split()[0]
@@ -640,11 +671,16 @@ def main():
     strony['test-zdolnosci-kredytowej'] = test_zdolnosci.strona(d, stan)
     artykuly.R = sys.modules[__name__]  # ten sam moduł (z tym samym adresem strony), nie druga kopia
     strony.update(artykuly.generuj(d, stan, ds))
+    import widget
+    widget.R = sys.modules[__name__]
+    strony['widget-na-strone'] = widget.strona(stan, d)
     for slug, tresc in strony.items():
         os.makedirs(os.path.join(root, slug), exist_ok=True)
         open(os.path.join(root, slug, 'index.html'), 'w', encoding='utf-8').write(tresc)
     open(os.path.join(root, '404.html'), 'w', encoding='utf-8').write(strona_404())
-    h2 = alert_w_index(adres_w_index(h))
+    os.makedirs(os.path.join(root, 'widget'), exist_ok=True)  # sam widget: bez mapy strony (noindex)
+    open(os.path.join(root, 'widget', 'index.html'), 'w', encoding='utf-8').write(widget.widget(d, stan, h, dzis))
+    h2 = wsparcie_w_index(alert_w_index(adres_w_index(h)))
     if h2 != h:
         open(page, 'w', encoding='utf-8').write(h2)
     lastmod = ds.isoformat()

@@ -58,6 +58,8 @@ Na GitHubie: **Add file → Create new file**.
 2. Wklej treść pliku `alerty.yml`, który dostałeś osobno.
 3. Kliknij **Commit changes**.
 
+Ten sam plik po każdej publikacji zgłasza też strony do Binga (IndexNow). Ta część działa od razu, nawet zanim skonfigurujesz Brevo.
+
 ## 7. Uruchom
 **Actions → Aktualizacja ofert banków → Run workflow**, żeby strony się przebudowały. Na stronie pojawią się wtedy:
 - przycisk „Zapisz się na alerty” w ofertach i rankingach oszczędności;

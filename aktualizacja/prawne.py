@@ -9,7 +9,7 @@ import sys
 
 R = None  # ustawiane przez rankingi.py
 POLA = ('nazwa', 'adres', 'email', 'nip', 'regon', 'krs')
-WERSJA_REG = '2 grudnia 2026'  # zmień przy każdej zmianie treści regulaminu lub polityki
+WERSJA_REG = '4 grudnia 2026'  # zmień przy każdej zmianie treści regulaminu lub polityki
 
 
 def wczytaj_plik(root, nazwa, pola):
@@ -39,6 +39,21 @@ def wczytaj_alerty(root):
     if not a['formularz'].startswith('https://'):
         a['formularz'] = ''
     return a
+
+
+POLA_WSPARCIA = ('buycoffee', 'patronite')
+
+
+def wczytaj_wsparcie(root):
+    """Linki do profili wsparcia; akceptuje tylko adresy tych dwóch serwisów."""
+    w = wczytaj_plik(root, 'wsparcie.txt', POLA_WSPARCIA)
+    pref = {'buycoffee': ('https://buycoffee.to/',), 'patronite': ('https://patronite.pl/', 'https://www.patronite.pl/')}
+    return {k: v if v.startswith(pref[k]) and len(v) > len(pref[k][0]) + 1 else '' for k, v in w.items()}
+
+
+def _platformy(ws):
+    n = [x for k, x in (('buycoffee', 'buycoffee.to'), ('patronite', 'Patronite')) if ws.get(k)]
+    return ' i '.join(n)
 
 
 def _pole(op, k, opis):
@@ -101,7 +116,8 @@ ALERT_UMOWA = ('<li>Umowa o świadczenie usługi alertów e-mail zostaje zawarta
                'albo pisząc do Operatora. Alerty są wysyłane po cotygodniowej aktualizacji danych i tylko wtedy, gdy pojawi się oferta spełniająca warunki Użytkownika.</li>')
 
 
-def regulamin(op, alerty=False):
+def regulamin(op, alerty=False, ws=None):
+    ws = ws or {}
     REPO = R.REPO
     t = f"""<p class="wersja">Obowiązuje od {WERSJA_REG}.</p>
 <p class="toc"><a href="#s1">Postanowienia ogólne</a><a href="#s2">Usługi</a><a href="#s3">Wymagania techniczne</a><a href="#s4">Zasady korzystania</a>
@@ -143,7 +159,9 @@ i nie wykonuje czynności pośrednictwa w rozumieniu ustawy o kredycie konsumenc
 <li>Informacje o produktach bankowych nie stanowią oferty w rozumieniu art. 66 Kodeksu cywilnego ani rekomendacji.
 Wiążące są wyłącznie warunki przedstawione przez bank, a decyzję kredytową podejmuje bank po własnej ocenie zdolności kredytowej.</li>
 <li>Wskaźnik w teście zdolności kredytowej nie jest oceną punktową Biura Informacji Kredytowej (BIK) ani żadnego banku i nie korzysta z ich danych.</li>
-<li>Kolejność ofert w rankingach zależy wyłącznie od wskazanych parametrów (oprocentowania lub RRSO). Operator nie pobiera opłat za umieszczenie ani pozycję oferty.</li>
+<li>Kolejność ofert w rankingach zależy wyłącznie od wskazanych parametrów (oprocentowania lub RRSO). Operator nie pobiera opłat za umieszczenie ani pozycję oferty.</li>{f'''
+<li>Użytkownik może dobrowolnie wesprzeć Serwis wpłatą za pośrednictwem serwisu {_platformy(ws)}. Wpłata jest darowizną na utrzymanie Serwisu: nie jest zapłatą za usługi,
+nie daje dodatkowych uprawnień ani wpływu na treść i kolejność ofert. Wpłaty obsługuje operator danego serwisu na podstawie własnego regulaminu.</li>''' if _platformy(ws) else ''}
 </ol>
 <h2 id="s6">§ 6. Odpowiedzialność</h2>
 <ol>
@@ -190,7 +208,9 @@ ALERT_ODBIORCA = (' Listę osób zapisanych na alerty i wysyłkę wiadomości ob
                   'Formularz zapisu jest wyświetlany na stronie Brevo i tam obowiązują zasady Brevo dotyczące plików cookie.')
 
 
-def polityka(op, alerty=False):
+def polityka(op, alerty=False, ws=None):
+    ws = ws or {}
+    pl = _platformy(ws)
     t = f"""<p class="wersja">Obowiązuje od {WERSJA_REG}.</p>
 <p class="lead">W skrócie: z Serwisu korzystasz anonimowo. Nie używamy plików cookie, analityki ani reklam, a kwoty wpisane w kalkulatorach nie opuszczają Twojej przeglądarki.
 Dane osobowe przetwarzamy tylko wtedy, gdy sam się z nami skontaktujesz{' albo zapiszesz się na alerty e-mail' if alerty else ''}.</p>
@@ -207,7 +227,11 @@ Nie są wysyłane do Administratora ani nikogo innego i nie są zapisywane. Admi
 aby odpowiedzieć i rozpatrzyć sprawę. Podstawa prawna: art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes, czyli prowadzenie korespondencji),
 a przy reklamacjach art. 6 ust. 1 lit. b i c RODO. Dane przechowujemy do zakończenia sprawy, a potem do upływu terminu przedawnienia ewentualnych roszczeń.
 Podanie danych jest dobrowolne, ale bez adresu e-mail nie możemy odpowiedzieć.</li>
-{ALERT_DANE if alerty else ''}<li><b>Zgłoszenia na GitHubie.</b> Zgłoszenia w repozytorium projektu są publiczne i podlegają <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">zasadom prywatności GitHub</a>.
+{ALERT_DANE if alerty else ''}{f'''<li><b>Wsparcie przez {pl}.</b> Wpłatę obsługuje {pl} jako odrębny administrator, na swojej stronie i według własnej polityki prywatności;
+dane karty i płatności nie trafiają do nas. Od serwisu wpłat otrzymujemy informacje o wsparciu: imię lub pseudonim, kwotę, ewentualną wiadomość i, jeśli je udostępnisz, adres e-mail.
+Przetwarzamy je, aby przyjąć wpłatę, podziękować i rozliczyć przychód (art. 6 ust. 1 lit. b i c RODO), przez czas wymagany przepisami podatkowymi,
+czyli do 5 lat od końca roku, w którym wpłata wpłynęła.</li>
+''' if pl else ''}<li><b>Zgłoszenia na GitHubie.</b> Zgłoszenia w repozytorium projektu są publiczne i podlegają <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">zasadom prywatności GitHub</a>.
 Nie umieszczaj w nich danych, których nie chcesz ujawniać.</li>
 <li><b>Dane techniczne połączenia.</b> Serwis działa na platformie GitHub Pages. Przy każdym wejściu na stronę GitHub, Inc. zapisuje techniczne dane połączenia,
 w tym adres IP, w celu zapewnienia bezpieczeństwa usługi, zgodnie ze swoim <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">oświadczeniem o prywatności</a>.
@@ -218,7 +242,7 @@ Administrator nie otrzymuje tych danych i nie korzysta z nich.</li>
 <p>Dane z korespondencji mogą być przetwarzane przez dostawcę poczty elektronicznej Administratora, a dane techniczne połączenia przez GitHub, Inc. (USA).{ALERT_ODBIORCA if alerty else ''}
 Przekazanie danych do USA odbywa się na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework)
 albo standardowych klauzul umownych, zgodnie z zasadami GitHub. Nie sprzedajemy danych i nie udostępniamy ich w celach marketingowych.</p>
-<p>Linki do banków prowadzą do ich stron. Po przejściu na stronę banku obowiązuje polityka prywatności banku.</p>
+<p>Linki do banków prowadzą do ich stron. Po przejściu na stronę banku obowiązuje polityka prywatności banku.{' Przyciski wsparcia są zwykłymi linkami: dopóki ich nie klikniesz, Twoja przeglądarka nie łączy się z ' + pl + '.' if pl else ''}</p>
 <h2 id="prawa">4. Twoje prawa</h2>
 <p>Masz prawo do: dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia danych oraz wniesienia sprzeciwu wobec przetwarzania
 opartego na prawnie uzasadnionym interesie (art. 15–21 RODO). Aby z nich skorzystać, napisz na adres podany w punkcie 1.</p>
@@ -239,7 +263,8 @@ Zapisujemy go dopiero po kliknięciu przycisku zmiany motywu. Jest to niezbędne
                    'Polityka prywatności i cookies', t, op)
 
 
-def nota(op):
+def nota(op, ws=None):
+    ws = ws or {}
     t = f"""<h2 id="operator">Operator serwisu</h2>
 <p>{_operator_html(op)}</p>
 <h2 id="charakter">Charakter serwisu</h2>
@@ -255,7 +280,7 @@ def nota(op):
 Dane są aktualizowane co tydzień i oznaczone datą. Przy każdej ofercie jest link do strony źródłowej. Metodę opisuje strona <a href="../o-serwisie/#metodologia">O serwisie i metodologia</a>.</p>
 <h2 id="ranking">Niezależność rankingów</h2>
 <p>Kolejność w rankingach wynika wyłącznie z liczb (oprocentowanie dla oszczędności, RRSO dla kredytów). Serwis nie ma umów z bankami, nie wyświetla reklam
-i nikt nie płaci za umieszczenie ani pozycję oferty.</p>
+i nikt nie płaci za umieszczenie ani pozycję oferty.{f' Serwis utrzymuje się z dobrowolnych wpłat czytelników przez {_platformy(ws)}. Wpłaty nie dają wpływu na treść ani kolejność ofert.' if _platformy(ws) else ''}</p>
 <h2 id="znaki">Znaki towarowe</h2>
 <p>Nazwy banków i produktów są używane wyłącznie w celu ich identyfikacji i należą do ich właścicieli. Serwis nie jest powiązany z żadnym bankiem ani z Biurem Informacji Kredytowej S.A.</p>
 <h2 id="dokumenty">Dokumenty</h2>
@@ -300,4 +325,5 @@ def generuj(root):
     if braki(op):
         print('UWAGA: w pliku dane-operatora.txt brakuje pól: ' + ', '.join(braki(op)) +
               ' (regulamin i polityka prywatności pokazują je jako „do uzupełnienia”)', file=sys.stderr)
-    return op, {'regulamin': regulamin(op, al), 'polityka-prywatnosci': polityka(op, al), 'nota-prawna': nota(op), 'licencje': licencje(op)}
+    ws = wczytaj_wsparcie(root)
+    return op, {'regulamin': regulamin(op, al, ws), 'polityka-prywatnosci': polityka(op, al, ws), 'nota-prawna': nota(op, ws), 'licencje': licencje(op)}

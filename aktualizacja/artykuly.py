@@ -468,6 +468,160 @@ lepsza jest lokata, konto oszczędnościowe albo krótkie obligacje.</p>
         cta=('../../#oferty', 'Porównaj dla swojej kwoty'),
         faq=[('Czy EDO opłaca się na rok?', 'Zwykle nie. Przy wykupie przed terminem płacisz opłatę od każdej obligacji, która zmniejsza odsetki. Na rok lepsza bywa lokata albo konto oszczędnościowe.'),
              ('Czy na EDO można stracić?', 'Przy wcześniejszym wykupie opłata jest pobierana najwyżej do wysokości naliczonych odsetek, więc wpłaconych pieniędzy nie tracisz. Wartość realna zależy od inflacji.')]))
+
+    # ---------- nowe poradniki (grudzień 2026) ----------
+    akt = lambda o: not (o.get('koniec') and o['koniec'] < R.DZIS)
+    obl = {re.search(r'\b([A-Z]{3})\b', o.get('nazwa') or '').group(1): o for o in of.get('obligacje', [])
+           if o.get('proc') is not None and re.search(r'\b[A-Z]{3}\b', o.get('nazwa') or '')}
+    konta = sorted([o for o in of.get('konta', []) if akt(o) and o.get('proc') is not None], key=lambda o: -o['proc'])
+    ko = lambda o: (f'{e(o.get("nazwa"))} w {e(o["bank"])}: {pct(o["proc"])}' + (f' do {zl(o["max"])}' if o.get('max') else '')
+                    + (f' przez {okres(o["okres_promocji_mies"])}' if o.get('okres_promocji_mies') else '')
+                    + (f', potem {pct(o["proc_po"])}' if o.get('proc_po') is not None else ''))
+
+    # 13. Oszczędzanie dla dziecka
+    DZ = re.compile(r'Samodzielnia|dla młodych|Młodzi|13\+|nastolat|dla dzieci', re.I)
+    dz = sorted([(k, o) for k in ('lokaty', 'konta') for o in of.get(k, []) if akt(o) and o.get('proc') is not None
+                 and DZ.search(o.get('nazwa') or '')], key=lambda x: -x[1]['proc'])
+    wiersze_dz = ''.join(f'<tr><td>{e(o["bank"])}<br><small>{e(o.get("nazwa"))}</small></td><td>{"lokata" if k == "lokaty" else "konto"}</td>'
+                         f'<td>{pct(o["proc"])}</td><td>{zl(o["max"]) if o.get("max") else "bez limitu"}</td></tr>' for k, o in dz)
+    K_dz, lat = 200, 18
+    wplaty = K_dz * 12 * lat
+    def odkladanie(rok_proc):  # 200 zł miesięcznie, kapitalizacja miesięczna, podatek od każdej kapitalizacji
+        s = 0.0
+        for _ in range(12 * lat):
+            s += K_dz
+            ods = s * rok_proc / 100 / 12
+            s += ods - ods * 0.19
+        return s
+    sym = ''.join(f'<tr><td>{pct(p)}</td><td>{zlg(odkladanie(p))}</td><td>{zlg(odkladanie(p) - wplaty)}</td></tr>' for p in (2, 4, 6))
+    A.append(dict(
+        slug='oszczedzanie-dla-dziecka', kat='Oszczędzanie', title='Lokata i konto dla dziecka: jak oszczędzać na przyszłość dziecka',
+        opublikowano='2026-12-07',
+        desc='Lokata, konto oszczędnościowe czy obligacje dla dziecka? Aktualne oferty dla dzieci i nastolatków, ile da odkładanie 200 zł miesięcznie przez 18 lat i na co uważać.',
+        lead='Banki mają lokaty i konta oszczędnościowe tylko dla dzieci i nastolatków, często z wyższym oprocentowaniem. Pokazujemy aktualne oferty i liczymy, ile da regularne odkładanie.',
+        body=f"""
+<h2>Oferty dla dzieci i nastolatków</h2>
+{f'''<p>Oferty z oficjalnych stron banków, stan na {e(stan)}. Zwykle wymagają konta dla dziecka w tym samym banku i mają niski limit kwoty.</p>
+<div class="tbl"><table><tr><th>Bank i oferta</th><th>Rodzaj</th><th>Oprocentowanie</th><th>Limit</th></tr>{wiersze_dz}</table></div>''' if dz else
+'<p>Aktualne oferty dla dzieci pojawią się tu po najbliższej aktualizacji danych.</p>'}
+<p>Uwaga na promocje: wysokie oprocentowanie często obowiązuje tylko przez kilka miesięcy albo do niewielkiej kwoty. Po promocji stawka spada, czasem prawie do zera.
+Szczegóły każdej oferty są w <a href="../../najlepsze-konta-oszczednosciowe/">rankingu kont</a> i <a href="../../najlepsze-lokaty/">rankingu lokat</a>.</p>
+<h2>Kto zakłada konto dziecku</h2>
+<ul>
+<li><b>Dziecko do 13. roku życia</b> nie może samo zawierać umów, więc rachunek zakłada i prowadzi rodzic (przedstawiciel ustawowy).</li>
+<li><b>Nastolatek od 13 do 18 lat</b> ma ograniczoną zdolność do czynności prawnych: może mieć własne konto i kartę, ale potrzebuje zgody rodzica.</li>
+<li>Pieniądze zgromadzone na rachunku dziecka należą do dziecka. Rodzic zarządza nimi w jego interesie.</li>
+</ul>
+<h2>Ile da odkładanie 200 zł miesięcznie przez 18 lat</h2>
+<p>Wpłacasz {zlg(K_dz)} co miesiąc od urodzenia do 18. urodzin, razem {zlg(wplaty)}. Tabela pokazuje stan oszczędności przy różnym
+oprocentowaniu, z miesięczną kapitalizacją i po podatku Belki. To <b>przykład</b>, nie prognoza: oprocentowanie przez 18 lat na pewno będzie się zmieniać.</p>
+<div class="tbl"><table><tr><th>Średnie oprocentowanie</th><th>Po 18 latach</th><th>W tym odsetki na rękę</th></tr>{sym}</table></div>
+<p>Różnica między 2% a 6% to kilkanaście tysięcy złotych. Dlatego przy długim oszczędzaniu warto co kilka miesięcy sprawdzić, czy pieniądze nie leżą na zbyt nisko oprocentowanym koncie.</p>
+<h2>Lokata, konto czy obligacje?</h2>
+<ul>
+<li><b>Konto oszczędnościowe</b> jest najwygodniejsze do regularnych wpłat: można dopłacać w każdej chwili.</li>
+<li><b>Lokata</b> daje stałe oprocentowanie na określony czas. Dobra na większą jednorazową kwotę, np. pieniądze z prezentów.</li>
+<li><b>Obligacje skarbowe</b> indeksowane inflacją (np. 10-letnie EDO) chronią oszczędności przed inflacją na wiele lat.
+Rodziny pobierające świadczenie 800+ mogą kupić też <a href="../obligacje-rodzinne-ros-rod/">obligacje rodzinne ROS i ROD</a>.</li>
+</ul>
+<p>Od odsetek na rachunku dziecka bank też pobiera <a href="../podatek-belki/">podatek Belki</a> (19%).</p>""",
+        cta=('../../#oferty', 'Porównaj lokaty, konta i obligacje'),
+        faq=[('Od jakiego wieku dziecko może mieć konto?', 'Rachunek można założyć nawet niemowlęciu: wtedy zakłada go i prowadzi rodzic. Nastolatek od 13 lat może korzystać z konta samodzielnie, za zgodą rodzica.'),
+             ('Czy od odsetek na koncie dziecka płaci się podatek?', 'Tak. Podatek Belki (19% odsetek) bank pobiera automatycznie, niezależnie od wieku właściciela rachunku.'),
+             ('Czy pieniądze dziecka w banku są bezpieczne?', 'Tak jak pieniądze dorosłych: depozyty w bankach w Polsce są gwarantowane przez Bankowy Fundusz Gwarancyjny do równowartości 100 000 euro na osobę w jednym banku.')]))
+
+    # 14. Poduszka finansowa
+    ror, ots = obl.get('ROR'), obl.get('OTS')
+    lok3_bez = [o for o in lok_bez if 2.6 <= (o.get('okres_mies') or 0) <= 3.4]
+    A.append(dict(
+        slug='poduszka-finansowa', kat='Oszczędzanie', title='Poduszka finansowa: ile odłożyć i gdzie trzymać pieniądze',
+        opublikowano='2026-12-07',
+        desc='Poduszka finansowa krok po kroku: ile pieniędzy odłożyć, gdzie je trzymać (konto oszczędnościowe, lokata, krótkie obligacje) i jak podzielić, żeby zarabiały i były pod ręką.',
+        lead='Poduszka finansowa to pieniądze na nieprzewidziane wydatki: utratę pracy, awarię auta, leczenie. Musi być bezpieczna i szybko dostępna, a przy okazji może zarabiać więcej niż na zwykłym koncie.',
+        body=f"""
+<h2>Ile odłożyć?</h2>
+<p>Najczęściej zaleca się kwotę równą <b>3–6 miesiącom wydatków</b> (nie zarobków). Jeśli miesięcznie wydajesz 4 000 zł, poduszka to 12 000–24 000 zł.
+Więcej warto mieć, gdy dochody są nieregularne, utrzymujesz rodzinę z jednej pensji albo prowadzisz działalność.</p>
+<p>Zacznij od mniejszego celu, np. jednej miesięcznej pensji, i dokładaj co miesiąc stałą kwotę. Przy budowaniu celu pomoże <a href="../../#cel">kalkulator celu oszczędnościowego</a>.</p>
+<h2>Gdzie trzymać poduszkę</h2>
+<ul>
+<li><b>Konto oszczędnościowe</b> – pieniądze dostępne od ręki. Najlepsza aktualna stawka: {ko(konta[0]) if konta else 'brak danych'}.</li>
+<li><b>Lokata 3-miesięczna bez specjalnych warunków</b> – pieniądze dostępne po 3 miesiącach; zerwanie zwykle oznacza utratę odsetek. Najlepsza: {lo(lok3_bez[0]) if lok3_bez else 'brak danych'}.</li>
+{f'<li><b>Obligacje roczne ROR</b> – {pct(ror["proc"])} w pierwszym miesiącu, potem {e(ror.get("oprocentowanie_dalej") or "oprocentowanie zmienne")}, odsetki co miesiąc. Wcześniejszy wykup jest możliwy na zasadach z listu emisyjnego.</li>' if ror else ''}
+{f'<li><b>Obligacje 3-miesięczne OTS</b> – {pct(ots["proc"])}, pieniądze z odsetkami wracają po 3 miesiącach.</li>' if ots else ''}
+</ul>
+<p class="meta-art">Stawki ze stron banków i Ministerstwa Finansów z {e(stan)}. Promocje na kontach często mają limit kwoty i czas trwania.</p>
+<h2>Sprawdzony podział: trzy części</h2>
+<ol>
+<li><b>Część na już (około 1 miesiąca wydatków)</b> na koncie oszczędnościowym, dostępna w każdej chwili.</li>
+<li><b>Reszta w drabince lokat</b>: np. trzy lokaty 3-miesięczne założone co miesiąc. Co miesiąc jedna się kończy, więc zawsze masz dostęp do części pieniędzy bez zrywania.</li>
+<li>Część, której raczej nie ruszysz przez rok, może trafić do <b>krótkich obligacji skarbowych</b>.</li>
+</ol>
+<h2>Czego unikać</h2>
+<ul>
+<li><b>Inwestycji, których wartość się waha</b> (akcje, fundusze akcyjne, kryptowaluty). Poduszka ma być dostępna w złym momencie, a wtedy często ceny są niskie.</li>
+<li><b>Lokat połączonych z funduszem inwestycyjnym.</b> Część pieniędzy trafia wtedy do funduszu, nie na lokatę.</li>
+<li><b>Trzymania wszystkiego na koncie osobistym</b> bez oprocentowania: inflacja co roku zmniejsza realną wartość pieniędzy.</li>
+</ul>
+<p>Depozyty w bankach są gwarantowane przez Bankowy Fundusz Gwarancyjny do równowartości 100 000 euro na osobę w jednym banku. Obligacje skarbowe gwarantuje Skarb Państwa.</p>""",
+        cta=('../../#oferty', 'Sprawdź, gdzie dostaniesz najwięcej'),
+        faq=[('Ile powinna wynosić poduszka finansowa?', 'Najczęściej zaleca się 3–6 miesięcznych wydatków. Przy nieregularnych dochodach lub jednej pensji w rodzinie warto mieć więcej.'),
+             ('Czy poduszkę finansową trzymać na lokacie?', 'Część tak, ale nie całość. Zerwanie lokaty zwykle oznacza utratę odsetek, więc kwotę na nagłe wydatki lepiej trzymać na koncie oszczędnościowym, a resztę w drabince krótkich lokat.'),
+             ('Czy poduszka finansowa to to samo co oszczędności?', 'Nie. Poduszka jest na nieprzewidziane wydatki i musi być szybko dostępna. Oszczędności na cele długoterminowe, np. emeryturę, mogą być ulokowane na dłużej.')]))
+
+    # 15. Obligacje rodzinne ROS i ROD
+    ros, rod, edo = obl.get('ROS'), obl.get('ROD'), obl.get('EDO')
+    def wartosc(o, infl, K=10000):
+        """Wartość na rękę po pełnym okresie: 1. rok stała stawka, potem inflacja + marża; kapitalizacja roczna, podatek przy wykupie."""
+        lata = int(round(o['okres_mies'] / 12))
+        s = K
+        for r in range(lata):
+            p = o['proc'] if r == 0 else max(infl, 0) + (o.get('marza') or 0)
+            s *= 1 + p / 100
+        zysk = s - K
+        return K + zysk - zysk * 0.19
+    if ros and rod:
+        wiersze = ''.join(f'<tr><td>inflacja {pct(i)}</td>' + ''.join(f'<td>{zlg(wartosc(o, i))}</td>' for o in (ros, rod, edo) if o) + '</tr>' for i in (2.5, 3.5, 5))
+        kol = ''.join(f'<th>{e(n)}</th>' for n, o in (('ROS (6 lat)', ros), ('ROD (12 lat)', rod), ('EDO (10 lat)', edo)) if o)
+        tab = lambda o: (f'<tr><td>{e(o["nazwa"])}</td><td>{okres(o["okres_mies"])}</td><td>{pct(o["proc"])}</td><td>{e(o.get("oprocentowanie_dalej") or "—")}</td>'
+                         f'<td>{(zlg(o["oplata"]) + " za szt.") if o.get("oplata") is not None else "—"}</td></tr>')
+        tresc_r = f"""
+<h2>ROS i ROD w liczbach</h2>
+<div class="tbl"><table><tr><th>Obligacje</th><th>Okres</th><th>1. rok</th><th>Kolejne lata</th><th>Wcześniejszy wykup</th></tr>
+{tab(ros)}{tab(rod)}{tab(edo) if edo else ''}</table></div>
+<p class="meta-art">Dane z serwisu obligacji skarbowych Ministerstwa Finansów, stan na {e(stan)}. Jedna obligacja kosztuje 100 zł. Dla porównania EDO, dostępne dla każdego.</p>
+<p>Odsetki są <b>kapitalizowane co roku</b> i wypłacane razem z kapitałem przy wykupie. Od kolejnych lat oprocentowanie to inflacja plus stała marża,
+więc obligacje chronią oszczędności przed inflacją. Marża ROD ({pct(rod.get("marza"))}) jest wyższa niż EDO{f" ({pct(edo.get('marza'))})" if edo else ""}.</p>
+<h2>Ile można zarobić: 10 000 zł do wykupu</h2>
+<p>Kwota na rękę po podatku Belki przy różnych <b>przykładowych</b> poziomach inflacji (to nie prognoza; inflacja w kolejnych latach będzie się zmieniać).</p>
+<div class="tbl"><table><tr><th>Założenie</th>{kol}</tr>{wiersze}</table></div>
+<p>Okresy są różne (6, 10 i 12 lat), więc kwoty nie są wprost porównywalne: dłuższe obligacje dłużej pracują. Ważniejsze jest to,
+że przy tej samej inflacji ROD daje wyższą marżę niż EDO, a ROS taką samą jak EDO, przy krótszym okresie.</p>"""
+    else:
+        tresc_r = '<p>Aktualne dane o obligacjach rodzinnych pojawią się po najbliższej aktualizacji.</p>'
+    A.append(dict(
+        slug='obligacje-rodzinne-ros-rod', kat='Oszczędzanie', title='Obligacje rodzinne ROS i ROD (800+): ile dają i dla kogo',
+        opublikowano='2026-12-07',
+        desc='Obligacje rodzinne ROS (6 lat) i ROD (12 lat) dla rodzin z 800+: aktualne oprocentowanie, marża ponad inflację, opłata za wcześniejszy wykup i ile da 10 000 zł.',
+        lead='Obligacje rodzinne to dwie serie obligacji skarbowych tylko dla rodzin pobierających 800+. Mają wyższe oprocentowanie niż zwykłe obligacje o podobnym okresie.',
+        body=f"""
+<h2>Kto może je kupić</h2>
+<p>Obligacje <b>ROS (6-letnie)</b> i <b>ROD (12-letnie)</b> są dostępne tylko dla <b>beneficjentów programu Rodzina 800+</b>. Kwota, za którą można je kupić,
+jest ograniczona; dokładne zasady (m.in. limit związany z otrzymanymi świadczeniami) opisuje list emisyjny na
+<a href="https://www.obligacjeskarbowe.pl/" rel="noopener">obligacjeskarbowe.pl</a>. Obligacje kupisz w PKO BP i Banku Pekao, przez internet albo w oddziale.</p>
+{tresc_r}
+<h2>Na co uważać</h2>
+<ul>
+<li><b>Wcześniejszy wykup kosztuje.</b> Opłata jest pobierana od każdej obligacji, najwyżej do wysokości naliczonych odsetek, więc wpłaconych pieniędzy nie tracisz.</li>
+<li><b>To pieniądze na długo.</b> ROD to 12 lat, czyli np. do pełnoletności dziecka. Na krótkie cele lepsze są lokaty i konta oszczędnościowe.</li>
+<li><b>Podatek Belki</b> (19%) jest pobierany od odsetek przy wykupie.</li>
+</ul>
+<p>Więcej: <a href="../obligacje-skarbowe-ktore-wybrac/">które obligacje skarbowe wybrać</a>, <a href="../obligacje-edo-czy-lokata/">EDO czy lokata</a>
+i <a href="../../obligacje-skarbowe/">aktualne oprocentowanie wszystkich obligacji</a>.</p>""",
+        cta=('../../obligacje-skarbowe/', 'Zobacz aktualne oprocentowanie obligacji'),
+        faq=[('Kto może kupić obligacje ROS i ROD?', 'Tylko beneficjenci programu Rodzina 800+. Kwota zakupu jest ograniczona; szczegóły są w liście emisyjnym na obligacjeskarbowe.pl.'),
+             ('Czym różnią się ROS i ROD?', 'Okresem i marżą: ROS trwa 6 lat, ROD 12 lat. Po pierwszym roku oprocentowanie obu to inflacja plus marża, a marża ROD jest wyższa.'),
+             ('Czy można wypłacić pieniądze wcześniej?', 'Tak, ale za wcześniejszy wykup bank pobiera opłatę od każdej obligacji, najwyżej do wysokości naliczonych odsetek.')]))
     return A
 
 
@@ -496,7 +650,7 @@ def generuj(d, stan, ds):
     for a in A:
         url = R.SITE + 'poradniki/' + a['slug'] + '/'
         ld = [{'@context': 'https://schema.org', '@type': 'Article', 'headline': a['title'], 'description': a['desc'],
-               'inLanguage': 'pl', 'datePublished': OPUBLIKOWANO, 'dateModified': mod, 'mainEntityOfPage': url,
+               'inLanguage': 'pl', 'datePublished': a.get('opublikowano', OPUBLIKOWANO), 'dateModified': mod, 'mainEntityOfPage': url,
                'image': R.SITE + 'logo/kapital-udostepnianie-1200x630.png',
                'author': {'@type': 'Organization', 'name': 'kapitał', 'url': R.SITE},
                'publisher': {'@type': 'Organization', 'name': 'kapitał', 'url': R.SITE}},

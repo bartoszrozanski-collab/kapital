@@ -161,6 +161,7 @@ grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
 .warn{color:var(--warn)}
 .links{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:4px}
 .links .zglos{opacity:.7;font-size:13px}
+.bank a.banklink{color:inherit;text-decoration:none}.bank a.banklink:hover{text-decoration:underline}
 @media (max-width:560px){.card{grid-template-columns:auto 1fr}.big{grid-column:2;text-align:left}
 .meta,.cond,.links{grid-column:1/3}}
 details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
@@ -259,6 +260,8 @@ def statystyki_w_index(h):
 
 
 def glowa(title, desc, url, b, typ='article', extra=''):
+    if len(desc) > 160:  # wyszukiwarki i tak ucinają dłuższe opisy
+        desc = desc[:157].rsplit(' ', 1)[0].rstrip(',;:–-') + '…'
     return f"""<!doctype html>
 <html lang="pl">
 <head>
@@ -268,6 +271,8 @@ def glowa(title, desc, url, b, typ='article', extra=''):
 <meta name="description" content="{e(desc)}">
 {f'<link rel="canonical" href="{e(url)}">' if url else '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="{typ}">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="kapitał">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 {f'<meta property="og:url" content="{e(url)}">' if url else ''}
@@ -300,6 +305,12 @@ def szablon(slug, title, desc, h1, lead, stan, tresc, faq, d):
     ld = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': 'Kapitał', 'item': SITE},
         {'@type': 'ListItem', 'position': 2, 'name': h1, 'item': url}]}]
+    try:
+        iso = datetime.datetime.strptime(stan, '%d.%m.%Y').date().isoformat()
+        ld.append({'@context': 'https://schema.org', '@type': 'WebPage', 'name': h1, 'url': url, 'inLanguage': 'pl', 'dateModified': iso,
+                   'isPartOf': {'@type': 'WebSite', 'name': 'kapitał', 'url': SITE}})
+    except (ValueError, TypeError):
+        pass
     if faq:
         ld.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
             {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': re.sub('<[^>]+>', '', a)}}
@@ -384,8 +395,29 @@ def zglos_link(o, kind=''):
     return f'<a class="zglos" href="mailto:{e(KONTAKT)}?subject={e(quote(temat))}&amp;body={e(quote(tresc))}" rel="nofollow">Zgłoś błąd</a>'
 
 
+def ld_org():
+    """Dane strukturalne serwisu (WebSite + Organization) dla strony głównej."""
+    org = {'@type': 'Organization', '@id': SITE + '#org', 'name': 'kapitał', 'url': SITE, 'logo': SITE + 'logo/kapital-ikona-180px.png'}
+    if KONTAKT:
+        org['email'] = KONTAKT
+    ld = {'@context': 'https://schema.org', '@graph': [org, {'@type': 'WebSite', '@id': SITE + '#www', 'name': 'kapitał', 'url': SITE,
+          'inLanguage': 'pl', 'publisher': {'@id': SITE + '#org'}}]}
+    return '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>'
+
+
 def kontakt_w_index(h):
+    h = re.sub(r'<!--ld-org-->.*?<!--/ld-org-->', lambda m: '<!--ld-org-->' + ld_org() + '<!--/ld-org-->', h, count=1, flags=re.S)
     return re.sub(r'(<meta name="kapital-kontakt" content=")[^"]*(")', lambda m: m.group(1) + e(KONTAKT) + m.group(2), h, count=1)
+
+
+BANKI_STRONY = set()  # banki z własną stroną /banki/<bank>/ (ustawiane w main)
+
+
+def bank_link(bank):
+    if bank not in BANKI_STRONY:
+        return e(bank)
+    import banki
+    return f'<a class="banklink" href="../banki/{banki.slug(bank)}/">{e(bank)}</a>'
 
 
 def karta(i, o, wartosc, podpis, meta, kalk, zrodlo='Strona banku'):
@@ -395,7 +427,7 @@ def karta(i, o, wartosc, podpis, meta, kalk, zrodlo='Strona banku'):
     ostr = f'<p class="cond warn">{e(o["ostrzezenie"])}</p>' if o.get('ostrzezenie') else ''
     zr = f'<a href="{e(o["url"])}" rel="nofollow noopener" target="_blank">{zrodlo} ↗</a>' if o.get('url') else ''
     return f"""<li class="card"><span class="nr">{i}.</span>
-<div><div class="bank">{e(o['bank'])}</div><div class="name">{e(o.get('nazwa'))}</div></div>
+<div><div class="bank">{bank_link(o['bank'])}</div><div class="name">{e(o.get('nazwa'))}</div></div>
 <div class="big">{wartosc}<small>{podpis}</small></div>
 <div class="meta">{''.join(m for m in meta if m)}</div>
 {f'<p class="cond">Warunki: {e(war)}</p>' if war else ''}{ostr}
@@ -504,6 +536,8 @@ def strona_rankingow(d, stan, mies, sa):
 <p class="lead">Zestawienia ofert z oficjalnych stron banków i Ministerstwa Finansów, odświeżane co tydzień. Kolejność zależy wyłącznie od liczb.</p>
 <span class="stamp">Dane z dnia {e(stan)}</span>
 <ul class="artlist">{''.join(li)}</ul>
+<h2>Lokaty na konkretny okres i banki</h2>
+<p><a href="../lokata-3-miesieczna/">Lokata 3-miesięczna</a> · <a href="../lokata-6-miesieczna/">Lokata 6-miesięczna</a> · <a href="../lokata-roczna/">Lokata roczna</a> · <a href="../banki/">Oferty według banków</a> · <a href="../zmiany-w-ofertach/">Zmiany w tym tygodniu</a></p>
 {stopka('../')}
 </main>
 </body>
@@ -574,6 +608,9 @@ def main():
     mies, mies_w = f'{MIES[ds.month - 1]} {ds.year}', f'{MIES_W[ds.month - 1]} {ds.year}'
     akt = lambda o: not (o.get('koniec') and o['koniec'] < dzis)
     of = d['oferty']
+    import banki
+    banki.R = sys.modules[__name__]
+    BANKI_STRONY.clear(); BANKI_STRONY.update(banki._oferty(d, dzis))
 
     # ---------- lokaty ----------
     lok = [o for o in of['lokaty'] if akt(o) and o.get('proc') is not None and not re.search('fundusz', o.get('nazwa') or '', re.I)]
@@ -586,6 +623,9 @@ def main():
         f'<div class="big" style="text-align:left">{pct(L[0]["proc"])}</div><div class="note">{e(L[0].get("nazwa"))}</div>'
         if L else '<div class="note">brak ofert</div>')([o for o in lok if a_ <= (o.get('okres_mies') or 0) <= b_]) + '</div>'
         for n, a_, b_ in grupy) + '</div>']
+    t.append('<p class="note">Lokaty na konkretny okres: <a href="../lokata-3-miesieczna/">lokata 3-miesięczna</a> · '
+             '<a href="../lokata-6-miesieczna/">lokata 6-miesięczna</a> · <a href="../lokata-roczna/">lokata roczna</a> · '
+             '<a href="../banki/">oferty według banków</a></p>')
     t.append(f'<h2>Ranking lokat – {e(mies)} (top 15)</h2>')
     t.append(lista(lok[:15], karta_lokaty))
     for n, a_, b_ in grupy:
@@ -644,7 +684,7 @@ def main():
                            f'{pct(d["nbp"]["stopa_ref"]["wartosc"])}. Oba warianty możesz porównać w kalkulatorze „Stała czy zmienna”.'))
         desc = (f'{nazwa} – {mies}: ranking {len(L)} ofert z {nb} banków według RRSO. Najniżej {pct(b0["rrso"])} ({b0["bank"]}). '
                 'Oprocentowanie, prowizja, przykład i koszt całkowity.')
-        strony[slug] = szablon(slug, f'{nazwa} – {mies} | ranking RRSO | kapitał', desc, f'{nazwa} – {mies}',
+        strony[slug] = szablon(slug, f'{nazwa} – {mies} | kapitał', desc, f'{nazwa} – {mies}',
                                f'Ranking {len(L)} aktualnych ofert z {nb} banków, od najniższego RRSO. Przy każdej ofercie: oprocentowanie, '
                                f'prowizja, przykład z banku i całkowita kwota do zapłaty.', stan, '\n'.join(t), faq, d)
 
@@ -668,13 +708,13 @@ def main():
         desc = (f'Najlepsze konta oszczędnościowe – {mies}: ranking {len(kon)} ofert z {nb} banków. Najwyżej {pct(b0["proc"])} ({b0["bank"]}). '
                 'Limity kwot, czas promocji, stawka po promocji i zysk na rękę.')
         strony['najlepsze-konta-oszczednosciowe'] = szablon(
-            'najlepsze-konta-oszczednosciowe', f'Najlepsze konta oszczędnościowe – {mies} | ranking | kapitał', desc,
+            'najlepsze-konta-oszczednosciowe', f'Najlepsze konta oszczędnościowe – {mies} | kapitał', desc,
             f'Najlepsze konta oszczędnościowe – {mies}',
             f'Ranking {len(kon)} kont oszczędnościowych z {nb} banków, od najwyższego oprocentowania. Przy każdym: limit kwoty, czas promocji, '
             'stawka po promocji i zysk na rękę.', stan, '\n'.join(t), faq, d)
     else:
         strony['najlepsze-konta-oszczednosciowe'] = szablon(
-            'najlepsze-konta-oszczednosciowe', f'Najlepsze konta oszczędnościowe – {mies} | ranking | kapitał',
+            'najlepsze-konta-oszczednosciowe', f'Najlepsze konta oszczędnościowe – {mies} | kapitał',
             'Ranking kont oszczędnościowych z oficjalnych stron banków, aktualizowany co tydzień.', 'Najlepsze konta oszczędnościowe',
             'Ranking kont oszczędnościowych z oficjalnych stron banków.', stan,
             '<p class="box">Ten ranking jest nowy. Oferty pojawią się po najbliższej cotygodniowej aktualizacji.</p>', [], d)
@@ -721,9 +761,10 @@ def main():
     import zmiany
     zmiany.R = sys.modules[__name__]
     strony['zmiany-w-ofertach'] = zmiany.strona(d, stan, root, dzis)
-    import banki
-    banki.R = sys.modules[__name__]
     strony.update(banki.strony(d, stan, root, dzis))
+    import okresy
+    okresy.R = sys.modules[__name__]
+    strony.update(okresy.strony(d, stan, mies, mies_w, dzis))
     for slug, tresc in strony.items():
         os.makedirs(os.path.join(root, slug), exist_ok=True)
         open(os.path.join(root, slug, 'index.html'), 'w', encoding='utf-8').write(tresc)

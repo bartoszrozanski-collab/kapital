@@ -55,7 +55,6 @@ def widget(d, stan, index_html, dzis, pro=None):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Lokata, konto czy obligacje? – widget kapitał</title>
-<link rel="canonical" href="{e(S)}widget-na-strone/">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 :root{{--mint:#0f9d6b;--gold:#c99400;--bg:#fff;--fg:#12235a;--mu:#5b6785;--li:#dfe4ef;--ac:#0f9d6b;--acs:#e4f5ee;--in:#f4f6fb}}

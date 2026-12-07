@@ -118,7 +118,7 @@ def strona(d, stan):
         + ''.join(f'<label><input type="radio" name="{n}" value="{k}" data-p="{p}">{e(lab)}</label>' for k, lab, p in o) + '</div></div>'
         for i, (n, t, o) in enumerate(PYT, 1))
     url = R.SITE + 'test-zdolnosci-kredytowej/'
-    title = 'Test zdolności kredytowej i wiarygodności – bezpłatnie, bez logowania | kapitał'
+    title = 'Test zdolności kredytowej – bezpłatnie, bez logowania | kapitał'
     desc = ('Sprawdź za darmo i anonimowo, ile możesz pożyczyć i jak bank może ocenić Twoją wiarygodność kredytową. '
             'Samoocena w 2 minuty, bez logowania, bez podawania PESEL i bez zapytania w BIK.')
     faq = [('Czy ten test to raport BIK?', 'Nie. To anonimowa samoocena na podstawie Twoich odpowiedzi. Nie mamy dostępu do danych BIK i nie wysyłamy nigdzie żadnych danych. '

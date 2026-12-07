@@ -100,6 +100,7 @@ def _karta(k, i, o):
         h = R.karta_konta(i, o)
     else:
         h = R.karta_kredytu(i, o, k == 'hipoteczne')
+    h = re.sub(r'<a class="banklink" href="[^"]*">(.*?)</a>', r'\1', h)  # na stronie banku bez linku do samej siebie
     return h.replace('href="../#', 'href="../../#')
 
 
@@ -143,8 +144,12 @@ def strona_banku(bank, v, of, d, stan, root):
     faq.append(('Czy bank płaci za miejsce na tej stronie?', 'Nie. Kapitał nie ma umów z bankami ani linków afiliacyjnych. Kolejność zależy wyłącznie od liczb ze stron banków.'))
     s = slug(bank)
     n = sum(len(x) for x in v.values())
-    return _szablon(f'banki/{s}', '../../', f'{bank} – lokaty, konta i kredyty: aktualne oprocentowanie | kapitał',
-                    f'{bank}: {n} aktualnych ofert ({", ".join(opis)}) prosto ze strony banku, stan na {stan}. Oprocentowanie, RRSO, warunki i porównanie z innymi bankami.',
+    naj = [f'lokata do {pct(v["lokaty"][0]["proc"])}' if 'lokaty' in v else '', f'konto do {pct(v["konta"][0]["proc"])}' if 'konta' in v else '']
+    naj = ', '.join(x for x in naj if x)
+    tytul = f'{bank}: lokaty, konta, kredyty – {R.MIES[int(stan[3:5]) - 1]} {stan[6:]}'
+    tytul = (tytul if len(tytul) <= 52 else f'{bank} – oferty {stan[3:]}') + ' | kapitał'
+    opis_m = f'{bank} {stan}: {naj + ". " if naj else ""}{n} ofert ze strony banku z warunkami i porównaniem z innymi bankami.'
+    return _szablon(f'banki/{s}', '../../', tytul, opis_m[:158],
                     [('Kapitał', ''), ('Banki', 'banki/'), (bank, f'banki/{s}/')], f'{bank} – oferty i oprocentowanie',
                     f'Wszystkie aktualne oferty {e(bank)}, które sprawdzamy co tydzień: {e(", ".join(opis))}. '
                     'Przy każdej ofercie warunki, link do strony banku i miejsce na tle innych banków.', stan, '\n'.join(t), faq)

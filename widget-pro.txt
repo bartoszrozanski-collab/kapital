@@ -1,0 +1,27 @@
+# Patroni z Widgetem Pro (próg „Widget Pro” na Patronite)
+#
+# Jedna linijka na patrona:   klient: kolor=#RRGGBB; tytul=Własny tytuł; zakres=wszystko
+#   klient – krótka nazwa (małe litery, cyfry, myślniki, 3–40 znaków), np. biuro-kowalski
+#   kolor  – kolor akcentu w zapisie #RRGGBB (opcjonalnie)
+#   tytul  – tytuł nad widgetem, do 70 znaków (opcjonalnie)
+#   zakres – wszystko, lokaty, konta, obligacje, lokaty+konta, lokaty+obligacje albo konta+obligacje (opcjonalnie)
+#   kwota  – domyślna kwota w zł, np. 20000 (opcjonalnie)
+#   okres  – domyślny okres: 3, 6 albo 12 miesięcy (opcjonalnie)
+#   motyw  – jasny albo ciemny; bez tego pola kolory jak w systemie czytelnika (opcjonalnie)
+#   podpis – tekst pod wynikami, do 140 znaków, np. Masz pytania? Zadzwoń: 600 000 000 (opcjonalnie)
+#   zaokraglenie – zaokrąglenie rogów w pikselach, od 0 do 24 (opcjonalnie, domyślnie 12)
+#   czcionka – manrope, systemowa albo szeryfowa (opcjonalnie)
+#
+# Najprościej: patron wypełnia formularz na stronie „Widget na Twoją stronę” (sekcja Widget Pro)
+# i przysyła gotową linijkę – wystarczy ją tu wkleić.
+#
+# Patron dostaje kod widgetu z dopiskiem &klient=NAZWA w adresie, np.:
+# <iframe src="https://kapitalnie.eu/widget/?klient=biuro-kowalski" width="100%" height="510" style="border:0;max-width:520px"></iframe>
+#
+# Kwotę, okres i kolory czytelnik może jeszcze zmienić dopisując je w adresie (kwota=, okres=, motyw=).
+#
+# Gdy patron przestanie wspierać, usuń jego linijkę i uruchom aktualizację: widget wróci do wersji bezpłatnej.
+# Pro zmienia tylko wygląd i zakres. Wyniki i kolejność ofert są zawsze takie same jak w serwisie.
+#
+# Przykład (usuń # na początku, żeby zadziałał):
+# biuro-kowalski: kolor=#1a5fb4; tytul=Gdzie odłożyć pieniądze? – Biuro Kowalski; zakres=lokaty+obligacje; kwota=50000; okres=6; podpis=Masz pytania? Zadzwoń: 600 000 000; zaokraglenie=4; czcionka=systemowa

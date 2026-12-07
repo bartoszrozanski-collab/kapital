@@ -13,6 +13,7 @@
 <link rel="canonical" href="https://kapitalnie.eu/">
 <meta property="og:url" content="https://kapitalnie.eu/">
 <meta name="theme-color" content="#12235a">
+<meta name="kapital-kontakt" content="kontakt@kapitalnie.eu">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Lokata, konto oszczędnościowe czy obligacje skarbowe? Niezależne porównanie bez prowizji od banków: stawki prosto ze stron 17 banków i MF, zysk na rękę po podatku, kalkulatory kredytów i RRSO.">
 <meta property="og:title" content="kapitał – niezależne porównanie lokat, kont i obligacji">
@@ -350,7 +351,7 @@ footer{font-size:12.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.side.open .menu{animation:none}}
 @media print{.sitefoot{display:none}}
 </style>
-
+<!--statystyki--><!--/statystyki-->
 </head>
 <body>
 <div class="app">
@@ -687,7 +688,7 @@ footer{font-size:12.5px;color:var(--muted)}
     <div class="tool sec" id="tool-ref">
     <div class="panel toolhead" hidden><h2>Refinansowanie: czy opłaca się przenieść kredyt?</h2><p class="hint">Porównujemy obecny kredyt z nowym oprocentowaniem po przeniesieniu do innego banku, razem z kosztami zmiany.</p></div>
     <div class="grid">
-      <form class="panel" id="f-rf" onsubmit="return false"><div class="field"><label for="rf-s">Pozostało do spłaty</label><div class="unit"><input id="rf-s" type="number" min="0" step="1000" value="275000"><span>zł</span></div></div><div class="field"><label for="rf-n">Pozostały okres</label><div class="unit"><input id="rf-n" type="number" min="0" step="1" value="240"><span>mies.</span></div><span class="hint" id="rf-n-h"></span></div><div class="field"><label for="rf-r1">Obecne oprocentowanie</label><div class="unit"><input id="rf-r1" type="number" min="0" step="0.05" value="7.5"><span>%</span></div></div><div class="field"><label for="rf-r2">Oprocentowanie w nowym banku</label><div class="unit"><input id="rf-r2" type="number" min="0" step="0.05" value="6.5"><span>%</span></div></div><button class="btn ghost" type="button" id="rf-best" hidden></button><div class="field"><label for="rf-pr">Prowizja nowego banku</label><div class="unit"><input id="rf-pr" type="number" min="0" step="0.1" value="0"><span>%</span></div></div><div class="field"><label for="rf-k">Inne koszty jednorazowe</label><div class="unit"><input id="rf-k" type="number" min="0" step="100" value="2000"><span>zł</span></div><span class="hint">Wycena nieruchomości, notariusz, wpis do księgi wieczystej, ubezpieczenia.</span></div><div class="field"><label for="rf-fee">Opłata za wcześniejszą spłatę w obecnym banku</label><div class="unit"><input id="rf-fee" type="number" min="0" step="0.5" value="0"><span>%</span></div><span class="hint">Przy zmiennej stopie bank może ją pobrać tylko w pierwszych 3 latach kredytu.</span></div></form>
+      <form class="panel" id="f-rf" onsubmit="return false"><div class="field"><label for="rf-s">Pozostało do spłaty</label><div class="unit"><input id="rf-s" type="number" min="0" step="1000" value="275000"><span>zł</span></div></div><div class="field"><label for="rf-n">Pozostały okres</label><div class="unit"><input id="rf-n" type="number" min="0" step="1" value="240"><span>mies.</span></div><span class="hint" id="rf-n-h"></span></div><div class="field"><label for="rf-typ">Rodzaj kredytu</label><select id="rf-typ"><option value="hip">Kredyt hipoteczny</option><option value="got">Kredyt gotówkowy, ratalny lub konsolidacyjny</option></select><span class="hint" id="rf-typ-h"></span></div><div class="field"><label for="rf-r1">Obecne oprocentowanie</label><div class="unit"><input id="rf-r1" type="number" min="0" step="0.05" value="7.5"><span>%</span></div></div><div class="field"><label for="rf-of">Oferta nowego banku</label><select id="rf-of"></select><span class="hint" id="rf-of-h">Aktualne oferty ze stron banków, od najniższego RRSO. Wybór wpisze oprocentowanie i prowizję.</span></div><div class="field"><label for="rf-r2">Oprocentowanie w nowym banku</label><div class="unit"><input id="rf-r2" type="number" min="0" step="0.05" value="6.5"><span>%</span></div></div><div class="field"><label for="rf-pr">Prowizja nowego banku</label><div class="unit"><input id="rf-pr" type="number" min="0" step="0.1" value="0"><span>%</span></div></div><div class="field"><label for="rf-k">Inne koszty jednorazowe</label><div class="unit"><input id="rf-k" type="number" min="0" step="100" value="2000"><span>zł</span></div><span class="hint" id="rf-k-h">Wycena nieruchomości, notariusz, wpis do księgi wieczystej, ubezpieczenia.</span></div><div class="field"><label for="rf-fee">Opłata za wcześniejszą spłatę w obecnym banku</label><div class="unit"><input id="rf-fee" type="number" min="0" step="0.5" value="0"><span>%</span></div><span class="hint" id="rf-fee-h">Przy zmiennej stopie bank może ją pobrać tylko w pierwszych 3 latach kredytu.</span></div></form>
       <div class="panel" aria-live="polite">
         <div class="big"><h3>Wynik</h3><span class="verdict" id="rf-v"></span><span class="hint" id="rf-vh"></span></div>
         <div class="tiles" id="rf-t"></div>
@@ -820,6 +821,9 @@ footer{font-size:12.5px;color:var(--muted)}
         <div class="field"><label for="of-bank" id="of-bank-l">Bank</label><select id="of-bank"><option value="all">wszystkie</option></select></div>
         <div class="field" id="of-sort-f"><label for="of-sort">Sortuj</label><select id="of-sort"><option value="proc">po oprocentowaniu</option><option value="zysk">po zysku na rękę</option></select></div>
         <label class="check" id="of-cond-f"><input id="of-cond" type="checkbox">Tylko bez specjalnych warunków</label>
+        <label class="check of-war" title="Pomija lokaty i konta tylko na nowe środki (nadwyżkę ponad wcześniejsze saldo)"><input id="of-nowe" type="checkbox">Bez warunku nowych środków</label>
+        <label class="check of-war" title="Pomija promocje tylko dla nowych klientów"><input id="of-obecni" type="checkbox">Także dla obecnych klientów</label>
+        <label class="check of-war" title="Pomija oferty, które wymagają konta osobistego w tym banku"><input id="of-bezkonta" type="checkbox">Bez zakładania konta osobistego</label>
         <label class="check"><input id="of-old" type="checkbox">Pokaż zakończone promocje</label>
       </div>
     </div>
@@ -873,7 +877,7 @@ footer{font-size:12.5px;color:var(--muted)}
     <div class="fcols">
       <div class="fbrand"><b>kapitał</b><p>Niezależne porównanie lokat, kont, obligacji i kredytów. Bez prowizji od banków: stawki prosto z ich stron, sprawdzane co tydzień.</p></div>
       <nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="#oferty">Lokata, konto czy obligacje?</a><a href="#lokata">Lokata</a><a href="#nadplata-czy-lokata">Nadpłacić czy oszczędzać?</a><a href="#kredyt">Rata, koszt i RRSO</a><a href="test-zdolnosci-kredytowej/">Test zdolności kredytowej</a></nav>
-      <nav aria-label="Rankingi"><b>Rankingi miesiąca</b><a href="najlepsze-lokaty/">Najlepsze lokaty</a><a href="najlepsze-konta-oszczednosciowe/">Konta oszczędnościowe</a><a href="obligacje-skarbowe/">Obligacje skarbowe</a><a href="kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="kredyty-hipoteczne/">Kredyty hipoteczne</a><a href="kredyty-konsolidacyjne/">Kredyty konsolidacyjne</a></nav>
+      <nav aria-label="Rankingi"><b>Rankingi miesiąca</b><a href="najlepsze-lokaty/">Najlepsze lokaty</a><a href="najlepsze-konta-oszczednosciowe/">Konta oszczędnościowe</a><a href="obligacje-skarbowe/">Obligacje skarbowe</a><a href="kredyty-gotowkowe/">Kredyty gotówkowe</a><a href="kredyty-hipoteczne/">Kredyty hipoteczne</a><a href="kredyty-konsolidacyjne/">Kredyty konsolidacyjne</a><a href="zmiany-w-ofertach/">Zmiany w tym tygodniu</a><a href="banki/">Oferty według banków</a></nav>
       <nav aria-label="Informacje"><b>Informacje</b><a href="poradniki/">Poradniki</a><a href="o-serwisie/">O serwisie i metodologia</a><a href="widget-na-strone/">Widget na Twoją stronę</a><a href="nota-prawna/">Nota prawna</a><a href="regulamin/">Regulamin</a><a href="polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="licencje/">Licencje</a></nav>
     </div>
     <!--wsparcie--><!--/wsparcie-->
@@ -1205,13 +1209,46 @@ function calcNvL(){
 const TILE=(c,h,v,s)=>`<div class="tile" style="--c:${c}"><h3><span class="sw" style="--c:${c}"></span>${h}</h3><span class="v">${v}</span><span class="s">${s||''}</span></div>`;
 const sumW=k=>r2(k.rows.reduce((a,x)=>a+x.wplata,0));
 const setV=(id,html,cls)=>{const e=$(id);e.innerHTML=html;e.className='verdict'+(cls?' '+cls:'');};
-function najtanszaHipoteka(){const L=(OF.hipoteczne||[]).filter(o=>o.proc!=null&&o.rrso!=null&&!(o.koniec&&o.koniec<DZIS)&&!/stał/i.test(o.rodzaj||''));L.sort((a,b)=>a.proc-b.proc);return L[0]||null;}
 
 // 1. Refinansowanie
+// Oferty do wyboru: aktualne kredyty z danych banków. Hipoteka: bez pożyczek hipotecznych; gotówkowy: konsolidacyjne i gotówkowe.
+let rfTypRecznie=false,rfKRecznie=false,rfL=[];
+function rfOferty(t){const L=t==='hip'?(OF.hipoteczne||[]).filter(o=>!/pożyczk/i.test(o.nazwa||'')):[...(OF.konsolidacyjne||[]),...(OF.gotowkowe||[])];
+  const seen=new Set();return L.filter(o=>aktywnaOf(o)&&o.proc!=null&&o.proc>0).filter(o=>{const k=o.bank+'|'+o.nazwa+'|'+o.proc+'|'+o.rrso;if(seen.has(k))return false;seen.add(k);return true;})
+    .sort((a,b)=>(a.rrso??99)-(b.rrso??99)||a.proc-b.proc);}
+// Zakres kwoty z warunków banku (np. „kwota 5 000–100 000 zł”, „do 50 000 zł”); null, gdy bank go nie podał.
+function rfKwoty(o){const w=(o.warunki||'')+' '+(o.nazwa||''),n=x=>+x.replace(/[\s\u00a0]/g,'');
+  const m=w.match(/(\d{1,3}(?:[\s\u00a0]\d{3})+|\d+)\s*(?:zł)?\s*[–-]\s*(\d{1,3}(?:[\s\u00a0]\d{3})+|\d+)\s*zł/);if(m&&n(m[2])>=1000)return [n(m[1]),n(m[2])];
+  const d=w.match(/(?:kredyt\w*|pożyczk\w*|kwot\w*)\s+do\s+(\d{1,3}(?:[\s\u00a0]\d{3})+)\s*zł/i);return d?[0,n(d[1])]:null;}
+const rfNieNaSplate=o=>/nie\s+(?:na|służy\w*\s+(?:do|na))\s+(?:konsolidacj|spłat)/i.test(o.warunki||'');
+const rfRef=o=>/refinans|przenie[sś]|z innego banku|konsolidac|spłat\S* (?:innych|kredyt)/i.test((o.nazwa||'')+' '+(o.warunki||''));
+function rfLista(){const t=$('rf-typ').value,S=num('rf-s'),wsz=rfOferty(t);
+  rfL=wsz.filter(o=>{if(rfNieNaSplate(o))return false;const k=rfKwoty(o);return !k||!(S>0)||(S>=k[0]&&S<=k[1]);});const pom=wsz.length-rfL.length;const sk=x=>x.length>58?x.slice(0,56)+'…':x;
+  $('rf-of').innerHTML='<option value="">— wpiszę oprocentowanie sam —</option>'+rfL.map((o,i)=>`<option value="${i}">${rfRef(o)?'★ ':''}${esc(o.bank)} · ${o.rrso!=null?'RRSO '+pc.format(o.rrso)+' %, ':''}oprocentowanie ${pc.format(o.proc)} % · ${esc(sk(o.nazwa||''))}</option>`).join('');
+  $('rf-of-h').textContent=rfL.length?`${rfL.length} aktualnych ofert ze stron banków, od najniższego RRSO. ★ – oferta dla przenoszących kredyt lub na spłatę innych kredytów.${pom?` Pominęliśmy ${pom}, których kwota nie pasuje albo których nie można przeznaczyć na spłatę innego kredytu.`:''}`:'Brak aktualnych ofert tego rodzaju dla tej kwoty – wpisz oprocentowanie sam.';}
+function rfTyp(){const t=$('rf-typ').value;rfLista();
+  if(!rfKRecznie)$('rf-k').value=t==='hip'?2000:0;
+  $('rf-k-h').textContent=t==='hip'?'Wycena nieruchomości, notariusz, wpis do księgi wieczystej, ubezpieczenia.':'Np. ubezpieczenie wymagane przez nowy bank. Przy kredycie gotówkowym zwykle 0 zł.';
+  $('rf-fee-h').textContent=t==='hip'?'Przy zmiennej stopie bank może ją pobrać tylko w pierwszych 3 latach kredytu.':'Przy kredycie konsumenckim tylko za okres stałej stopy: najwyżej 1% spłacanej kwoty (0,5%, gdy do końca umowy został mniej niż rok). Przy zmiennej stopie – 0%.';}
+function rfAuto(){if(rfTypRecznie)return;const t=(num('rf-n')>120||num('rf-s')>300000)?'hip':'got';
+  $('rf-typ-h').textContent='Rozpoznane po kwocie i okresie – zmień, jeśli to inny kredyt.';if($('rf-typ').value!==t||!$('rf-of').options.length){$('rf-typ').value=t;rfTyp();}}
+function rfWybor(){const o=rfL[$('rf-of').value];if(!o){rfLista();return;}
+  $('rf-r2').value=o.proc;$('rf-pr').value=o.prowizja||0;
+  const st=/stał/i.test(o.rodzaj||'')||/oprocentowanie stałe/i.test(o.warunki||'');
+  $('rf-of-h').innerHTML=`<b>${esc(o.bank)}</b>: ${esc(o.nazwa)}.${o.warunki?' '+esc(o.warunki.length>220?o.warunki.slice(0,218)+'…':o.warunki.replace(/([^.…!?])\s*$/,'$1.')):''}`+
+    (st&&$('rf-typ').value==='hip'?' Oprocentowanie okresowo stałe – w obliczeniu przyjmujemy je na cały pozostały okres.':'')+
+    (o.rrso!=null&&o.rrso-o.proc>1.5?` <b>Uwaga:</b> RRSO (${pc.format(o.rrso)} %) jest dużo wyższe niż oprocentowanie – oferta ma dodatkowe koszty (np. ubezpieczenie). Wpisz je w „Inne koszty jednorazowe”, inaczej oszczędność wyjdzie zawyżona.`:'')+
+    (o.url?` <a href="${esc(o.url)}" target="_blank" rel="noopener">Warunki na stronie banku →</a>`:'');}
+$('rf-typ').addEventListener('input',()=>{rfTypRecznie=true;$('rf-typ-h').textContent='';rfTyp();});  // 'input' działa przed przeliczeniem formularza
+$('rf-of').addEventListener('input',rfWybor);
+$('rf-k').addEventListener('input',()=>{rfKRecznie=true;});
+$('rf-s').addEventListener('change',()=>{const o=rfL[$('rf-of').value];rfLista();const i=o?rfL.indexOf(o):-1;if(i>=0){$('rf-of').value=String(i);rfWybor();}});
+$('rf-r2').addEventListener('input',()=>{const o=rfL[$('rf-of').value];if(o&&+$('rf-r2').value!==o.proc){$('rf-of').value='';rfLista();}});
+$('rf-pr').addEventListener('input',()=>{const o=rfL[$('rf-of').value];if(o&&+$('rf-pr').value!==(o.prowizja||0)){$('rf-of').value='';rfLista();}});
 function calcRef(){
+  rfAuto();
   const S=num('rf-s'),n=Math.max(1,Math.min(600,Math.round(num('rf-n')))),r1=num('rf-r1')/100,rN=num('rf-r2')/100;
   const koszt=r2(S*num('rf-pr')/100+num('rf-k')+S*num('rf-fee')/100);
-  const h=najtanszaHipoteka();$('rf-best').hidden=!h;if(h)$('rf-best').textContent=`Wpisz najniżej oprocentowaną hipotekę ze zmienną stopą z ofert: ${h.bank}, ${pc.format(h.proc)} %`;
   $('rf-n-h').textContent='= '+okres(n);
   if(S<=0){setV('rf-v','Wpisz kwotę do spłaty.');return;}
   const a=kredyt(S,r1,n,'rowne',0,'gotowka',0,{}),b=kredyt(S,rN,n,'rowne',0,'gotowka',0,{});
@@ -1783,6 +1820,15 @@ function gdzie(){const K=+$('g-k').value||0,N=+$('g-n').value,akt=o=>!(o.koniec&
     :`<div class="gcard"><small>${t}</small><span>Brak oferty na ${N} mies. dla tej kwoty.</span><a href="${href}/">Zobacz ranking →</a></div>`).join('');}
 ['g-k','g-n'].forEach(id=>$(id).addEventListener('input',gdzie));
 function zyskOf(kind,o,K){return kind==='lokaty'?zyskLok(o,K):kind==='konta'?zyskKonto(o,K):kind==='obligacje'?zyskObl(o,K):null;}
+/* filtry warunków lokat i kont: na podstawie opisu warunków podanego przez bank (najpierw usuwamy zaprzeczenia, np. „bez warunku nowych środków”) */
+const WAR_F=[
+  {id:'of-nowe',re:/now(?:e|ych|ymi) (?:środk|pieniądz|pieniędz)/i,neg:/bez (?:wymogu|warunku) nowych \S+|nie wymaga nowych \S+|stare i nowe \S+/gi},
+  {id:'of-obecni',re:/now(?:i|ych|ego|y|ym) klient|po raz pierwszy|pierwszy profil|dla nowych kont|które? .{0,30}założą|od otwarcia (?:\S+ )?kont|brak wcześniejszych/i,neg:/nowych i obecnych|obecnych i nowych/gi},
+  {id:'of-bezkonta',re:/wymag\S* (?:\S+ ){0,2}(?:kont|rachun|ROR)|posiada\S* (?:\S+ ){0,2}(?:kont|rachun|ROR|mKont)|dla posiadaczy|z kontem w|z mKontem|z innym kontem|klientów Bankowości|założą (?:\S+ )?(?:konto|ROR)|otwarcia (?:\S+ )?(?:konta|Kont)|na konto osobiste|zależy od konta|\(wymagane konto\)/i,neg:/konto osobiste niewymagane|bez konta osobistego|bez zakładania konta|wg najniższej stawki ROR|z konta w innym banku/gi}];
+function warTxt(o,neg){return ((o.nazwa||'')+' ; '+(o.warunki||'')).replace(neg,' ');}
+const KONTAKT=(document.querySelector('meta[name=kapital-kontakt]')||{}).content||'';
+function zglosHref(kind,o){return 'mailto:'+KONTAKT+'?subject='+encodeURIComponent(('Błąd w ofercie: '+o.bank+' – '+(o.nazwa||'')).slice(0,150))
+  +'&body='+encodeURIComponent('Bank: '+o.bank+'\nOferta: '+(o.nazwa||'')+'\nRodzaj: '+kind+'\nŹródło: '+(o.url||'')+'\nDane z dnia: '+(o.pobrano||STAN)+'\n\nCo się nie zgadza (np. inne oprocentowanie na stronie banku):\n');}
 function ofFiltered(){
   const kind=ofKind(),bank=$('of-bank').value,okr=$('of-okres').value,cond=$('of-cond').checked,osz=OSZCZ.has(kind);
   const pole=osz?'proc':'rrso';
@@ -1791,6 +1837,7 @@ function ofFiltered(){
   if(bank!=='all')L=L.filter(o=>o.bank===bank);
   if(kind==='lokaty'&&okr!=='all'){const [a,b]=okr.split('-').map(Number);L=L.filter(o=>o.okres_mies>=a&&o.okres_mies<=b);}
   if((kind==='lokaty'||kind==='konta')&&cond)L=L.filter(o=>!o.spec);
+  if(kind==='lokaty'||kind==='konta'){const F=WAR_F.filter(f=>$(f.id).checked);if(F.length)L=L.filter(o=>F.every(f=>!f.re.test(warTxt(o,f.neg))));}
   if(osz){if(kind!=='obligacje'&&$('of-sort').value==='zysk'){const K=num('l-k')||10000;const z=new Map(L.map(o=>[o,zyskOf(kind,o,K)??-1]));L.sort((a,b)=>z.get(b)-z.get(a));}
     else L.sort((a,b)=>(b.proc??-1)-(a.proc??-1));}
   else L.sort((a,b)=>(a.rrso??99)-(b.rrso??99));
@@ -1799,7 +1846,7 @@ function ofFiltered(){
 let OF_ALL=false;
 function renderOferty(){
   const kind=ofKind(),isL=kind==='lokaty',osz=OSZCZ.has(kind),byZ=osz&&kind!=='obligacje'&&$('of-sort').value==='zysk';
-  $('of-okres-f').hidden=!isL;$('of-sort-f').hidden=!(isL||kind==='konta');$('of-cond-f').hidden=!(isL||kind==='konta');
+  $('of-okres-f').hidden=!isL;$('of-sort-f').hidden=!(isL||kind==='konta');$('of-cond-f').hidden=!(isL||kind==='konta');document.querySelectorAll('.of-war').forEach(e=>e.hidden=!(isL||kind==='konta'));
   $('of-bank-l').textContent=kind==='obligacje'?'Emitent':'Bank';
   const banks=[...new Set((OF[kind]||[]).map(o=>o.bank))].sort((a,b)=>a.localeCompare(b,'pl'));
   const sel=$('of-bank'),cur=sel.value;sel.innerHTML='<option value="all">wszystkie</option>'+banks.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('');
@@ -1831,7 +1878,7 @@ function renderOferty(){
     :`<p class="hint">${(OF[kind]||[]).length?'Brak ofert spełniających filtry.':'Ta kategoria jest nowa. Oferty pojawią się po najbliższej automatycznej aktualizacji (co wtorek).'}</p>`;
   const st=(l,v)=>`<div class="st"><span class="sl">${l}</span><span class="sv">${v}</span></div>`;
   const cond=t=>t?`<details class="ofcond"><summary><span class="clamp">${esc(t)}</span><span class="more">pokaż całość</span></summary><p>${esc(t)}</p></details>`:'';
-  const act=o=>`<div class="ofact"><button class="btn ghost" type="button" data-i="${OF[kind].indexOf(o)}">Przelicz</button><a href="${esc(o.url)}" target="_blank" rel="noopener">${kind==='obligacje'?'strona emitenta':'strona banku'}</a><span class="ofsrc">źródło: ${esc(hostOf(o.url))} · sprawdzono ${esc(o.pobrano||STAN)}</span></div>`;
+  const act=o=>`<div class="ofact"><button class="btn ghost" type="button" data-i="${OF[kind].indexOf(o)}">Przelicz</button><a href="${esc(o.url)}" target="_blank" rel="noopener">${kind==='obligacje'?'strona emitenta':'strona banku'}</a><span class="ofsrc">źródło: ${esc(hostOf(o.url))} · sprawdzono ${esc(o.pobrano||STAN)}${KONTAKT?` · <a href="${esc(zglosHref(kind,o))}" rel="nofollow">zgłoś błąd</a>`:''}</span></div>`;
   const head=o=>`<div class="ofname"><b>${esc(o.bank)}</b><span>${esc(o.nazwa)}</span>${koniecChip(o)?`<span class="ofchips">${koniecChip(o)}</span>`:''}${o.pobrano&&o.pobrano!==STAN?`<span class="hint">dane z ${esc(o.pobrano)}</span>`:''}</div>`;
   const karta=o=>{let s;
     if(isL)s=st('Oprocentowanie','<b>'+pct(o.proc)+'</b>'+chip(o,true))+st('Okres',okr(o))+st('Kwota',(o.min?zl0.format(o.min):'')+(o.min||o.max?' – ':'')+(o.max?zl0.format(o.max):(o.min?'':'—')))+st('Zysk na rękę',zysk(o));
@@ -1846,7 +1893,7 @@ function renderOferty(){
   {const top=L.slice(0,10);
    $('of-cmp-h').textContent=osz?(byZ?`10 ${KIND_T[kind]} z najwyższym zyskiem na rękę`:`10 najwyżej oprocentowanych ${KIND_T[kind]}`):`10 ${KIND_T[kind]} z najniższym RRSO`;
    bars($('of-cmp'),top.map(o=>({label:o.bank,sub:o.nazwa,vals:[{v:osz?(byZ?(zv(o)||0):o.proc):o.rrso,c:osz?'var(--s3)':'var(--s2)'}]})),x=>byZ?zl0.format(x):pc.format(x)+' %');}
-  $('of-note').textContent=(OF.uwagi_widoczne||[]).join(' ');
+  $('of-note').textContent=(OF.uwagi_widoczne||[]).join(' ')+((isL||kind==='konta')&&WAR_F.some(f=>$(f.id).checked)?' Filtry warunków działają na podstawie opisu warunków ze strony banku. Przed założeniem sprawdź regulamin promocji.':'');
 }
 function przelicz(kind,o){
   if(OSZCZ.has(kind)){
@@ -1887,7 +1934,7 @@ function renderNBP(){
   }else $('nbp-hist').innerHTML=NBP.url?`<p class="hint">Źródło: <a href="${esc(NBP.url)}" target="_blank" rel="noopener">NBP</a>.</p>`:'';
 }
 document.getElementById('p-of').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const k=ofKind();przelicz(k,OF[k][+b.dataset.i]);});
-['of-okres','of-bank','of-cond','of-sort','of-old'].forEach(id=>$(id).addEventListener('change',renderOferty));
+['of-okres','of-bank','of-cond','of-nowe','of-obecni','of-bezkonta','of-sort','of-old'].forEach(id=>$(id).addEventListener('change',renderOferty));
 document.querySelectorAll('input[name=ofk]').forEach(r=>r.addEventListener('change',()=>{$('of-bank').value='all';OF_ALL=false;syncOfMode();renderOferty();}));
 /* Oszczędzam / Pożyczam: pokazuje tylko pasujące zakładki */
 function syncOfMode(){const m=OSZCZ.has(ofKind())?'osz':'poz';document.querySelector(`input[name=ofm][value=${m}]`).checked=true;
@@ -1922,7 +1969,7 @@ $('f-kl').addEventListener('input',calcKL);
 $('f-klc').addEventListener('input',calcKLC);
 Object.keys(TOOLS).forEach(k=>{const pre={ref:'rf',stopy:'st',cel:'cl',max:'mx',rvm:'rv',r0:'r0',inf:'in',wak:'wk'}[k];$('f-'+pre).addEventListener('input',TOOLS[k]);$('f-'+pre).addEventListener('change',TOOLS[k]);});
 document.querySelector('.toolpick').addEventListener('click',e=>{const b=e.target.closest('button[data-tool]');if(b)showTool(b.dataset.tool);});
-$('rf-best').addEventListener('click',()=>{const h=najtanszaHipoteka();if(h){$('rf-r2').value=h.proc;$('rf-pr').value=h.prowizja||0;calcRef();}});
+
 $('cl-best').addEventListener('click',()=>{const b=najlepszaLokata();if(b){$('cl-r').value=b.proc;calcCel();}});
 $('klc-bestk').addEventListener('click',()=>{const g=najtanszyGotowkowy();if(g){$('klc-r').value=g.proc;$('klc-pr').value=g.prowizja||0;if(g.kwota)$('klc-p').value=g.kwota;if(g.okres_mies)$('klc-n').value=Math.min(120,Math.round(g.okres_mies));calcKLC();}});
 $('klc-bestl').addEventListener('click',()=>{const b=najlepszaLokata();if(b){$('klc-rl').value=b.proc;calcKLC();}});
@@ -1931,7 +1978,7 @@ $('kl-bestk').addEventListener('click',()=>{const g=najtanszyGotowkowy();if(g){$
 $('kl-bestl').addEventListener('click',()=>{const b=najlepszaLokata();if(b){$('kl-rl').value=b.proc;calcKL();}});
 $('n-best').addEventListener('click',()=>{const b=najlepszaLokata();if(b){$('n-r').value=b.proc;calcNvL();}});
 $('l-y').addEventListener('input',dlugo);
-$('side-stan').textContent=STAN?'Ostatnia aktualizacja: '+STAN:'';
+$('side-stan').innerHTML=STAN?'Ostatnia aktualizacja: '+esc(STAN)+' · <a href="zmiany-w-ofertach/" style="color:inherit">co się zmieniło?</a>':'';
 calcKre();calcLok();renderOferty();renderNBP();renderBrak();Object.values(TOOLS).forEach(f=>f());
 showView(location.hash.slice(1));
 try{gdzie();}catch(e){}

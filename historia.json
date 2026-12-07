@@ -1,0 +1,216 @@
+[
+ {
+  "data": "06.12.2026",
+  "zmiany": [
+   {
+    "typ": "zmiana",
+    "kind": "lokaty",
+    "bank": "PKO BP",
+    "nazwa": "Lokata mobilna (3 mies.)",
+    "przed": 3.0,
+    "po": 3.5
+   },
+   {
+    "typ": "nowa",
+    "kind": "lokaty",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Lokata Promocyjna „Lokata na dzień dobry II” (5 mies.)",
+    "po": 5.0
+   },
+   {
+    "typ": "nowa",
+    "kind": "lokaty",
+    "bank": "PKO BP",
+    "nazwa": "Lokata dla klientów Bankowości Osobistej (Aplikacja mobilna PKO, Serwis internetowy PKO) (3 mies.)",
+    "po": 2.5
+   },
+   {
+    "typ": "wycofana",
+    "kind": "konta",
+    "bank": "Nest Bank",
+    "nazwa": "Konto oszczędnościowe",
+    "przed": 6.1
+   },
+   {
+    "typ": "wycofana",
+    "kind": "konta",
+    "bank": "Pekao",
+    "nazwa": "Rachunek Oszczędnościowy Dobry Zysk",
+    "przed": 0.25
+   },
+   {
+    "typ": "nowa",
+    "kind": "hipoteczne",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Pocztowa Pożyczka Hipoteczna – oprocentowanie zmienne",
+    "po": 11.35
+   },
+   {
+    "typ": "nowa",
+    "kind": "hipoteczne",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Pocztowa Pożyczka Hipoteczna – oprocentowanie okresowo stałe (5 lat)",
+    "po": 11.46
+   },
+   {
+    "typ": "nowa",
+    "kind": "gotowkowe",
+    "bank": "Bank Millennium",
+    "nazwa": "Pożyczka Gotówkowa - promocja \"Powiedz tak marzeniom z ubezpieczeniem - edycja 14\"",
+    "po": 16.2
+   },
+   {
+    "typ": "nowa",
+    "kind": "gotowkowe",
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Kredyt gotówkowy na co tylko chcesz - oferta dla nowych klientów",
+    "po": 7.93
+   },
+   {
+    "typ": "nowa",
+    "kind": "gotowkowe",
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Kredyt na coś wyjątkowego",
+    "po": 9.6
+   },
+   {
+    "typ": "nowa",
+    "kind": "gotowkowe",
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Kredyt gotówkowy dla klientów Prime",
+    "po": 8.84
+   },
+   {
+    "typ": "nowa",
+    "kind": "gotowkowe",
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Standardowy kredyt gotówkowy",
+    "po": 12.91
+   },
+   {
+    "typ": "nowa",
+    "kind": "gotowkowe",
+    "bank": "Inbank",
+    "nazwa": "Kredyt gotówkowy online",
+    "po": 12.17
+   },
+   {
+    "typ": "zmiana",
+    "kind": "gotowkowe",
+    "bank": "Inbank",
+    "nazwa": "Kredyt na remont",
+    "przed": 10.61,
+    "po": 9.51
+   },
+   {
+    "typ": "nowa",
+    "kind": "konsolidacyjne",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Pocztowy Kredyt Konsolidacyjny – oprocentowanie zmienne",
+    "po": 11.35
+   },
+   {
+    "typ": "nowa",
+    "kind": "konsolidacyjne",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Pocztowy Kredyt Konsolidacyjny – oprocentowanie okresowo stałe (5 lat)",
+    "po": 11.46
+   },
+   {
+    "typ": "nowa",
+    "kind": "konsolidacyjne",
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Kredyt konsolidacyjny",
+    "po": 8.84
+   }
+  ],
+  "najlepsze": {
+   "lokata_3": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 3 mies.",
+    "v": 6.2
+   },
+   "lokata_6": {
+    "bank": "Nest Bank",
+    "nazwa": "Nest Lokata Witaj 6 mies.",
+    "v": 6.1
+   },
+   "lokata_12": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 12 mies.",
+    "v": 4.6
+   },
+   "konta": {
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Rachunek Oszczędzam Plus",
+    "v": 7.0
+   },
+   "obligacje": {
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 10-letnie EDO",
+    "v": 5.35
+   },
+   "hipoteczne": {
+    "bank": "Pekao",
+    "nazwa": "Kredyt mieszkaniowy, oprocentowanie zmienne",
+    "v": 5.84
+   },
+   "gotowkowe": {
+    "bank": "Bank Pocztowy",
+    "nazwa": "Oferta Black Weeks (kredyt gotówkowy)",
+    "v": 7.23
+   },
+   "konsolidacyjne": {
+    "bank": "VeloBank",
+    "nazwa": "Kredyt konsolidacyjny",
+    "v": 8.0
+   }
+  }
+ },
+ {
+  "data": "03.12.2026",
+  "zmiany": null,
+  "najlepsze": {
+   "lokata_3": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 3 mies.",
+    "v": 6.2
+   },
+   "lokata_6": {
+    "bank": "Nest Bank",
+    "nazwa": "Nest Lokata Witaj 6 mies.",
+    "v": 6.1
+   },
+   "lokata_12": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 12 mies.",
+    "v": 4.6
+   },
+   "konta": {
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Rachunek Oszczędzam Plus",
+    "v": 7.0
+   },
+   "obligacje": {
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 10-letnie EDO",
+    "v": 5.35
+   },
+   "hipoteczne": {
+    "bank": "Pekao",
+    "nazwa": "Kredyt mieszkaniowy, oprocentowanie zmienne",
+    "v": 5.84
+   },
+   "gotowkowe": {
+    "bank": "Bank Pocztowy",
+    "nazwa": "Oferta Black Weeks (kredyt gotówkowy)",
+    "v": 7.23
+   },
+   "konsolidacyjne": {
+    "bank": "VeloBank",
+    "nazwa": "Kredyt konsolidacyjny",
+    "v": 8.0
+   }
+  }
+ }
+]

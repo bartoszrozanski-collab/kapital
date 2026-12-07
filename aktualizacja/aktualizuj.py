@@ -107,6 +107,9 @@ def main():
     if uwagi:
         md += ['### Uwagi z pobierania (m.in. odrzucone liczby)', *[f'- {u}' for u in uwagi[:60]], '']
     md += ['Sprawdź zmiany i zatwierdź (Merge), żeby trafiły na stronę.']
+    sys.path.insert(0, TU)
+    import zmiany  # historia tygodni do strony „Zmiany w ofertach” (historia.json)
+    zmiany.zapisz(os.path.dirname(os.path.abspath(page)), data, zmiany.porownaj(przed, po, set(banki)), po)
     py(os.path.join(TU, 'rankingi.py'), page)  # podstrony z rankingami + sitemap.xml
     if os.environ.get('GITHUB_OUTPUT'):  # dla GitHub Actions: czy zmieniły się oferty (inaczej zapis bez propozycji zmian)
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:

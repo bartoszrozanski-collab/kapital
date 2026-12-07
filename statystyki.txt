@@ -1,0 +1,7 @@
+# Statystyki odwiedzin bez cookies (GoatCounter, darmowe dla stron niekomercyjnych).
+# 1. Załóż konto na https://www.goatcounter.com/signup i wybierz kod, np. kapital.
+# 2. Wpisz poniżej adres licznika: https://KOD.goatcounter.com/count
+# 3. Po następnej aktualizacji licznik pojawi się na wszystkich stronach (poza widgetem),
+#    a polityka prywatności sama dopisze informację o statystykach.
+# Puste pole = brak statystyk.
+goatcounter:

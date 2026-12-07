@@ -5,6 +5,10 @@
 #
 # buycoffee:  link do profilu na buycoffee.to, np. https://buycoffee.to/twoja-nazwa
 # patronite:  link do profilu na Patronite, np. https://patronite.pl/twoja-nazwa
+# widget_pro_cena: miesięczna kwota progu „Widget Pro” na Patronite (sama liczba, w zł).
+#                  Sekcja „Widget Pro dla patronów” pokazuje się tylko, gdy jest też link do Patronite.
+#                  Patronów z Widgetem Pro wpisujesz w pliku widget-pro.txt.
 
 buycoffee:
 patronite:
+widget_pro_cena: 49

@@ -160,6 +160,7 @@ grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start}
 .cond{grid-column:2/4;font-size:14px;margin:2px 0 0}
 .warn{color:var(--warn)}
 .links{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:4px}
+.links .zglos{opacity:.7;font-size:13px}
 @media (max-width:560px){.card{grid-template-columns:auto 1fr}.big{grid-column:2;text-align:left}
 .meta,.cond,.links{grid-column:1/3}}
 details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
@@ -185,6 +186,7 @@ NAZWY_RANK = {'najlepsze-lokaty': 'Najlepsze lokaty', 'najlepsze-konta-oszczedno
 REPO = 'https://github.com/bartoszrozanski-collab/kapital'
 
 
+ROOT = ''
 WSPARCIE = {}  # linki do buycoffee.to i Patronite (wsparcie.txt); puste = brak przycisków
 SUP_CSS = ('.fsup{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}'
            '.fsup p{margin:0;flex:1 1 320px;font-size:13.5px}.fsup .sb{display:flex;flex-wrap:wrap;gap:8px}'
@@ -218,7 +220,7 @@ def stopka(b, brak=''):
 <div class="fcols">
 <div class="fbrand"><b>kapitał</b><p class="fnote">Niezależne porównanie lokat, kont, obligacji i kredytów. Bez prowizji od banków: stawki prosto z ich stron, sprawdzane co tydzień.</p></div>
 <nav aria-label="Kalkulatory"><b>Kalkulatory</b><a href="{b}#oferty">Lokata, konto czy obligacje?</a><a href="{b}#lokata">Lokata</a><a href="{b}#nadplata-czy-lokata">Nadpłacić czy oszczędzać?</a><a href="{b}#kredyt">Rata, koszt i RRSO</a><a href="{b}test-zdolnosci-kredytowej/">Test zdolności kredytowej</a></nav>
-<nav aria-label="Rankingi"><b>Rankingi miesiąca</b>{rank}</nav>
+<nav aria-label="Rankingi"><b>Rankingi miesiąca</b>{rank}<a href="{b}zmiany-w-ofertach/">Zmiany w tym tygodniu</a><a href="{b}banki/">Oferty według banków</a></nav>
 <nav aria-label="Informacje"><b>Informacje</b><a href="{b}poradniki/">Poradniki</a><a href="{b}o-serwisie/">O serwisie i metodologia</a><a href="{b}widget-na-strone/">Widget na Twoją stronę</a><a href="{b}nota-prawna/">Nota prawna</a><a href="{b}regulamin/">Regulamin</a><a href="{b}polityka-prywatnosci/">Polityka prywatności i cookies</a><a href="{b}licencje/">Licencje</a></nav>
 </div>
 {wsparcie_html()}
@@ -235,6 +237,25 @@ def naglowek(b, slug=''):
             f'<a href="{b}test-zdolnosci-kredytowej/"{cur if slug == "test-zdolnosci-kredytowej" else ""}>Test zdolności</a>'
             f'<a href="{b}poradniki/"{cur if slug == "poradniki" else ""}>Poradniki</a>'
             f'<a href="{b}o-serwisie/"{cur if slug == "o-serwisie" else ""}>O serwisie</a></nav>\n</div></header>')
+
+
+STAT_URL = ''  # licznik GoatCounter (statystyki.txt); pusty = brak statystyk
+
+
+def statystyki_html():
+    """Licznik odwiedzin bez cookies i bez zewnętrznego skryptu: jedno zapytanie-obrazek do GoatCounter.
+    Pomija podgląd lokalny i strony osadzone w ramce (widget)."""
+    if not STAT_URL:
+        return ''
+    return ("<script>(function(){try{if(location.protocol!=='https:'||window.top!==window.self)return;"
+            "var q='p='+encodeURIComponent(location.pathname)+'&t='+encodeURIComponent(document.title)"
+            "+'&r='+encodeURIComponent(document.referrer)+'&s='+screen.width+','+screen.height+','+(window.devicePixelRatio||1)"
+            "+'&b='+(navigator.webdriver?150:0)+'&rnd='+Math.random().toString(36).slice(2);"
+            f"new Image().src='{STAT_URL}?'+q}}catch(e){{}}}})()</script>")
+
+
+def statystyki_w_index(h):
+    return re.sub(r'<!--statystyki-->.*?<!--/statystyki-->', lambda m: '<!--statystyki-->' + statystyki_html() + '<!--/statystyki-->', h, count=1, flags=re.S)
 
 
 def glowa(title, desc, url, b, typ='article', extra=''):
@@ -259,7 +280,7 @@ def glowa(title, desc, url, b, typ='article', extra=''):
 <link rel="stylesheet" href="{b}fonts/fonts.css">
 <script>try{{var t=localStorage.getItem('kapital-motyw');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
 <style>{CSS}</style>
-{extra}</head>"""
+{extra}{statystyki_html()}</head>"""
 
 
 ALERT_URL = ''  # link do formularza zapisu na alerty (alerty.txt); pusty = brak przycisku
@@ -349,6 +370,24 @@ def karta_kredytu(i, o, hip=False):
     return karta(i, o, pct(o['rrso']), 'RRSO', meta, '../#kredyt')
 
 
+KONTAKT = ''  # e-mail operatora (dane-operatora.txt) do linku „Zgłoś błąd”; pusty = brak linku
+
+
+def zglos_link(o, kind=''):
+    """mailto z wypełnionym tematem i treścią: bank, oferta, źródło i data danych."""
+    if not KONTAKT:
+        return ''
+    from urllib.parse import quote
+    temat = f'Błąd w ofercie: {o.get("bank", "")} – {o.get("nazwa") or ""}'[:150]
+    tresc = (f'Bank: {o.get("bank", "")}\nOferta: {o.get("nazwa") or ""}\n' + (f'Rodzaj: {kind}\n' if kind else '')
+             + f'Źródło: {o.get("url") or ""}\nDane z dnia: {o.get("pobrano") or ""}\n\nCo się nie zgadza (np. inne oprocentowanie na stronie banku):\n')
+    return f'<a class="zglos" href="mailto:{e(KONTAKT)}?subject={e(quote(temat))}&amp;body={e(quote(tresc))}" rel="nofollow">Zgłoś błąd</a>'
+
+
+def kontakt_w_index(h):
+    return re.sub(r'(<meta name="kapital-kontakt" content=")[^"]*(")', lambda m: m.group(1) + e(KONTAKT) + m.group(2), h, count=1)
+
+
 def karta(i, o, wartosc, podpis, meta, kalk, zrodlo='Strona banku'):
     war = (o.get('warunki') or '').strip()
     if len(war) > 260:
@@ -360,7 +399,7 @@ def karta(i, o, wartosc, podpis, meta, kalk, zrodlo='Strona banku'):
 <div class="big">{wartosc}<small>{podpis}</small></div>
 <div class="meta">{''.join(m for m in meta if m)}</div>
 {f'<p class="cond">Warunki: {e(war)}</p>' if war else ''}{ostr}
-<div class="links">{zr}<a href="{kalk}">Przelicz w kalkulatorze</a></div></li>"""
+<div class="links">{zr}<a href="{kalk}">Przelicz w kalkulatorze</a>{zglos_link(o)}</div></li>"""
 
 
 def lista(oferty, f):
@@ -510,12 +549,17 @@ def adres_w_index(h):
 
 
 def main():
-    global SITE, ALERT_URL
+    global SITE, ALERT_URL, STAT_URL, KONTAKT
     page = sys.argv[1]
     root = os.path.dirname(os.path.abspath(page))
     import prawne
     ALERT_URL = prawne.wczytaj_alerty(root)['formularz']
     WSPARCIE.clear(); WSPARCIE.update(prawne.wczytaj_wsparcie(root))
+    STAT_URL = prawne.wczytaj_statystyki(root)
+    km = prawne.wczytaj_operatora(root).get('email', '').strip()
+    KONTAKT = km if re.fullmatch(r'[^@\s<>"]+@[^@\s<>"]+\.[a-z]{2,}', km, re.I) else ''
+    global ROOT
+    ROOT = root
     cname = os.path.join(root, 'CNAME')  # plik tworzony przez GitHub Pages po podpięciu własnej domeny
     if not os.environ.get('SITE_URL') and os.path.exists(cname):
         dom = open(cname, encoding='utf-8').read().strip().split()[0]
@@ -674,13 +718,19 @@ def main():
     import widget
     widget.R = sys.modules[__name__]
     strony['widget-na-strone'] = widget.strona(stan, d)
+    import zmiany
+    zmiany.R = sys.modules[__name__]
+    strony['zmiany-w-ofertach'] = zmiany.strona(d, stan, root, dzis)
+    import banki
+    banki.R = sys.modules[__name__]
+    strony.update(banki.strony(d, stan, root, dzis))
     for slug, tresc in strony.items():
         os.makedirs(os.path.join(root, slug), exist_ok=True)
         open(os.path.join(root, slug, 'index.html'), 'w', encoding='utf-8').write(tresc)
     open(os.path.join(root, '404.html'), 'w', encoding='utf-8').write(strona_404())
     os.makedirs(os.path.join(root, 'widget'), exist_ok=True)  # sam widget: bez mapy strony (noindex)
-    open(os.path.join(root, 'widget', 'index.html'), 'w', encoding='utf-8').write(widget.widget(d, stan, h, dzis))
-    h2 = wsparcie_w_index(alert_w_index(adres_w_index(h)))
+    open(os.path.join(root, 'widget', 'index.html'), 'w', encoding='utf-8').write(widget.widget(d, stan, h, dzis, prawne.wczytaj_widget_pro(root)))
+    h2 = kontakt_w_index(statystyki_w_index(wsparcie_w_index(alert_w_index(adres_w_index(h)))))
     if h2 != h:
         open(page, 'w', encoding='utf-8').write(h2)
     lastmod = ds.isoformat()

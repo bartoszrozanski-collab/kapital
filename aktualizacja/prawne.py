@@ -4,7 +4,7 @@ Dane operatora czyta z pliku dane-operatora.txt w katalogu głównym repozytoriu
 wyraźnie oznaczone jako „do uzupełnienia”. R to moduł rankingi.py (wspólny szablon strony).
 """
 import json
-import os
+import os, re
 import sys
 
 R = None  # ustawiane przez rankingi.py
@@ -41,14 +41,69 @@ def wczytaj_alerty(root):
     return a
 
 
-POLA_WSPARCIA = ('buycoffee', 'patronite')
+POLA_WSPARCIA = ('buycoffee', 'patronite', 'widget_pro_cena')
+
+
+def wczytaj_statystyki(root):
+    """Adres licznika GoatCounter (statystyki.txt), np. https://kapital.goatcounter.com/count; pusty = brak statystyk."""
+    u = wczytaj_plik(root, 'statystyki.txt', ('goatcounter',))['goatcounter'].rstrip('/')
+    if re.fullmatch(r'https://[a-z0-9-]+\.goatcounter\.com', u):
+        u += '/count'
+    return u if re.fullmatch(r'https://[a-z0-9-]+\.goatcounter\.com/count', u) else ''
 
 
 def wczytaj_wsparcie(root):
     """Linki do profili wsparcia; akceptuje tylko adresy tych dwóch serwisów."""
     w = wczytaj_plik(root, 'wsparcie.txt', POLA_WSPARCIA)
     pref = {'buycoffee': ('https://buycoffee.to/',), 'patronite': ('https://patronite.pl/', 'https://www.patronite.pl/')}
-    return {k: v if v.startswith(pref[k]) and len(v) > len(pref[k][0]) + 1 else '' for k, v in w.items()}
+    ws = {k: w[k] if w[k].startswith(pref[k]) and len(w[k]) > len(pref[k][0]) + 1 else '' for k in pref}
+    cena = re.sub(r'[^\d]', '', w.get('widget_pro_cena') or '')
+    ws['widget_pro_cena'] = cena if ws['patronite'] and cena and 0 < int(cena) < 10000 else ''  # Pro tylko przez Patronite
+    return ws
+
+
+KOLOR = re.compile(r'#[0-9a-fA-F]{6}')
+ZAKRESY = {'wszystko': ['lokaty', 'konta', 'obligacje'], 'lokaty': ['lokaty'], 'konta': ['konta'], 'obligacje': ['obligacje'],
+           'lokaty+konta': ['lokaty', 'konta'], 'lokaty+obligacje': ['lokaty', 'obligacje'], 'konta+obligacje': ['konta', 'obligacje']}
+
+
+def wczytaj_widget_pro(root):
+    """Patroni z Widgetem Pro (widget-pro.txt): „klient: kolor=#1a5fb4; tytul=…; zakres=lokaty; kwota=20000; okres=12;
+    motyw=jasny; podpis=…; zaokraglenie=12; czcionka=manrope”.
+    Zmieniają tylko wygląd i zakres widgetu, nigdy wyniki ani kolejność ofert. Błędne wpisy są pomijane."""
+    p = os.path.join(root, 'widget-pro.txt'); wynik = {}
+    if not os.path.exists(p):
+        return wynik
+    for linia in open(p, encoding='utf-8'):
+        linia = linia.strip()
+        if not linia or linia.startswith('#') or ':' not in linia:
+            continue
+        klucz, _, reszta = linia.partition(':'); klucz = klucz.strip().lower()
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]{2,39}', klucz):
+            continue
+        u = {}
+        for czesc in reszta.split(';'):
+            k, _, v = czesc.partition('='); k, v = k.strip().lower(), v.strip()
+            if k == 'kolor' and KOLOR.fullmatch(v):
+                u['kolor'] = v.lower()
+            elif k == 'tytul' and v:
+                u['tytul'] = v[:70]
+            elif k == 'zakres' and v.lower() in ZAKRESY:
+                u['zakres'] = ZAKRESY[v.lower()]
+            elif k == 'podpis' and v:
+                u['podpis'] = re.sub(r'[<>]', '', v)[:140]
+            elif k == 'kwota' and re.fullmatch(r'\d{3,9}', re.sub(r'[\s\u00a0]', '', v)):
+                u['kwota'] = int(re.sub(r'[\s\u00a0]', '', v))
+            elif k == 'okres' and v in ('3', '6', '12'):
+                u['okres'] = v
+            elif k == 'motyw' and v.lower() in ('jasny', 'ciemny'):
+                u['motyw'] = v.lower()
+            elif k == 'zaokraglenie' and v.isdigit() and int(v) <= 24:
+                u['zaokraglenie'] = int(v)
+            elif k == 'czcionka' and v.lower() in ('manrope', 'systemowa', 'szeryfowa'):
+                u['czcionka'] = v.lower()
+        wynik[klucz] = u
+    return wynik
 
 
 def _platformy(ws):
@@ -161,7 +216,11 @@ Wiążące są wyłącznie warunki przedstawione przez bank, a decyzję kredytow
 <li>Wskaźnik w teście zdolności kredytowej nie jest oceną punktową Biura Informacji Kredytowej (BIK) ani żadnego banku i nie korzysta z ich danych.</li>
 <li>Kolejność ofert w rankingach zależy wyłącznie od wskazanych parametrów (oprocentowania lub RRSO). Operator nie pobiera opłat za umieszczenie ani pozycję oferty.</li>{f'''
 <li>Użytkownik może dobrowolnie wesprzeć Serwis wpłatą za pośrednictwem serwisu {_platformy(ws)}. Wpłata jest darowizną na utrzymanie Serwisu: nie jest zapłatą za usługi,
-nie daje dodatkowych uprawnień ani wpływu na treść i kolejność ofert. Wpłaty obsługuje operator danego serwisu na podstawie własnego regulaminu.</li>''' if _platformy(ws) else ''}
+nie daje dodatkowych uprawnień ani wpływu na treść i kolejność ofert. Wpłaty obsługuje operator danego serwisu na podstawie własnego regulaminu.</li>''' if _platformy(ws) else ''}{f'''
+<li>Wyjątkiem jest próg „Widget Pro” na Patronite ({ws['widget_pro_cena']} zł miesięcznie). W zamian za wsparcie w tym progu Operator udostępnia patronowi widget w wersji Pro:
+z własnym kolorem i tytułem, bez znaku Serwisu i bez obowiązku linku pod widgetem, z wybranym zakresem (lokaty, konta, obligacje). Wersja Pro zmienia wyłącznie wygląd i zakres widgetu,
+nigdy wyników ani kolejności ofert, i nie jest dostępna dla banków ani innych instytucji, których oferty porównuje Serwis.
+Po zakończeniu wsparcia widget wraca do wersji bezpłatnej.</li>''' if ws.get('widget_pro_cena') else ''}
 </ol>
 <h2 id="s6">§ 6. Odpowiedzialność</h2>
 <ol>
@@ -208,11 +267,19 @@ ALERT_ODBIORCA = (' Listę osób zapisanych na alerty i wysyłkę wiadomości ob
                   'Formularz zapisu jest wyświetlany na stronie Brevo i tam obowiązują zasady Brevo dotyczące plików cookie.')
 
 
-def polityka(op, alerty=False, ws=None):
+STAT_DANE = """<li><b>Statystyki odwiedzin.</b> Liczymy odwiedziny narzędziem <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, bez plików cookie i bez zapisywania czegokolwiek na Twoim urządzeniu.
+Przy wejściu na stronę przeglądarka wysyła do GoatCounter: adres odwiedzanej podstrony, stronę, z której przyszedłeś, rozmiar ekranu i informację o przeglądarce.
+GoatCounter na podstawie adresu IP ustala kraj, ale <b>nie zapisuje adresu IP</b> i nie tworzy profili użytkowników. Widzimy tylko zbiorcze liczby, np. ile osób odwiedziło ranking lokat.
+Cel: sprawdzanie, które strony są przydatne, i rozwój Serwisu. Podstawa prawna: art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes).
+Zbiorcze statystyki przechowujemy do 2 lat. Pomiar nie działa w widgecie osadzonym na innych stronach. Możesz go zablokować dowolnym blokerem treści.</li>
+"""
+
+
+def polityka(op, alerty=False, ws=None, stat=''):
     ws = ws or {}
     pl = _platformy(ws)
     t = f"""<p class="wersja">Obowiązuje od {WERSJA_REG}.</p>
-<p class="lead">W skrócie: z Serwisu korzystasz anonimowo. Nie używamy plików cookie, analityki ani reklam, a kwoty wpisane w kalkulatorach nie opuszczają Twojej przeglądarki.
+<p class="lead">W skrócie: z Serwisu korzystasz anonimowo. {'Nie używamy plików cookie ani reklam, a odwiedziny liczymy anonimowo, bez cookies' if stat else 'Nie używamy plików cookie, analityki ani reklam'}, a kwoty wpisane w kalkulatorach nie opuszczają Twojej przeglądarki.
 Dane osobowe przetwarzamy tylko wtedy, gdy sam się z nami skontaktujesz{' albo zapiszesz się na alerty e-mail' if alerty else ''}.</p>
 <p class="toc"><a href="#administrator">Administrator</a><a href="#zakres">Jakie dane</a><a href="#odbiorcy">Odbiorcy</a><a href="#prawa">Twoje prawa</a><a href="#cookies">Cookies i pamięć przeglądarki</a><a href="#zmiany">Zmiany</a></p>
 <p>Ta polityka wypełnia obowiązek informacyjny z art. 13 rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 (RODO).</p>
@@ -231,7 +298,7 @@ Podanie danych jest dobrowolne, ale bez adresu e-mail nie możemy odpowiedzieć.
 dane karty i płatności nie trafiają do nas. Od serwisu wpłat otrzymujemy informacje o wsparciu: imię lub pseudonim, kwotę, ewentualną wiadomość i, jeśli je udostępnisz, adres e-mail.
 Przetwarzamy je, aby przyjąć wpłatę, podziękować i rozliczyć przychód (art. 6 ust. 1 lit. b i c RODO), przez czas wymagany przepisami podatkowymi,
 czyli do 5 lat od końca roku, w którym wpłata wpłynęła.</li>
-''' if pl else ''}<li><b>Zgłoszenia na GitHubie.</b> Zgłoszenia w repozytorium projektu są publiczne i podlegają <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">zasadom prywatności GitHub</a>.
+''' if pl else ''}{STAT_DANE if stat else ''}<li><b>Zgłoszenia na GitHubie.</b> Zgłoszenia w repozytorium projektu są publiczne i podlegają <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">zasadom prywatności GitHub</a>.
 Nie umieszczaj w nich danych, których nie chcesz ujawniać.</li>
 <li><b>Dane techniczne połączenia.</b> Serwis działa na platformie GitHub Pages. Przy każdym wejściu na stronę GitHub, Inc. zapisuje techniczne dane połączenia,
 w tym adres IP, w celu zapewnienia bezpieczeństwa usługi, zgodnie ze swoim <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">oświadczeniem o prywatności</a>.
@@ -239,7 +306,7 @@ Administrator nie otrzymuje tych danych i nie korzysta z nich.</li>
 </ul>
 <p>Nie podejmujemy decyzji opartych wyłącznie na zautomatyzowanym przetwarzaniu, w tym profilowaniu (art. 22 RODO). Wynik testu zdolności kredytowej widzisz tylko Ty.</p>
 <h2 id="odbiorcy">3. Odbiorcy danych i przekazywanie poza EOG</h2>
-<p>Dane z korespondencji mogą być przetwarzane przez dostawcę poczty elektronicznej Administratora, a dane techniczne połączenia przez GitHub, Inc. (USA).{ALERT_ODBIORCA if alerty else ''}
+<p>Dane z korespondencji mogą być przetwarzane przez dostawcę poczty elektronicznej Administratora, a dane techniczne połączenia przez GitHub, Inc. (USA).{ALERT_ODBIORCA if alerty else ''}{' Zanonimizowane statystyki odwiedzin przetwarza dostawca GoatCounter jako nasz podmiot przetwarzający.' if stat else ''}
 Przekazanie danych do USA odbywa się na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework)
 albo standardowych klauzul umownych, zgodnie z zasadami GitHub. Nie sprzedajemy danych i nie udostępniamy ich w celach marketingowych.</p>
 <p>Linki do banków prowadzą do ich stron. Po przejściu na stronę banku obowiązuje polityka prywatności banku.{' Przyciski wsparcia są zwykłymi linkami: dopóki ich nie klikniesz, Twoja przeglądarka nie łączy się z ' + pl + '.' if pl else ''}</p>
@@ -250,11 +317,11 @@ opartego na prawnie uzasadnionym interesie (art. 15–21 RODO). Aby z nich skorz
 jeśli uważasz, że przetwarzamy Twoje dane niezgodnie z prawem.</p>
 <h2 id="cookies">5. Pliki cookie i pamięć przeglądarki</h2>
 <ul>
-<li>Serwis <b>nie używa plików cookie</b>, narzędzi analitycznych (np. Google Analytics), pikseli reklamowych ani wtyczek społecznościowych. Dlatego nie wyświetlamy banera zgody na cookies.</li>
+<li>Serwis <b>nie używa plików cookie</b>, {'Google Analytics ani innych narzędzi śledzących użytkowników' if stat else 'narzędzi analitycznych (np. Google Analytics)'}, pikseli reklamowych ani wtyczek społecznościowych. Dlatego nie wyświetlamy banera zgody na cookies.{' Statystyki GoatCounter niczego nie zapisują na Twoim urządzeniu ani nie odczytują z niego, więc nie wymagają zgody.' if stat else ''}</li>
 <li>Jedyną informacją zapisywaną na Twoim urządzeniu jest wybrany motyw kolorów (jasny lub ciemny), pod kluczem <code>kapital-motyw</code> w pamięci lokalnej przeglądarki (localStorage).
 Zapisujemy go dopiero po kliknięciu przycisku zmiany motywu. Jest to niezbędne do działania funkcji, o którą prosisz, więc zgodnie z art. 399 ustawy Prawo komunikacji elektronicznej nie wymaga zgody.</li>
 <li>Zapisany motyw możesz usunąć, czyszcząc dane witryny w ustawieniach przeglądarki. Strona działa normalnie także bez niego.</li>
-<li>Czcionki, ikony i skrypty są przechowywane na tym samym serwerze co strona. Serwis nie ładuje zasobów z zewnętrznych serwerów, więc Twoja przeglądarka nie łączy się z innymi firmami.</li>
+<li>Czcionki, ikony i skrypty są przechowywane na tym samym serwerze co strona. {'Jedynym połączeniem z zewnętrznym serwerem jest zapytanie licznika odwiedzin do GoatCounter (bez skryptów ładowanych z zewnątrz).' if stat else 'Serwis nie ładuje zasobów z zewnętrznych serwerów, więc Twoja przeglądarka nie łączy się z innymi firmami.'}</li>
 </ul>
 <h2 id="zmiany">6. Zmiany polityki</h2>
 <p>Politykę aktualizujemy, gdy zmienia się sposób działania Serwisu lub przepisy. Data obowiązującej wersji jest podana na górze strony.</p>"""
@@ -326,4 +393,4 @@ def generuj(root):
         print('UWAGA: w pliku dane-operatora.txt brakuje pól: ' + ', '.join(braki(op)) +
               ' (regulamin i polityka prywatności pokazują je jako „do uzupełnienia”)', file=sys.stderr)
     ws = wczytaj_wsparcie(root)
-    return op, {'regulamin': regulamin(op, al, ws), 'polityka-prywatnosci': polityka(op, al, ws), 'nota-prawna': nota(op, ws), 'licencje': licencje(op)}
+    return op, {'regulamin': regulamin(op, al, ws), 'polityka-prywatnosci': polityka(op, al, ws, wczytaj_statystyki(root)), 'nota-prawna': nota(op, ws), 'licencje': licencje(op)}

@@ -259,7 +259,7 @@ def statystyki_w_index(h):
     return re.sub(r'<!--statystyki-->.*?<!--/statystyki-->', lambda m: '<!--statystyki-->' + statystyki_html() + '<!--/statystyki-->', h, count=1, flags=re.S)
 
 
-def glowa(title, desc, url, b, typ='article', extra=''):
+def glowa(title, desc, url, b, typ='article', extra='', obraz=''):
     if len(desc) > 160:  # wyszukiwarki i tak ucinają dłuższe opisy
         desc = desc[:157].rsplit(' ', 1)[0].rstrip(',;:–-') + '…'
     return f"""<!doctype html>
@@ -276,7 +276,7 @@ def glowa(title, desc, url, b, typ='article', extra=''):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 {f'<meta property="og:url" content="{e(url)}">' if url else ''}
-<meta property="og:image" content="{e(SITE)}logo/kapital-udostepnianie-1200x630.png">
+<meta property="og:image" content="{e(obraz or SITE + "logo/kapital-udostepnianie-1200x630.png")}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#12235a">
 <link rel="icon" href="{b}logo/favicon.svg" type="image/svg+xml">

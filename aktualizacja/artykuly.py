@@ -5,6 +5,7 @@ Liczby w przykładach są wyliczane tutaj, tymi samymi zasadami co kalkulator na
 Treść jest stała, zmieniają się tylko przykłady z ofert i data aktualizacji.
 """
 import json
+import sys
 import re
 
 import rankingi as R
@@ -645,6 +646,13 @@ CSS_ART = """
 def generuj(d, stan, ds):
     """Zwraca słownik {ścieżka: html} dla poradników i ich spisu."""
     A = artykuly(d, stan)
+    import poradniki_plus as PP
+    PP.R = R
+    for a in A:  # nowy poradnik bez dodatków: ostrzeżenie w logu aktualizacji (patrz CLAUDE.md)
+        braki = [n for n, ok in (('ramka „W skrócie”', a['slug'] in PP.SKROT), ('kalkulator', a['slug'] in PP.KALK),
+                                 ('obrazek do udostępniania', bool(PP.obraz(a['slug'])))) if not ok]
+        if braki:
+            print(f'UWAGA: poradnik {a["slug"]} nie ma: {", ".join(braki)}', file=sys.stderr)
     mod = ds.isoformat()
     out = {}
     for a in A:
@@ -661,11 +669,18 @@ def generuj(d, stan, ds):
         if a.get('faq'):
             ld.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
                 {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': ans}} for q, ans in a['faq']]})
-        ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<style>{CSS_ART}</style>\n'
+        import poradniki_plus as PP
+        PP.R = R
+        body, toc = PP.spis(a['body'])
+        img = PP.obraz(a['slug'])
+        if img:
+            ld[0]['image'] = img
+        ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<style>{CSS_ART}{PP.CSS}</style>\n'
+        kalk = PP.kalkulator(a['slug'], d)
         faq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(ans)}</p></details>' for q, ans in a.get('faq', []))
         inne = [b for b in A if b is not a and b['kat'] == a['kat']][:3]
         rel = ''.join(f'<li><a href="../{b["slug"]}/"><small>{e(b["kat"])}</small><b>{e(b["title"])}</b><span>{e(b["desc"][:110])}…</span></a></li>' for b in inne)
-        out['poradniki/' + a['slug']] = f"""{R.glowa(a['title'] + ' | kapitał', a['desc'], url, '../../', 'article', ldj)}
+        out['poradniki/' + a['slug']] = f"""{R.glowa(a['title'] + ' | kapitał', a['desc'], url, '../../', 'article', ldj, img)}
 <body>
 {R.naglowek('../../', 'poradniki')}
 <main>
@@ -673,8 +688,12 @@ def generuj(d, stan, ds):
 <article class="prose">
 <h1>{e(a['title'])}</h1>
 <p class="lead">{e(a['lead'])}</p>
-<p class="meta-art">Aktualizacja: {e(stan)} · przykłady wyliczone kalkulatorem kapitał</p>
-{a['body']}
+<p class="meta-art">Aktualizacja: {e(stan)} · {PP.czas_czytania(a['body'])} min czytania · stawki odświeżane co tydzień</p>
+{PP.skrot(a['slug'])}
+{toc}
+{kalk}
+{body}
+{PP.oferty(a['slug'], d, stan)}
 <p><a class="cta" href="{a['cta'][0]}">{e(a['cta'][1])}</a></p>
 <h2>Najczęstsze pytania</h2>
 {faq}
@@ -683,6 +702,7 @@ def generuj(d, stan, ds):
 <p class="note">Artykuł ma charakter informacyjny i nie jest poradą finansową. Szczegóły zawsze sprawdzaj w umowie i na stronie banku.</p>
 {R.stopka('../../')}
 </main>
+{PP.JS if kalk else ''}
 </body>
 </html>
 """

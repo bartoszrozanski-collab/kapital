@@ -1,0 +1,44 @@
+name: Alerty e-mail i zgłoszenie do Binga
+
+# Po każdej zmianie strony (np. po zatwierdzeniu aktualizacji ofert przyciskiem Merge albo po wgraniu plików):
+# 1. porównuje oferty z poprzednią wersją i wysyła alerty osobom zapisanym w Brevo,
+# 2. zgłasza adresy z sitemap.xml do Binga przez IndexNow (bez konta; Google tego nie obsługuje).
+on:
+  push:
+    branches: [main]
+    paths: ['index.html']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alerty-email
+  cancel-in-progress: false
+
+jobs:
+  alerty:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Wysyłka alertów
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          git show HEAD~1:index.html > "$RUNNER_TEMP/poprzedni.html" 2>/dev/null || : > "$RUNNER_TEMP/poprzedni.html"
+          python3 aktualizacja/wyslij_alerty.py "$RUNNER_TEMP/poprzedni.html" index.html
+
+      - name: Zgłoszenie stron do Binga (IndexNow)
+        continue-on-error: true
+        run: |
+          sleep 150   # GitHub Pages potrzebuje chwili, żeby opublikować nową wersję
+          python3 aktualizacja/indexnow.py

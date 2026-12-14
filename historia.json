@@ -1,5 +1,112 @@
 [
  {
+  "data": "08.12.2026",
+  "zmiany": [
+   {
+    "typ": "zmiana",
+    "kind": "lokaty",
+    "bank": "PKO BP",
+    "nazwa": "Lokata mobilna (3 mies.)",
+    "przed": 3.5,
+    "po": 3.0
+   },
+   {
+    "typ": "wycofana",
+    "kind": "hipoteczne",
+    "bank": "PKO BP",
+    "nazwa": "Własny Kąt hipoteczny (PKO Bank Polski), okresowo stałe 5 lat",
+    "przed": 7.93
+   },
+   {
+    "typ": "wycofana",
+    "kind": "hipoteczne",
+    "bank": "PKO BP",
+    "nazwa": "Własny Kąt hipoteczny (PKO Bank Hipoteczny), okresowo stałe 5 lat",
+    "przed": 7.88
+   },
+   {
+    "typ": "wycofana",
+    "kind": "hipoteczne",
+    "bank": "PKO BP",
+    "nazwa": "Cyfrowy Kredyt Hipoteczny, zmienne",
+    "przed": 5.94
+   },
+   {
+    "typ": "wycofana",
+    "kind": "hipoteczne",
+    "bank": "PKO BP",
+    "nazwa": "Cyfrowy Kredyt Hipoteczny, okresowo stałe 5 lat",
+    "przed": 7.44
+   },
+   {
+    "typ": "zmiana",
+    "kind": "hipoteczne",
+    "bank": "Pekao",
+    "nazwa": "Kredyt mieszkaniowy, okresowo stałe 5 lat",
+    "przed": 6.61,
+    "po": 6.47
+   },
+   {
+    "typ": "zmiana",
+    "kind": "gotowkowe",
+    "bank": "Pekao",
+    "nazwa": "Pożyczka na dowolny cel (oferta dla nowych klientów)",
+    "przed": 8.01,
+    "po": 7.97
+   },
+   {
+    "typ": "zmiana",
+    "kind": "konsolidacyjne",
+    "bank": "Pekao",
+    "nazwa": "Pożyczka na spłatę innych kredytów",
+    "przed": 8.01,
+    "po": 7.97
+   }
+  ],
+  "najlepsze": {
+   "lokata_3": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 3 mies.",
+    "v": 6.2
+   },
+   "lokata_6": {
+    "bank": "Nest Bank",
+    "nazwa": "Nest Lokata Witaj 6 mies.",
+    "v": 6.1
+   },
+   "lokata_12": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 12 mies.",
+    "v": 4.6
+   },
+   "konta": {
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Rachunek Oszczędzam Plus",
+    "v": 7.0
+   },
+   "obligacje": {
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 10-letnie EDO",
+    "v": 5.35
+   },
+   "hipoteczne": {
+    "bank": "Pekao",
+    "nazwa": "Kredyt mieszkaniowy, oprocentowanie zmienne",
+    "v": 5.84
+   },
+   "gotowkowe": {
+    "bank": "Bank Pocztowy",
+    "nazwa": "Oferta Black Weeks (kredyt gotówkowy)",
+    "v": 7.23
+   },
+   "konsolidacyjne": {
+    "bank": "Pekao",
+    "nazwa": "Pożyczka na spłatę innych kredytów",
+    "v": 7.97
+   }
+  }
+ },
+ {
   "data": "06.12.2026",
   "zmiany": [
    {

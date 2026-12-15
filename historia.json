@@ -1,5 +1,94 @@
 [
  {
+  "data": "15.12.2026",
+  "zmiany": [
+   {
+    "typ": "nowa",
+    "kind": "lokaty",
+    "bank": "mBank",
+    "nazwa": "Lokata na nowe środki (promocja \"Lokuj z mBankiem - edycja 11\") - z mKontem Intensive (3 mies.)",
+    "po": 3.3
+   },
+   {
+    "typ": "nowa",
+    "kind": "lokaty",
+    "bank": "mBank",
+    "nazwa": "Lokata na nowe środki (promocja \"Lokuj z mBankiem - edycja 11\") - bez mKonta Intensive (3 mies.)",
+    "po": 3.1
+   },
+   {
+    "typ": "wycofana",
+    "kind": "lokaty",
+    "bank": "mBank",
+    "nazwa": "Lokata na nowe środki (promocja \"Lokuj z mBankiem - edycja 10\") - z mKontem",
+    "przed": 3.4
+   },
+   {
+    "typ": "nowa",
+    "kind": "konta",
+    "bank": "mBank",
+    "nazwa": "moje cele",
+    "po": 5.7
+   },
+   {
+    "typ": "wycofana",
+    "kind": "konsolidacyjne",
+    "bank": "mBank",
+    "nazwa": "Kredyt konsolidacyjny w promocji",
+    "przed": 8.25
+   },
+   {
+    "typ": "wycofana",
+    "kind": "konsolidacyjne",
+    "bank": "mBank",
+    "nazwa": "Kredyt konsolidacyjny - promocja \"Uporządkuj finanse z mBankiem - 3 edycja\"",
+    "przed": 8.25
+   }
+  ],
+  "najlepsze": {
+   "lokata_3": {
+    "bank": "Nest Bank",
+    "nazwa": "Nest Lokata Witaj 3 mies.",
+    "v": 5.25
+   },
+   "lokata_6": {
+    "bank": "Nest Bank",
+    "nazwa": "Nest Lokata Witaj 6 mies.",
+    "v": 6.1
+   },
+   "lokata_12": {
+    "bank": "Toyota Bank",
+    "nazwa": "Lokata Plus 12 mies.",
+    "v": 4.4
+   },
+   "konta": {
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Rachunek Oszczędzam Plus",
+    "v": 7.0
+   },
+   "obligacje": {
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 10-letnie EDO",
+    "v": 5.35
+   },
+   "hipoteczne": {
+    "bank": "Pekao",
+    "nazwa": "Kredyt mieszkaniowy, oprocentowanie zmienne",
+    "v": 5.84
+   },
+   "gotowkowe": {
+    "bank": "Toyota Bank",
+    "nazwa": "Pożyczka Konsumencka Plus II (promocja)",
+    "v": 7.88
+   },
+   "konsolidacyjne": {
+    "bank": "Pekao",
+    "nazwa": "Pożyczka na spłatę innych kredytów",
+    "v": 7.97
+   }
+  }
+ },
+ {
   "data": "08.12.2026",
   "zmiany": [
    {

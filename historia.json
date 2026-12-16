@@ -1,5 +1,176 @@
 [
  {
+  "data": "16.12.2026",
+  "zmiany": [
+   {
+    "typ": "nowa",
+    "kind": "lokaty",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Promocyjna Lokata na dzień dobry III (5 mies.)",
+    "po": 6.0
+   },
+   {
+    "typ": "zmiana",
+    "kind": "lokaty",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Lokata Promocyjna 5 miesięcy (Pocztowy24 i mobilna)",
+    "przed": 5.0,
+    "po": 6.0
+   },
+   {
+    "typ": "wycofana",
+    "kind": "konta",
+    "bank": "Toyota Bank",
+    "nazwa": "Indeksowane Konto Oszczędnościowe",
+    "przed": 3.85
+   },
+   {
+    "typ": "zmiana",
+    "kind": "konta",
+    "bank": "PKO BP",
+    "nazwa": "Konto Oszczędnościowe Plus",
+    "przed": 4.0,
+    "po": 4.3
+   },
+   {
+    "typ": "wycofana",
+    "kind": "obligacje",
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje roczne ROR",
+    "przed": 4.0
+   },
+   {
+    "typ": "wycofana",
+    "kind": "obligacje",
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 10-letnie EDO",
+    "przed": 5.35
+   },
+   {
+    "typ": "wycofana",
+    "kind": "obligacje",
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 12-letnie ROD",
+    "przed": 5.6
+   },
+   {
+    "typ": "wycofana",
+    "kind": "obligacje",
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 2-letnie DOR",
+    "przed": 4.15
+   },
+   {
+    "typ": "wycofana",
+    "kind": "obligacje",
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 3-letnie TOS",
+    "przed": 4.4
+   },
+   {
+    "typ": "wycofana",
+    "kind": "obligacje",
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 4-letnie COI",
+    "przed": 4.75
+   },
+   {
+    "typ": "wycofana",
+    "kind": "obligacje",
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 6-letnie ROS",
+    "przed": 5.0
+   },
+   {
+    "typ": "zmiana",
+    "kind": "hipoteczne",
+    "bank": "BNP Paribas",
+    "nazwa": "Kredyt hipoteczny z niską marżą - oprocentowanie okresowo stałe",
+    "przed": 6.86,
+    "po": 6.67
+   },
+   {
+    "typ": "zmiana",
+    "kind": "hipoteczne",
+    "bank": "PKO BP",
+    "nazwa": "Własny Kąt hipoteczny (PKO Bank Hipoteczny), zmienne",
+    "przed": 6.39,
+    "po": 6.38
+   },
+   {
+    "typ": "zmiana",
+    "kind": "hipoteczne",
+    "bank": "Pekao",
+    "nazwa": "Kredyt mieszkaniowy, okresowo stałe 5 lat",
+    "przed": 6.47,
+    "po": 6.37
+   },
+   {
+    "typ": "nowa",
+    "kind": "gotowkowe",
+    "bank": "Inbank",
+    "nazwa": "Kredyt gotówkowy ze stałym oprocentowaniem",
+    "po": 10.61
+   },
+   {
+    "typ": "nowa",
+    "kind": "gotowkowe",
+    "bank": "Inbank",
+    "nazwa": "Kredyt gotówkowy ze zmiennym oprocentowaniem",
+    "po": 10.04
+   },
+   {
+    "typ": "wycofana",
+    "kind": "gotowkowe",
+    "bank": "Inbank",
+    "nazwa": "Kredyt na remont",
+    "przed": 9.51
+   }
+  ],
+  "najlepsze": {
+   "lokata_3": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 3 mies.",
+    "v": 6.2
+   },
+   "lokata_6": {
+    "bank": "Nest Bank",
+    "nazwa": "Nest Lokata Witaj 6 mies.",
+    "v": 6.1
+   },
+   "lokata_12": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 12 mies.",
+    "v": 4.6
+   },
+   "konta": {
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Rachunek Oszczędzam Plus",
+    "v": 7.0
+   },
+   "obligacje": {
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 3-miesięczne OTS",
+    "v": 2.0
+   },
+   "hipoteczne": {
+    "bank": "Pekao",
+    "nazwa": "Kredyt mieszkaniowy, oprocentowanie zmienne",
+    "v": 5.84
+   },
+   "gotowkowe": {
+    "bank": "Toyota Bank",
+    "nazwa": "Pożyczka Konsumencka Plus II (promocja)",
+    "v": 7.88
+   },
+   "konsolidacyjne": {
+    "bank": "Pekao",
+    "nazwa": "Pożyczka na spłatę innych kredytów",
+    "v": 7.97
+   }
+  }
+ },
+ {
   "data": "15.12.2026",
   "zmiany": [
    {

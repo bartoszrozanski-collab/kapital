@@ -1,5 +1,81 @@
 [
  {
+  "data": "29.12.2026",
+  "zmiany": [
+   {
+    "typ": "nowa",
+    "kind": "lokaty",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Lokata Standardowa 12 miesięcy (Pocztowy24 i mobilna)",
+    "po": 2.5
+   },
+   {
+    "typ": "zmiana",
+    "kind": "hipoteczne",
+    "bank": "BNP Paribas",
+    "nazwa": "Kredyt hipoteczny z niską marżą - oprocentowanie okresowo stałe",
+    "przed": 6.86,
+    "po": 6.55
+   },
+   {
+    "typ": "wycofana",
+    "kind": "gotowkowe",
+    "bank": "Bank Pocztowy",
+    "nazwa": "Oferta Black Weeks (kredyt gotówkowy)",
+    "przed": 7.23
+   },
+   {
+    "typ": "nowa",
+    "kind": "konsolidacyjne",
+    "bank": "Bank BPS",
+    "nazwa": "Kredyt konsolidacyjny",
+    "po": 11.42
+   }
+  ],
+  "najlepsze": {
+   "lokata_3": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 3 mies.",
+    "v": 6.2
+   },
+   "lokata_6": {
+    "bank": "Nest Bank",
+    "nazwa": "Nest Lokata Witaj 6 mies.",
+    "v": 6.1
+   },
+   "lokata_12": {
+    "bank": "Raiffeisen Digital Bank",
+    "nazwa": "Lokata Dla Ciebie – promocja dla nowych Klientów 12 mies.",
+    "v": 4.6
+   },
+   "konta": {
+    "bank": "Credit Agricole Bank Polska",
+    "nazwa": "Rachunek Oszczędzam Plus",
+    "v": 7.0
+   },
+   "obligacje": {
+    "bank": "Skarb Państwa",
+    "nazwa": "Obligacje 3-miesięczne OTS",
+    "v": 2.0
+   },
+   "hipoteczne": {
+    "bank": "VeloBank",
+    "nazwa": "Kredyt mieszkaniowy ze zmiennym oprocentowaniem",
+    "v": 5.85
+   },
+   "gotowkowe": {
+    "bank": "Toyota Bank",
+    "nazwa": "Pożyczka Konsumencka Plus II (promocja)",
+    "v": 7.88
+   },
+   "konsolidacyjne": {
+    "bank": "Pekao",
+    "nazwa": "Pożyczka na spłatę innych kredytów",
+    "v": 7.97
+   }
+  }
+ },
+ {
   "data": "22.12.2026",
   "zmiany": [
    {
